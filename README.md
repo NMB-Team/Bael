@@ -120,6 +120,10 @@ HashLink loads only `limen.hdll`. LIMEN loads backend modules itself and
 resolves their HashLink primitives through the modules' existing `hlp_*`
 exports, so no custom HashLink runtime support is required.
 
+HLC builds link only against `limen.hdll` (or `limen.lib` on Windows).
+The same module loader resolves backend calls lazily, so optional backends
+do not become executable link dependencies.
+
 ### Graphics driver selection
 
 `Platform.init()` initializes LIMEN and selects a graphics backend. OpenGL is
