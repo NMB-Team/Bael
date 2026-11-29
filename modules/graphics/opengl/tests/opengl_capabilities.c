@@ -19,6 +19,7 @@ static __declspec(thread) void* current_context;
 static __declspec(thread) void* current_window;
 static int activation_calls;
 static int binds[2], uploads[2];
+static int orphans[2], invalidations[2];
 static int version_queries, extension_queries, integer_queries, proc_queries, reset_queries, instanced_calls;
 static bool missing_reset_core;
 static GLenum error_result;
@@ -26,6 +27,13 @@ static void APIENTRY test_bind_a(GLenum target, GLuint buffer) { binds[0]++; }
 static void APIENTRY test_bind_b(GLenum target, GLuint buffer) { binds[1]++; }
 static void APIENTRY test_named_a(GLuint buffer, GLintptr offset, GLsizeiptr size, const void* data) { uploads[0]++; }
 static void APIENTRY test_named_b(GLuint buffer, GLintptr offset, GLsizeiptr size, const void* data) { uploads[1]++; }
+static void APIENTRY test_named_data(GLuint buffer, GLsizeiptr size, const void* data, GLenum usage) {
+	if (buffer == 7 && size == 256 && data == nullptr && usage == GL_DYNAMIC_DRAW)
+		orphans[((mock_context*)current_context)->dispatch]++;
+}
+static void APIENTRY test_invalidate_data(GLuint buffer) {
+	if (buffer == 7) invalidations[((mock_context*)current_context)->dispatch]++;
+}
 static GLenum APIENTRY test_context_reset(void) { reset_queries++; return ((mock_context*)current_context)->reset; }
 static GLenum APIENTRY test_get_error(void) { return error_result; }
 static void APIENTRY test_divisor(GLuint index, GLuint divisor) { instanced_calls++; }
@@ -94,6 +102,8 @@ static void* test_resolve(const char* name) {
 		mock_context* context = current_context;
 		if (strcmp(name, "glBindBuffer") == 0) return context->dispatch ? (void*)test_bind_b : (void*)test_bind_a;
 		if (strcmp(name, "glNamedBufferSubData") == 0) return context->dispatch ? (void*)test_named_b : (void*)test_named_a;
+		if (strcmp(name, "glNamedBufferData") == 0) return (void*)test_named_data;
+		if (strcmp(name, "glInvalidateBufferData") == 0) return (void*)test_invalidate_data;
 		if (strcmp(name, "glGetGraphicsResetStatus") == 0) return (void*)test_context_reset;
 	}
 	if (strcmp(name, "glGetStringi") == 0) return (void*)test_get_string_i;
@@ -250,6 +260,11 @@ static int test_context_switching(void) {
 	CHECK(gl_capability(2) && gl_named_buffer_sub_data);
 	CHECK(HL_NAME(gl_try_named_buffer_sub_data)(nullptr, 0, (vbyte*)"x", 0, 1));
 	CHECK(uploads[0] == 1 && uploads[1] == 0);
+	vdynamic buffer = { 0 };
+	buffer.v.i = 7;
+	CHECK(HL_NAME(gl_try_named_buffer_data_size)(&buffer, 256, GL_DYNAMIC_DRAW));
+	CHECK(HL_NAME(gl_try_invalidate_buffer_data)(&buffer));
+	CHECK(orphans[0] == 1 && invalidations[0] == 1);
 	modern.reset = 0x8253;
 	CHECK(HL_NAME(gl_is_context_lost)());
 	modern.reset = 0;
@@ -258,6 +273,8 @@ static int test_context_switching(void) {
 	CHECK(limen_gl_activate_context(nullptr, &legacy));
 	CHECK(!HL_NAME(gl_is_context_lost)());
 	CHECK(!HL_NAME(gl_try_named_buffer_sub_data)(nullptr, 0, (vbyte*)"x", 0, 1));
+	CHECK(!HL_NAME(gl_try_named_buffer_data_size)(&buffer, 256, GL_DYNAMIC_DRAW));
+	CHECK(!HL_NAME(gl_try_invalidate_buffer_data)(&buffer));
 	activation_succeeds = false;
 	CHECK(!limen_gl_activate_context(nullptr, &modern));
 	CHECK(gl_current->context == &legacy && !gl_named_buffer_sub_data);
@@ -273,6 +290,8 @@ static int test_context_switching(void) {
 	CHECK(limen_gl_new_context(nullptr) == &es);
 	CHECK(HL_NAME(gl_init)());
 	CHECK(gl_capability(6) && !gl_capability(2) && !gl_named_buffer_sub_data);
+	CHECK(!HL_NAME(gl_try_named_buffer_data_size)(&buffer, 256, GL_DYNAMIC_DRAW));
+	CHECK(!HL_NAME(gl_try_invalidate_buffer_data)(&buffer));
 	CHECK(gl_current->supports_readback && gl_current->version == 302 && gl_current->is_es);
 	CHECK(!HL_NAME(gl_is_context_lost)());
 	int resets_before = reset_queries;
@@ -305,8 +324,20 @@ static int test_context_switching(void) {
 	CHECK(HL_NAME(gl_init)() && !gl_capability(2));
 	CHECK(HL_NAME(gl_try_named_buffer_sub_data)(nullptr, 0, (vbyte*)"x", 0, 1));
 	CHECK(uploads[0] == 1 && uploads[1] == 1);
+	CHECK(HL_NAME(gl_try_named_buffer_data_size)(&buffer, 256, GL_DYNAMIC_DRAW));
+	CHECK(HL_NAME(gl_try_invalidate_buffer_data)(&buffer));
+	CHECK(orphans[1] == 1 && invalidations[1] == 1);
 	CHECK(limen_gl_activate_context(nullptr, &modern));
 	CHECK(gl_capability(2));
+
+	mock_context invalidation_only = { "4.3", nullptr, 0, 1 };
+	next_context = &invalidation_only;
+	CHECK(limen_gl_new_context(nullptr) == &invalidation_only);
+	CHECK(HL_NAME(gl_init)());
+	CHECK(!HL_NAME(gl_try_named_buffer_data_size)(&buffer, 256, GL_DYNAMIC_DRAW));
+	CHECK(HL_NAME(gl_try_invalidate_buffer_data)(&buffer));
+	CHECK(invalidations[1] == 2);
+	CHECK(limen_gl_delete_context(&invalidation_only));
 
 	mock_context no_mapping = { "4.6", "glMapBufferRange", 0, 1 };
 	next_context = &no_mapping;

@@ -11,6 +11,14 @@ class Buffers {
 		return false;
 	}
 
+	public static function tryNamedBufferDataSize(buffer:Buffer, size:Int, usage:Int):Bool {
+		return false;
+	}
+
+	public static function tryInvalidateBufferData(buffer:Buffer):Bool {
+		return false;
+	}
+
 	public static function createBuffer():Buffer {
 		return null;
 	}

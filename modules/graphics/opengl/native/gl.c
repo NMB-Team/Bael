@@ -62,6 +62,8 @@
 
 typedef GLenum (APIENTRY *ResetStatusProc)(void);
 typedef void (APIENTRY *NamedBufferSubDataProc)(GLuint, GLintptr, GLsizeiptr, const void*);
+typedef void (APIENTRY *NamedBufferDataProc)(GLuint, GLsizeiptr, const void*, GLenum);
+typedef void (APIENTRY *InvalidateBufferDataProc)(GLuint);
 typedef void (APIENTRY *ObjectLabelProc)(GLenum, GLuint, GLsizei, const char*);
 
 typedef struct gl_context_state {
@@ -84,6 +86,8 @@ typedef struct gl_context_state {
 	int version;
 	ResetStatusProc reset_status;
 	NamedBufferSubDataProc named_buffer_sub_data;
+	NamedBufferDataProc named_buffer_data;
+	InvalidateBufferDataProc invalidate_buffer_data;
 	ObjectLabelProc object_label;
 	GLint max_label_length;
 	struct gl_readback* readbacks;
@@ -257,11 +261,18 @@ static bool gl_supports_readback(void) {
 
 
 static void gl_load_resource_api(void) {
+	gl_context_state* state = gl_state();
 	gl_named_buffer_sub_data = nullptr;
+	state->named_buffer_data = nullptr;
+	state->invalidate_buffer_data = nullptr;
 	gl_label_proc = nullptr;
 	gl_max_label_length = 0;
-	if (gl_version_at_least(405, 0) || gl_extension("GL_ARB_direct_state_access"))
+	if (gl_version_at_least(405, 0) || gl_extension("GL_ARB_direct_state_access")) {
 		gl_named_buffer_sub_data = (NamedBufferSubDataProc)limen_gl_get_proc_address("glNamedBufferSubData");
+		state->named_buffer_data = (NamedBufferDataProc)limen_gl_get_proc_address("glNamedBufferData");
+	}
+	if (gl_version_at_least(403, 0) || gl_extension("GL_ARB_invalidate_subdata"))
+		state->invalidate_buffer_data = (InvalidateBufferDataProc)limen_gl_get_proc_address("glInvalidateBufferData");
 	if (gl_version_at_least(403, 302) || gl_extension("GL_KHR_debug")) {
 		gl_label_proc = (ObjectLabelProc)limen_gl_get_proc_address("glObjectLabel");
 		if (!gl_label_proc) gl_label_proc = (ObjectLabelProc)limen_gl_get_proc_address("glObjectLabelKHR");
@@ -284,6 +295,20 @@ HL_PRIM void HL_NAME(gl_object_label)(int type, vdynamic* object, vstring* label
 HL_PRIM bool HL_NAME(gl_try_named_buffer_sub_data)(vdynamic* buffer, int offset, vbyte* data, int srcOffset, int length) {
 	if (!gl_named_buffer_sub_data) return false;
 	gl_named_buffer_sub_data(buffer ? buffer->v.i : 0, offset, length, data + srcOffset);
+	return true;
+}
+
+HL_PRIM bool HL_NAME(gl_try_named_buffer_data_size)(vdynamic* buffer, int size, int usage) {
+	NamedBufferDataProc proc = gl_state()->named_buffer_data;
+	if (!proc || !buffer) return false;
+	proc(buffer->v.i, size, nullptr, usage);
+	return true;
+}
+
+HL_PRIM bool HL_NAME(gl_try_invalidate_buffer_data)(vdynamic* buffer) {
+	InvalidateBufferDataProc proc = gl_state()->invalidate_buffer_data;
+	if (!proc || !buffer) return false;
+	proc(buffer->v.i);
 	return true;
 }
 
@@ -1647,3 +1672,5 @@ DEFINE_PRIM(_VOID, gl_cancel_buffer_readback, _ABSTRACT(limen_gl_readback));
 
 DEFINE_PRIM(_VOID, gl_object_label, _I32 _NULL(_I32) _STRING);
 DEFINE_PRIM(_BOOL, gl_try_named_buffer_sub_data, _NULL(_I32) _I32 _BYTES _I32 _I32);
+DEFINE_PRIM(_BOOL, gl_try_named_buffer_data_size, _NULL(_I32) _I32 _I32);
+DEFINE_PRIM(_BOOL, gl_try_invalidate_buffer_data, _NULL(_I32));
