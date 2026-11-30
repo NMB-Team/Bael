@@ -23,6 +23,7 @@
 #include <ffx_api_types.h>
 #include <dx12/ffx_api_dx12.h>
 #include <ffx_upscale.h>
+#include "ffx_call.h"
 
 #define _DEVICE _ABSTRACT(dx_device)
 #define _RES _ABSTRACT(dx_resource)
@@ -140,7 +141,7 @@ static int d3d12_get_render_resolution(ID3D12Device* device, int quality, int di
 	desc.pOutRenderWidth = &renderWidth;
 	desc.pOutRenderHeight = &renderHeight;
 
-	ffxReturnCode_t res = ffxProvider_FSR3Upscale::GetInstance().Query(nullptr, &desc.header);
+	ffxReturnCode_t res = FFX_CALL(Query, ffxProvider_FSR3Upscale::GetInstance().Query(nullptr, &desc.header));
 	*outRenderWidth = (int)renderWidth;
 	*outRenderHeight = (int)renderHeight;
 	return (int)res;
@@ -177,7 +178,7 @@ static ffxContext d3d12_create_context(ID3D12Device* device, int flags, int maxR
 	Allocator alloc{ nullptr };
 
 	ffxContext context = nullptr;
-	ffxReturnCode_t res = ffxProvider_FSR3Upscale::GetInstance().CreateContext(&context, &desc.header, alloc);
+	ffxReturnCode_t res = FFX_CALL(CreateContext, ffxProvider_FSR3Upscale::GetInstance().CreateContext(&context, &desc.header, alloc));
 	*outResult = (int)res;
 	if (res != FFX_API_RETURN_OK)
 		return nullptr;
@@ -186,10 +187,10 @@ static ffxContext d3d12_create_context(ID3D12Device* device, int flags, int maxR
 	debugDesc.header.type = FFX_API_CONFIGURE_DESC_TYPE_GLOBALDEBUG1;
 	debugDesc.fpMessage = onFfxMessage;
 	debugDesc.debugLevel = ffxDebugLevel;
-	res = ffxProvider_FSR3Upscale::GetInstance().Configure(&context, &debugDesc.header);
+	res = FFX_CALL(Configure, ffxProvider_FSR3Upscale::GetInstance().Configure(&context, &debugDesc.header));
 
 	if (res != FFX_API_RETURN_OK) {
-		GetAssociatedProvider(context)->DestroyContext(&context, alloc);
+		FFX_CALL(DestroyContext, GetAssociatedProvider(context)->DestroyContext(&context, alloc));
 		*outResult = (int)res;
 		return nullptr;
 	}
@@ -208,7 +209,7 @@ static int d3d12_destroy_context(ffxContext context) {
 
 	Allocator alloc{ nullptr };
 
-	ffxReturnCode_t res = GetAssociatedProvider(context)->DestroyContext(&context, alloc);
+	ffxReturnCode_t res = FFX_CALL(DestroyContext, GetAssociatedProvider(context)->DestroyContext(&context, alloc));
 
 	if (res == FFX_API_RETURN_OK)
 		liveContexts--;
@@ -220,7 +221,15 @@ static vbyte* d3d12_get_version_name(ffxContext context) {
 	if (!ffxInitialized || context == nullptr)
 		return nullptr;
 
-	const char* name = GetAssociatedProvider(context)->GetVersionName();
+	const char* name = nullptr;
+	const auto result = ffxCall("Query", [&]() {
+		name = GetAssociatedProvider(context)->GetVersionName();
+
+		return FFX_API_RETURN_OK;
+	});
+
+	if (result != FFX_API_RETURN_OK || name == nullptr)
+		return nullptr;
 
 	return hl_copy_bytes((const vbyte*)name, (int)strlen(name) + 1);
 }
@@ -307,7 +316,7 @@ static int d3d12_dispatch(ffxContext context, ID3D12GraphicsCommandList* cmdList
 	desc.viewSpaceToMetersFactor = params->viewSpaceToMetersFactor;
 	desc.flags = (uint32_t)params->flags;
 
-	return (int)ffxProvider_FSR3Upscale::GetInstance().Dispatch(&context, &desc.header);
+	return (int)FFX_CALL(Dispatch, ffxProvider_FSR3Upscale::GetInstance().Dispatch(&context, &desc.header));
 }
 
 static ffxProvider* effectProvider(int effect) {
@@ -327,12 +336,19 @@ static int d3d12_get_effect_version_count(ID3D12Device* device, int effect, int*
 	*outCount = 0;
 	CHECK_FFX_LOADED();
 
-	auto provider = effectProvider(effect);
-
-	if (device == nullptr || provider == nullptr)
+	if (device == nullptr)
 		return FFX_API_RETURN_ERROR_PARAMETER;
-	*outCount = provider->IsSupported(device) ? 1 : 0;
-	return FFX_API_RETURN_OK;
+
+	return (int)ffxCall("Query", [&]() {
+		auto provider = effectProvider(effect);
+
+		if (provider == nullptr)
+			return FFX_API_RETURN_ERROR_PARAMETER;
+
+		*outCount = provider->IsSupported(device) ? 1 : 0;
+
+		return FFX_API_RETURN_OK;
+	});
 }
 
 static vbyte* d3d12_get_effect_version_name(ID3D12Device* device, int effect, int index) {
@@ -341,7 +357,15 @@ static vbyte* d3d12_get_effect_version_name(ID3D12Device* device, int effect, in
 	if (d3d12_get_effect_version_count(device, effect, &count) != FFX_API_RETURN_OK || index != 0 || count == 0)
 		return nullptr;
 
-	const char* name = effectProvider(effect)->GetVersionName();
+	const char* name = nullptr;
+	const auto result = ffxCall("Query", [&]() {
+		name = effectProvider(effect)->GetVersionName();
+
+		return FFX_API_RETURN_OK;
+	});
+
+	if (result != FFX_API_RETURN_OK || name == nullptr)
+		return nullptr;
 
 	return hl_copy_bytes((const vbyte*)name, (int)strlen(name) + 1);
 }
@@ -399,11 +423,11 @@ HL_PRIM IDXGISwapChain4* HL_NAME(create_swap_chain)(void* platformWindow, IDXGIF
 	desc.gameQueue = queue;
 
 	ffxContext context = nullptr;
-	ffxReturnCode_t res = ffxFuncs::CreateContext(&context, &desc.header, nullptr);
+	ffxReturnCode_t res = FFX_CALL(CreateContext, ffxFuncs::CreateContext(&context, &desc.header, nullptr));
 
 	if (res != FFX_API_RETURN_OK || swapChain == nullptr) {
 		if (context != nullptr)
-			ffxFuncs::DestroyContext(&context, nullptr);
+			FFX_CALL(DestroyContext, ffxFuncs::DestroyContext(&context, nullptr));
 		if (swapChain != nullptr)
 			swapChain->Release();
 		*outResult = res == FFX_API_RETURN_OK ? FFX_API_RETURN_ERROR : (int)res;
@@ -426,7 +450,7 @@ HL_PRIM int HL_NAME(destroy_swap_chain_context)() {
 
 	std::lock_guard<std::mutex> lock(fgMutex);
 
-	ffxReturnCode_t res = ffxFuncs::DestroyContext(&swapChainContext, nullptr);
+	ffxReturnCode_t res = FFX_CALL(DestroyContext, ffxFuncs::DestroyContext(&swapChainContext, nullptr));
 
 	if (res == FFX_API_RETURN_OK) {
 		swapChainContext = nullptr;
@@ -461,7 +485,7 @@ HL_PRIM int HL_NAME(wait_for_presents)() {
 	desc.header.type = FFX_API_DISPATCH_DESC_TYPE_FRAMEGENERATIONSWAPCHAIN_WAIT_FOR_PRESENTS_DX12;
 	hl_blocking(true);
 
-	ffxReturnCode_t res = ffxFuncs::Dispatch(&swapChainContext, &desc.header);
+	ffxReturnCode_t res = FFX_CALL(Dispatch, ffxFuncs::Dispatch(&swapChainContext, &desc.header));
 	hl_blocking(false);
 
 	return (int)res;
@@ -481,7 +505,7 @@ HL_PRIM int HL_NAME(register_ui_resource)(ID3D12Resource* res, D3D12_RESOURCE_ST
 
 	desc.flags = (uint32_t)flags;
 
-	return (int)ffxFuncs::Configure(&swapChainContext, &desc.header);
+	return (int)FFX_CALL(Configure, ffxFuncs::Configure(&swapChainContext, &desc.header));
 }
 
 HL_PRIM int HL_NAME(set_frame_pacing_tuning)(float safetyMarginInMs, float varianceFactor, bool allowHybridSpin, int hybridSpinTime, bool allowWaitForSingleObjectOnFence) {
@@ -502,7 +526,7 @@ HL_PRIM int HL_NAME(set_frame_pacing_tuning)(float safetyMarginInMs, float varia
 	desc.key = FFX_API_CONFIGURE_FG_SWAPCHAIN_KEY_FRAMEPACINGTUNING;
 	desc.ptr = &tuning;
 
-	return (int)ffxFuncs::Configure(&swapChainContext, &desc.header);
+	return (int)FFX_CALL(Configure, ffxFuncs::Configure(&swapChainContext, &desc.header));
 }
 
 HL_PRIM int HL_NAME(query_swap_chain_memory)(double* outTotal, double* outAliasable) {
@@ -520,7 +544,7 @@ HL_PRIM int HL_NAME(query_swap_chain_memory)(double* outTotal, double* outAliasa
 	desc.header.type = FFX_API_QUERY_DESC_TYPE_FRAMEGENERATIONSWAPCHAIN_GPU_MEMORY_USAGE_DX12;
 	desc.gpuMemoryUsageFrameGenerationSwapchain = &usage;
 
-	ffxReturnCode_t res = ffxFuncs::Query(&swapChainContext, &desc.header);
+	ffxReturnCode_t res = FFX_CALL(Query, ffxFuncs::Query(&swapChainContext, &desc.header));
 	*outTotal = (double)usage.totalUsageInBytes;
 	*outAliasable = (double)usage.aliasableUsageInBytes;
 	return (int)res;
@@ -531,7 +555,7 @@ static ffxReturnCode_t fgDispatchCallback(ffxDispatchDescFrameGeneration* params
 
 	ffxContext context = (ffxContext)userContext;
 
-	return ffxFuncs::Dispatch(&context, &params->header);
+	return FFX_CALL(Dispatch, ffxFuncs::Dispatch(&context, &params->header));
 }
 
 HL_PRIM FsrContext* HL_NAME(create_frame_gen_context)(ID3D12Device* device, int flags, int displayWidth, int displayHeight, int maxRenderWidth, int maxRenderHeight, DXGI_FORMAT backBufferFormat, DXGI_FORMAT hudlessFormat, int* outResult) {
@@ -568,7 +592,7 @@ HL_PRIM FsrContext* HL_NAME(create_frame_gen_context)(ID3D12Device* device, int 
 	desc.backBufferFormat = ffxApiGetSurfaceFormatDX12(backBufferFormat);
 
 	ffxContext context = nullptr;
-	ffxReturnCode_t res = ffxFuncs::CreateContext(&context, &desc.header, nullptr);
+	ffxReturnCode_t res = FFX_CALL(CreateContext, ffxFuncs::CreateContext(&context, &desc.header, nullptr));
 	*outResult = (int)res;
 	if (res != FFX_API_RETURN_OK)
 		return nullptr;
@@ -577,7 +601,7 @@ HL_PRIM FsrContext* HL_NAME(create_frame_gen_context)(ID3D12Device* device, int 
 	debugDesc.header.type = FFX_API_CONFIGURE_DESC_TYPE_GLOBALDEBUG1;
 	debugDesc.fpMessage = onFfxMessage;
 	debugDesc.debugLevel = ffxDebugLevel;
-	ffxFuncs::Configure(&context, &debugDesc.header);
+	FFX_CALL(Configure, ffxFuncs::Configure(&context, &debugDesc.header));
 
 	liveContexts++;
 
@@ -627,7 +651,7 @@ HL_PRIM int HL_NAME(configure_frame_gen)(FsrContext* handle, FsrFrameGenConfig* 
 	desc.generationRect = { config->rectX, config->rectY, config->rectWidth, config->rectHeight };
 	desc.frameID = (uint64_t)(uint32_t)config->frameID;
 
-	return (int)ffxFuncs::Configure(&context, &desc.header);
+	return (int)FFX_CALL(Configure, ffxFuncs::Configure(&context, &desc.header));
 }
 
 struct FsrFrameGenPrepareParams {
@@ -706,7 +730,7 @@ HL_PRIM int HL_NAME(dispatch_frame_gen_prepare)(FsrContext* handle, ID3D12Graphi
 
 	std::lock_guard<std::mutex> lock(fgMutex);
 
-	return (int)ffxFuncs::Dispatch(&context, &desc.header);
+	return (int)FFX_CALL(Dispatch, ffxFuncs::Dispatch(&context, &desc.header));
 }
 
 HL_PRIM int HL_NAME(query_frame_gen_memory)(FsrContext* handle, double* outTotal, double* outAliasable) {
@@ -729,7 +753,7 @@ HL_PRIM int HL_NAME(query_frame_gen_memory)(FsrContext* handle, double* outTotal
 	desc.header.type = FFX_API_QUERY_DESC_TYPE_FRAMEGENERATION_GPU_MEMORY_USAGE;
 	desc.gpuMemoryUsageFrameGeneration = &usage;
 
-	ffxReturnCode_t res = ffxFuncs::Query(&context, &desc.header);
+	ffxReturnCode_t res = FFX_CALL(Query, ffxFuncs::Query(&context, &desc.header));
 	*outTotal = (double)usage.totalUsageInBytes;
 	*outAliasable = (double)usage.aliasableUsageInBytes;
 	return (int)res;

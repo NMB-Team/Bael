@@ -50,6 +50,8 @@ and after camera cuts. Rebind application descriptor heaps and compute state
 after dispatch; the SDK records its own state into the command list.
 
 `FSR.getVersion(context)` returns the active provider version.
+C++ exceptions from FidelityFX calls on D3D12 and Vulkan are logged and returned
+as `FSRResult.Exception` (`-4`); version-name queries return `null` on failure.
 The result and flag values match the upstream API. FSR 3 does not implement the
 ML-specific nonlinear color and debug-visualization creation flags or the sRGB/PQ
 dispatch flags; AMD's FSR 3 provider ignores these. Use linear input color.

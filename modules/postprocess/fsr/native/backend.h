@@ -3,7 +3,7 @@
 #include <hl.h>
 #include "postprocess_types.h"
 
-enum { FsrInvalidState = -3, FsrNotLoaded = -1, FsrOk = 0, FsrErrorParameter = 6 };
+enum { FsrException = -4, FsrInvalidState = -3, FsrNotLoaded = -1, FsrOk = 0, FsrErrorParameter = 6 };
 
 struct FsrDispatchParams {
 	TextureResource* color;

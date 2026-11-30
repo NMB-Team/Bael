@@ -1,6 +1,7 @@
 package limen.fsr;
 
 enum abstract FSRResult(Int) from Int to Int {
+	public final Exception = -4;
 	public final InvalidState = -3;
 	public final NotCreated = -2;
 	final NotLoaded = -1;

@@ -6,6 +6,7 @@
 #include <vector>
 #include <ffx_api/ffx_upscale.h>
 #include <ffx_api/vk/ffx_api_vk.h>
+#include "ffx_call.h"
 
 namespace {
 	uint32_t debugLevel;
@@ -111,7 +112,7 @@ namespace {
 		desc.pOutRenderWidth = &renderWidth;
 		desc.pOutRenderHeight = &renderHeight;
 
-		const int result = query(nullptr, &desc.header);
+		const int result = FFX_CALL(Query, query(nullptr, &desc.header));
 		*rw = renderWidth;
 		*rh = renderHeight;
 		return result;
@@ -133,7 +134,7 @@ namespace {
 		desc.maxUpscaleSize = { uint32_t(ow), uint32_t(oh) };
 
 		ffxContext context = nullptr;
-		*result = createContext(&context, &desc.header, nullptr);
+		*result = FFX_CALL(CreateContext, createContext(&context, &desc.header, nullptr));
 		return *result == 0 ? context : nullptr;
 	}
 
@@ -210,14 +211,14 @@ namespace {
 		desc.viewSpaceToMetersFactor = params->viewSpaceToMetersFactor;
 		desc.flags = params->flags;
 
-		return dispatch(&context, &desc.header);
+		return FFX_CALL(Dispatch, dispatch(&context, &desc.header));
 	}
 
 	vbyte* version(void* context) {
 		ffxQueryGetProviderVersion desc{};
 		desc.header.type = FFX_API_QUERY_DESC_TYPE_GET_PROVIDER_VERSION;
 
-		if (query(&context, &desc.header) != 0 || desc.versionName == nullptr)
+		if (FFX_CALL(Query, query(&context, &desc.header)) != 0 || desc.versionName == nullptr)
 			return nullptr;
 
 		return hl_copy_bytes(reinterpret_cast<const vbyte*>(desc.versionName), int(std::strlen(desc.versionName)) + 1);
@@ -237,7 +238,7 @@ namespace {
 		desc.device = device->device;
 		desc.outputCount = &size;
 
-		const int result = query(nullptr, &desc.header);
+		const int result = FFX_CALL(Query, query(nullptr, &desc.header));
 		*count = int(size);
 		return result;
 	}
@@ -259,11 +260,11 @@ namespace {
 		desc.outputCount = &capacity;
 		desc.versionNames = names.data();
 
-		if (query(nullptr, &desc.header) != 0 || capacity <= uint64_t(index) || names[index] == nullptr)
+		if (FFX_CALL(Query, query(nullptr, &desc.header)) != 0 || capacity <= uint64_t(index) || names[index] == nullptr)
 			return nullptr;
 
 		return hl_copy_bytes(reinterpret_cast<const vbyte*>(names[index]), int(std::strlen(names[index])) + 1);
 	}
 } // namespace
 
-const FsrBackend fsrVulkan{ init, shutdown, renderResolution, create, [](void* context) { return int(destroyContext(&context, nullptr)); }, version, evaluate, versionCount, versionName };
+const FsrBackend fsrVulkan{ init, shutdown, renderResolution, create, [](void* context) { return int(FFX_CALL(DestroyContext, destroyContext(&context, nullptr))); }, version, evaluate, versionCount, versionName };
