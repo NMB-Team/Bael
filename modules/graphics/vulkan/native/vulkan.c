@@ -819,6 +819,7 @@ enum {
 	VK_CAP_RUNTIME_DESCRIPTOR_ARRAY = 1 << 21,
 	VK_CAP_VARIABLE_DESCRIPTOR_COUNT = 1 << 22,
 	VK_CAP_UPDATE_UNUSED_WHILE_PENDING = 1 << 23,
+	VK_CAP_STORAGE_IMAGE_WRITE_WITHOUT_FORMAT = 1 << 24,
 };
 
 typedef struct {
@@ -1104,12 +1105,13 @@ static bool evaluate_device(VkPhysicalDevice device, VkSurfaceKHR surface, uint3
 		features13.synchronization2 = synchronization.synchronization2;
 		features13.maintenance4 = candidate->maintenance4 ? maintenance4.maintenance4 : VK_FALSE;
 		features13.shaderDemoteToHelperInvocation = candidate->shader_demote ? demote.shaderDemoteToHelperInvocation : VK_FALSE;
-		candidate->maintenance4 = features13.maintenance4;
-		candidate->shader_demote = features13.shaderDemoteToHelperInvocation;
 
 		if (!dynamic_state.extendedDynamicState || !dynamic_state2.extendedDynamicState2)
 			reject_device(rejection, rejection_capacity, "missing extended dynamic state features");
 	}
+
+	candidate->maintenance4 = features13.maintenance4;
+	candidate->shader_demote = features13.shaderDemoteToHelperInvocation;
 
 	if (requirements && (!requested_features_supported(requirements->features12, &features12, FEATURES12_BEGIN, FEATURES12_END) || !requested_features_supported(requirements->features13, &features13, FEATURES13_BEGIN, FEATURES13_END)))
 		reject_device(rejection, rejection_capacity, "missing required postprocess features");
@@ -1418,6 +1420,8 @@ HL_PRIM VkContext HL_NAME(vk_init_context)(VkSurfaceKHR surface, int* outQueue, 
 		.dynamicRendering = VK_TRUE,
 		.subgroupSizeControl = selected.subgroup_size_control,
 		.computeFullSubgroups = selected.compute_full_subgroups,
+		.shaderDemoteToHelperInvocation = selected.shader_demote,
+		.maintenance4 = selected.maintenance4,
 	};
 
 	if (requirements) {
@@ -1658,6 +1662,8 @@ HL_PRIM VkContext HL_NAME(vk_init_context)(VkSurfaceKHR surface, int* outQueue, 
 		ctx->capability_flags |= VK_CAP_VARIABLE_DESCRIPTOR_COUNT;
 	if (selected.update_unused_while_pending)
 		ctx->capability_flags |= VK_CAP_UPDATE_UNUSED_WHILE_PENDING;
+	if (selected.shader_storage_image_write_without_format)
+		ctx->capability_flags |= VK_CAP_STORAGE_IMAGE_WRITE_WITHOUT_FORMAT;
 
 	char extension_report[256] = {};
 

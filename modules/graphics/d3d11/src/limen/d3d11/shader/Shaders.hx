@@ -11,6 +11,15 @@ abstract Shader(Pointer) {
 
 @:hlNative("limen", "d3d11_")
 class Shaders {
+	public static function createComputeShader(bytes:haxe.io.Bytes):Shader {
+		return dxCreateComputeShader(bytes, bytes.length);
+	}
+
+	@:hlNative("limen", "d3d11_create_compute_shader")
+	static function dxCreateComputeShader(data:hl.Bytes, size:Int):Shader {
+		return null;
+	}
+
 	public static function createVertexShader(bytes:haxe.io.Bytes):Shader {
 		return dxCreateVertexShader(bytes, bytes.length);
 	}

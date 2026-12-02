@@ -17,7 +17,7 @@ enum abstract CpuPageProperty(Int) {
 @:hlNative("limen", "d3d12_resource_")
 abstract Dx12Resource(hl.Abstract<"dx_resource">) {
 	@:to public inline function toNativeHandle():NativeHandle
-		return cast this;
+		return hl.Api.unsafeCast(this);
 
 	public function release() {}
 
@@ -54,6 +54,9 @@ abstract GpuResource(Dx12Resource) {
 	}
 
 	public function unmap(subResource:Int, writtenRange:Range) {}
+
+	@:to public inline function toNativeHandle():NativeHandle
+		return this.toNativeHandle();
 
 	@:to
 	inline function to():Dx12Resource {

@@ -91,6 +91,51 @@ enum abstract DepthStencilViewFlags(Int) {
 	static function or(a:DepthStencilViewFlags, b:DepthStencilViewFlags):DepthStencilViewFlags;
 }
 
+enum abstract UnorderedAccessDimension(Int) {
+	final Buffer = 1;
+	final Texture1D = 2;
+	final Texture1DArray = 3;
+	final Texture2D = 4;
+	final Texture2DArray = 5;
+	final Texture3D = 8;
+}
+
+@:keep
+class UnorderedAccessViewDesc {
+	public var format:Format;
+	public var dimension:UnorderedAccessDimension;
+	public var mipSlice:Int;
+	public var firstArraySlice:Int;
+	public var arraySize:Int;
+
+	public var firstElement(get, set):Int;
+	public var elementCount(get, set):Int;
+
+	public function new() {}
+
+	inline function get_firstElement() {
+		return mipSlice;
+	}
+
+	inline function set_firstElement(value:Int) {
+		return mipSlice = value;
+	}
+
+	inline function get_elementCount() {
+		return firstArraySlice;
+	}
+
+	inline function set_elementCount(value:Int) {
+		return firstArraySlice = value;
+	}
+}
+
+abstract UnorderedAccessView(Pointer) {
+	public inline function release() {
+		Resources.releasePointer(this);
+	}
+}
+
 abstract DepthStencilView(Pointer) {
 	public inline function release() {
 		Resources.releasePointer(this);
@@ -99,6 +144,15 @@ abstract DepthStencilView(Pointer) {
 
 @:hlNative("limen", "d3d11_")
 class ResourceViews {
+	public static function createUnorderedAccessView(res:Resource, desc:UnorderedAccessViewDesc):UnorderedAccessView {
+		return dxCreateUnorderedAccessView(res, desc);
+	}
+
+	@:hlNative("limen", "d3d11_create_unordered_access_view")
+	static function dxCreateUnorderedAccessView(res:Resource, desc:Dynamic):UnorderedAccessView {
+		return null;
+	}
+
 	public static function createRenderTargetView(r:Resource, ?desc:RenderTargetDesc):RenderTargetView {
 		return dxCreateRenderTargetView(r, desc);
 	}

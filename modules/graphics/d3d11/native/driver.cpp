@@ -303,8 +303,6 @@ HL_PRIM dx_driver* HL_NAME(create_sdl)(void* window, int format, int flags, int 
 		hl_error("Failed to get Win32 window handle from SDL");
 	}
 
-	flags &= ~D3D11_CREATE_DEVICE_DEBUG;
-
 	return create_driver((HWND)native.win32.window, format, flags, minimumFeatureLevel);
 }
 
@@ -705,6 +703,44 @@ HL_PRIM bool HL_NAME(query_video_memory_info)(void* output) {
 	return false;
 }
 
+HL_PRIM dx_pointer* HL_NAME(create_compute_shader)(vbyte* code, int size) {
+	ID3D11ComputeShader* shader = nullptr;
+	DXERR(driver->device->CreateComputeShader(code, size, nullptr, &shader));
+
+	return shader;
+}
+
+HL_PRIM dx_pointer* HL_NAME(create_unordered_access_view)(dx_resource* res, dx_struct<D3D11_UNORDERED_ACCESS_VIEW_DESC>* desc) {
+	ID3D11UnorderedAccessView* view = nullptr;
+	DXERR(driver->device->CreateUnorderedAccessView(res, &desc->value, &view));
+
+	return view;
+}
+
+HL_PRIM void HL_NAME(cs_set_shader)(dx_pointer* shader) {
+	driver->context->CSSetShader((ID3D11ComputeShader*)shader, nullptr, 0);
+}
+
+HL_PRIM void HL_NAME(cs_set_constant_buffers)(int start, int count, dx_resource** buffers) {
+	driver->context->CSSetConstantBuffers(start, count, (ID3D11Buffer**)buffers);
+}
+
+HL_PRIM void HL_NAME(cs_set_samplers)(int start, int count, dx_pointer** samplers) {
+	driver->context->CSSetSamplers(start, count, (ID3D11SamplerState**)samplers);
+}
+
+HL_PRIM void HL_NAME(cs_set_shader_resources)(int start, int count, dx_pointer** views) {
+	driver->context->CSSetShaderResources(start, count, (ID3D11ShaderResourceView**)views);
+}
+
+HL_PRIM void HL_NAME(cs_set_unordered_access_views)(int start, int count, dx_pointer** views) {
+	driver->context->CSSetUnorderedAccessViews(start, count, (ID3D11UnorderedAccessView**)views, nullptr);
+}
+
+HL_PRIM void HL_NAME(dispatch)(int x, int y, int z) {
+	driver->context->Dispatch(x, y, z);
+}
+
 #define _DRIVER _ABSTRACT(dx_driver)
 #define _POINTER _ABSTRACT(dx_pointer)
 #define _RESOURCE _ABSTRACT(dx_resource)
@@ -782,3 +818,12 @@ HL_PRIM void* HL_NAME(get_post_process_commands)() {
 	return driver->context;
 }
 DEFINE_PRIM(_ABSTRACT(postprocess_command_buffer), get_post_process_commands, _NO_ARG);
+
+DEFINE_PRIM(_POINTER, create_compute_shader, _BYTES _I32);
+DEFINE_PRIM(_POINTER, create_unordered_access_view, _RESOURCE _DYN);
+DEFINE_PRIM(_VOID, cs_set_shader, _POINTER);
+DEFINE_PRIM(_VOID, cs_set_constant_buffers, _I32 _I32 _REF(_RESOURCE));
+DEFINE_PRIM(_VOID, cs_set_samplers, _I32 _I32 _REF(_POINTER));
+DEFINE_PRIM(_VOID, cs_set_shader_resources, _I32 _I32 _REF(_POINTER));
+DEFINE_PRIM(_VOID, cs_set_unordered_access_views, _I32 _I32 _REF(_POINTER));
+DEFINE_PRIM(_VOID, dispatch, _I32 _I32 _I32);

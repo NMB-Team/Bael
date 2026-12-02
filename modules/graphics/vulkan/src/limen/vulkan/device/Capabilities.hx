@@ -22,6 +22,7 @@ class Capabilities {
 	public static inline final DESCRIPTOR_PARTIALLY_BOUND = 1 << 18;
 	public static inline final SAMPLED_IMAGE_UPDATE_AFTER_BIND = 1 << 19;
 	public static inline final STORAGE_BUFFER_UPDATE_AFTER_BIND = 1 << 20;
+	public static inline final STORAGE_IMAGE_WRITE_WITHOUT_FORMAT = 1 << 24;
 
 	public final deviceName:String;
 	public final apiVersion:Int;
@@ -49,6 +50,7 @@ class Capabilities {
 	public final drawIndirectCount:Bool;
 	public final occlusionQueryPrecise:Bool;
 	public final graphicsQueueCompute:Bool;
+	public final shaderStorageImageWriteWithoutFormat:Bool;
 	public final descriptorIndexing:Bool;
 	public final shaderSampledImageArrayNonUniformIndexing:Bool;
 	public final shaderStorageBufferArrayNonUniformIndexing:Bool;
@@ -95,6 +97,7 @@ class Capabilities {
 		drawIndirectCount = (flags & DRAW_INDIRECT_COUNT) != 0;
 		occlusionQueryPrecise = (flags & OCCLUSION_QUERY_PRECISE) != 0;
 		graphicsQueueCompute = (flags & GRAPHICS_QUEUE_COMPUTE) != 0;
+		shaderStorageImageWriteWithoutFormat = (flags & STORAGE_IMAGE_WRITE_WITHOUT_FORMAT) != 0;
 		descriptorIndexing = (flags & DESCRIPTOR_INDEXING) != 0;
 		shaderSampledImageArrayNonUniformIndexing = (flags & SAMPLED_IMAGE_NON_UNIFORM) != 0;
 		shaderStorageBufferArrayNonUniformIndexing = (flags & STORAGE_BUFFER_NON_UNIFORM) != 0;

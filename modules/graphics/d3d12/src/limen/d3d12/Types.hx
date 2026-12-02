@@ -8,7 +8,7 @@ typedef SwapChain = hl.Abstract<"dx_swapchain">;
 
 abstract Device(hl.Abstract<"dx_device">) from hl.Abstract<"dx_device"> to hl.Abstract<"dx_device"> {
 	@:to public inline function toNativeHandle():NativeHandle
-		return cast this;
+		return hl.Api.unsafeCast(this);
 }
 
 abstract Address(Int64) from Int64 {

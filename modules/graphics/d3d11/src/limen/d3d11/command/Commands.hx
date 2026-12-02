@@ -14,6 +14,18 @@ import limen.d3d11.shader.Shaders.Shader;
 
 @:hlNative("limen", "d3d11_")
 class Commands {
+	public static function csSetShader(shader:Shader):Void {}
+
+	public static function csSetConstantBuffers(start:Int, count:Int, buffers:hl.Ref<Resource>):Void {}
+
+	public static function csSetSamplers(start:Int, count:Int, arr:hl.Ref<SamplerState>):Void {}
+
+	public static function csSetShaderResources(start:Int, count:Int, arr:hl.Ref<ShaderResourceView>):Void {}
+
+	public static function csSetUnorderedAccessViews(start:Int, count:Int, arr:hl.Ref<limen.d3d11.descriptor.ResourceViews.UnorderedAccessView>):Void {}
+
+	public static function dispatch(x:Int, y:Int, z:Int):Void {}
+
 	public static function omSetRenderTargets(count:Int, arr:hl.Ref<RenderTargetView>, ?depth:DepthStencilView) {}
 
 	public static function rsSetState(r:RasterState) {}

@@ -45,7 +45,7 @@ abstract CommandAllocator(Dx12Resource) {
 @:hlNative("limen", "d3d12_command_list_")
 abstract CommandList(Dx12Resource) {
 	@:to public inline function toCommandBuffer():CommandBuffer
-		return cast this;
+		return hl.Api.unsafeCast(this);
 
 	public function new(type, alloc, state) {
 		this = create(type, alloc, state);
