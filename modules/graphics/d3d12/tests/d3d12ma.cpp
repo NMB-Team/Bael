@@ -15,22 +15,22 @@ static bool check_allocation_failure(MemoryAllocator* allocator, D3D12_RESOURCE_
 	for (int attempt = 0; attempt < 32; ++attempt) {
 		auto allocation = allocate_resource(allocator, bounded, desc, D3D12_RESOURCE_STATE_COMMON, nullptr, &result);
 		if (allocation || result != E_OUTOFMEMORY) {
-			limen_d3d12_memory_release(allocation);
+			bael_d3d12_memory_release(allocation);
 			return false;
 		}
 	}
 
 	int blocks, allocations;
 	int64 blockBytes, allocationBytes;
-	limen_d3d12_memory_statistics(allocator, 0, &blocks, &allocations, &blockBytes, &allocationBytes);
+	bael_d3d12_memory_statistics(allocator, 0, &blocks, &allocations, &blockBytes, &allocationBytes);
 	if (allocator->allocations != 0 || allocations != 0 || blocks != 0 || blockBytes != 0 || allocationBytes != 0)
 		return false;
 
-	auto recovered = limen_d3d12_memory_allocate(allocator, D3D12_HEAP_TYPE_DEFAULT, desc, D3D12_RESOURCE_STATE_COMMON, nullptr, &result);
+	auto recovered = bael_d3d12_memory_allocate(allocator, D3D12_HEAP_TYPE_DEFAULT, desc, D3D12_RESOURCE_STATE_COMMON, nullptr, &result);
 	if (!recovered || FAILED(result))
 		return false;
 
-	limen_d3d12_memory_release(recovered);
+	bael_d3d12_memory_release(recovered);
 	std::printf("D3D12MA bounded pool: 32 out-of-memory results, zero allocations retained, normal request recovered\n");
 	return true;
 }
@@ -43,8 +43,8 @@ static bool check_aliasing(ID3D12Device* device, MemoryAllocator* allocator) {
 		MemoryAllocation* second = nullptr;
 
 		~Owners() {
-			limen_d3d12_memory_release(first);
-			limen_d3d12_memory_release(second);
+			bael_d3d12_memory_release(first);
+			bael_d3d12_memory_release(second);
 		}
 	} owners;
 
@@ -57,18 +57,18 @@ static bool check_aliasing(ID3D12Device* device, MemoryAllocator* allocator) {
 
 	int result;
 
-	owners.first = limen_d3d12_memory_allocate_transient(allocator, &desc, D3D12_RESOURCE_STATE_RENDER_TARGET, nullptr, &result);
+	owners.first = bael_d3d12_memory_allocate_transient(allocator, &desc, D3D12_RESOURCE_STATE_RENDER_TARGET, nullptr, &result);
 	if (!owners.first || FAILED(result))
 		return false;
 
-	owners.second = limen_d3d12_memory_alias(owners.first, &desc, D3D12_RESOURCE_STATE_RENDER_TARGET, nullptr, &result);
+	owners.second = bael_d3d12_memory_alias(owners.first, &desc, D3D12_RESOURCE_STATE_RENDER_TARGET, nullptr, &result);
 	if (!owners.second || FAILED(result))
 		return false;
 
 	int blocks, allocations;
 	int64 blockBytes, bytes;
 
-	limen_d3d12_memory_statistics(allocator, 0, &blocks, &allocations, &blockBytes, &bytes);
+	bael_d3d12_memory_statistics(allocator, 0, &blocks, &allocations, &blockBytes, &bytes);
 	if (allocations != 1)
 		return false;
 
@@ -113,7 +113,7 @@ static bool check_aliasing(ID3D12Device* device, MemoryAllocator* allocator) {
 	ID3D12Resource* previous = nullptr;
 
 	for (int i = 0; i < 2; ++i) {
-		auto resource = limen_d3d12_memory_resource(i ? owners.second : owners.first);
+		auto resource = bael_d3d12_memory_resource(i ? owners.second : owners.first);
 		D3D12_RESOURCE_BARRIER barrier = {};
 		barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_ALIASING;
 		barrier.Aliasing.pResourceBefore = previous;
@@ -182,9 +182,9 @@ static bool check_aliasing(ID3D12Device* device, MemoryAllocator* allocator) {
 	readback->Unmap(0, &written);
 
 	// Releasing the original first must not invalidate the second owner.
-	limen_d3d12_memory_release(owners.first);
+	bael_d3d12_memory_release(owners.first);
 	owners.first = nullptr;
-	matches &= limen_d3d12_memory_resource(owners.second) != nullptr;
+	matches &= bael_d3d12_memory_resource(owners.second) != nullptr;
 
 	return matches;
 }
@@ -224,18 +224,18 @@ int main() {
 	if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))) || FAILED(factory->EnumWarpAdapter(IID_PPV_ARGS(&adapter))) || FAILED(D3D12CreateDevice(adapter, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device))))
 		goto cleanup;
 
-	allocator = limen_d3d12_memory_create(device, adapter, &result);
+	allocator = bael_d3d12_memory_create(device, adapter, &result);
 	if (!allocator || FAILED(result))
 		goto cleanup;
 
 	if (!check_allocation_failure(allocator, &desc))
 		goto cleanup;
 
-	allocation = limen_d3d12_memory_allocate(allocator, D3D12_HEAP_TYPE_UPLOAD, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, &result);
+	allocation = bael_d3d12_memory_allocate(allocator, D3D12_HEAP_TYPE_UPLOAD, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, &result);
 	if (!allocation || FAILED(result))
 		goto cleanup;
 	{
-		auto resource = limen_d3d12_memory_resource(allocation);
+		auto resource = bael_d3d12_memory_resource(allocation);
 		void* mapped = nullptr;
 		if (FAILED(resource->Map(0, nullptr, &mapped)))
 			goto cleanup;
@@ -243,14 +243,14 @@ int main() {
 		resource->Unmap(0, nullptr);
 	}
 
-	limen_d3d12_memory_statistics(allocator, 0, &blocks, &count, &blockBytes, &allocationBytes);
+	bael_d3d12_memory_statistics(allocator, 0, &blocks, &count, &blockBytes, &allocationBytes);
 	if (count != 1 || allocationBytes < desc.Width)
 		goto cleanup;
 
-	limen_d3d12_memory_release(allocation);
-	limen_d3d12_memory_release(allocation);
+	bael_d3d12_memory_release(allocation);
+	bael_d3d12_memory_release(allocation);
 
-	limen_d3d12_memory_statistics(allocator, 0, &blocks, &count, &blockBytes, &allocationBytes);
+	bael_d3d12_memory_statistics(allocator, 0, &blocks, &count, &blockBytes, &allocationBytes);
 	if (count != 0 || allocationBytes != 0)
 		goto cleanup;
 
@@ -274,13 +274,13 @@ int main() {
 		}
 	}
 
-	limen_d3d12ma_dispose_device(device);
+	bael_d3d12ma_dispose_device(device);
 	status = 0;
 
 cleanup:
 
-	limen_d3d12_memory_release(allocation);
-	limen_d3d12_memory_destroy(allocator);
+	bael_d3d12_memory_release(allocation);
+	bael_d3d12_memory_destroy(allocator);
 	if (device && device->Release() != 0)
 		status = 1;
 	if (adapter && adapter->Release() != 0)

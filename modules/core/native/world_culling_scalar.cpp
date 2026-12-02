@@ -1,6 +1,6 @@
 #include "world_culling_kernel.h"
 
-namespace limen {
+namespace bael {
 namespace {
 
 struct Scalar {

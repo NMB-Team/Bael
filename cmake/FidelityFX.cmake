@@ -1,25 +1,25 @@
 include(FetchContent)
 
-function(limen_resolve_fidelityfx)
-	if(LIMEN_FIDELITYFX_SOURCE_DIR)
-		set(_sdk "${LIMEN_FIDELITYFX_SOURCE_DIR}/Kits/FidelityFX")
+function(bael_resolve_fidelityfx)
+	if(BAEL_FIDELITYFX_SOURCE_DIR)
+		set(_sdk "${BAEL_FIDELITYFX_SOURCE_DIR}/Kits/FidelityFX")
 	else()
-		FetchContent_Declare(limen_fidelityfx_source
+		FetchContent_Declare(bael_fidelityfx_source
 			URL https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/archive/60f4ea81909200d8542eca14dccb2628b763a9a3.tar.gz
 			URL_HASH SHA256=1bd5524a3f7380a674410dcc2be08cd8c38d2047b175d02f186e5d0dcc20be5c
-			SOURCE_SUBDIR _limen_populate_only
+			SOURCE_SUBDIR _bael_populate_only
 		)
-		FetchContent_MakeAvailable(limen_fidelityfx_source)
-		set(_sdk "${limen_fidelityfx_source_SOURCE_DIR}/Kits/FidelityFX")
+		FetchContent_MakeAvailable(bael_fidelityfx_source)
+		set(_sdk "${bael_fidelityfx_source_SOURCE_DIR}/Kits/FidelityFX")
 	endif()
 	if(NOT EXISTS "${_sdk}/upscalers/fsr3/internal/ffx_fsr3upscaler.cpp")
-		message(FATAL_ERROR "LIMEN_FIDELITYFX_SOURCE_DIR must contain AMD FSR SDK 2.3.0.")
+		message(FATAL_ERROR "BAEL_FIDELITYFX_SOURCE_DIR must contain AMD FSR SDK 2.3.0.")
 	endif()
 
 	file(GLOB_RECURSE _sdk_inputs CONFIGURE_DEPENDS "${_sdk}/api/*" "${_sdk}/backend/*" "${_sdk}/upscalers/*" "${_sdk}/framegeneration/*")
 	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_sdk_inputs})
 	# keep the copied SDK path short for MSVC's relative includes
-	set(_build_sdk "${LIMEN_BINARY_DIR}/ffx-sdk")
+	set(_build_sdk "${BAEL_BINARY_DIR}/ffx-sdk")
 	file(COPY "${_sdk}/api" "${_sdk}/backend" "${_sdk}/upscalers" "${_sdk}/framegeneration"
 		DESTINATION "${_build_sdk}"
 		PATTERN ffx_fsr3upscaler.cpp EXCLUDE
@@ -46,8 +46,8 @@ function(limen_resolve_fidelityfx)
 	file(CONFIGURE OUTPUT "${_build_sdk}/api/internal/ffx_provider.h" CONTENT "${_source}" @ONLY)
 	set(_sdk "${_build_sdk}")
 
-	if(LIMEN_FIDELITYFX_TOOLS_DIR)
-		set(_tools "${LIMEN_FIDELITYFX_TOOLS_DIR}")
+	if(BAEL_FIDELITYFX_TOOLS_DIR)
+		set(_tools "${BAEL_FIDELITYFX_TOOLS_DIR}")
 	else()
 		set(_tools "${CMAKE_CURRENT_BINARY_DIR}/fidelityfx-tools")
 		file(MAKE_DIRECTORY "${_tools}")
@@ -190,7 +190,7 @@ function(limen_resolve_fidelityfx)
 		"${_sdk}/framegeneration/fsr3/dx12/*.cpp"
 	)
 
-	add_library(limen_fidelityfx STATIC
+	add_library(bael_fidelityfx STATIC
 		"${_sdk}/api/internal/ffx_assert.cpp"
 		"${_sdk}/api/internal/ffx_message.cpp"
 		"${_sdk}/api/internal/ffx_object_management.cpp"
@@ -202,7 +202,7 @@ function(limen_resolve_fidelityfx)
 		${_shader_headers}
 		${_fg_sources}
 	)
-	target_include_directories(limen_fidelityfx PUBLIC
+	target_include_directories(bael_fidelityfx PUBLIC
 		"${_sdk}/api/include"
 		"${_sdk}/api/internal"
 		"${_sdk}/upscalers/include"
@@ -211,8 +211,8 @@ function(limen_resolve_fidelityfx)
 		"${_sdk}/framegeneration/fsr3/include"
 		"${_sdk}/framegeneration/fsr3/dx12/antilag2"
 	)
-	target_include_directories(limen_fidelityfx PRIVATE "${_shaders}")
-	target_compile_definitions(limen_fidelityfx PRIVATE FFX_UPSCALER FFX_FRAMEGENERATION FFX_BACKEND_DX12 UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-	target_link_libraries(limen_fidelityfx PRIVATE d3d12 dxgi)
-	install(FILES "${LIMEN_SOURCE_DIR}/modules/postprocess/fsr/LICENSE_FIDELITYFX" DESTINATION "${LIMEN_HDLL_DESTINATION}")
+	target_include_directories(bael_fidelityfx PRIVATE "${_shaders}")
+	target_compile_definitions(bael_fidelityfx PRIVATE FFX_UPSCALER FFX_FRAMEGENERATION FFX_BACKEND_DX12 UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+	target_link_libraries(bael_fidelityfx PRIVATE d3d12 dxgi)
+	install(FILES "${BAEL_SOURCE_DIR}/modules/postprocess/fsr/LICENSE_FIDELITYFX" DESTINATION "${BAEL_HDLL_DESTINATION}")
 endfunction()

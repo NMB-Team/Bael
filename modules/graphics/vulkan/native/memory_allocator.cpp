@@ -1,7 +1,7 @@
 #ifdef nullptr
 #undef nullptr
 #endif
-#define HL_NAME(n) limen_vulkan_##n
+#define HL_NAME(n) bael_vulkan_##n
 #include <hl.h>
 #define VMA_STATIC_VULKAN_FUNCTIONS 0
 #define VMA_DYNAMIC_VULKAN_FUNCTIONS 1
@@ -36,7 +36,7 @@ static void require_allocation(Allocation* a) {
 		hl_error("VMA allocation is closed");
 }
 
-extern "C" bool limen_vma_has_allocators(VkDevice device) {
+extern "C" bool bael_vma_has_allocators(VkDevice device) {
 	for (auto a = allocators; a; a = a->next)
 		if (a->device == device)
 			return true;
@@ -76,7 +76,7 @@ static Allocator* create_allocator(VkInstance instance, VkPhysicalDevice physica
 	return a;
 }
 
-extern "C" void* limen_vma_create(VkInstance instance, VkPhysicalDevice physical, VkDevice device, uint32_t version, bool budget, int* result) {
+extern "C" void* bael_vma_create(VkInstance instance, VkPhysicalDevice physical, VkDevice device, uint32_t version, bool budget, int* result) {
 	return create_allocator(instance, physical, device, version, budget, nullptr, result);
 }
 

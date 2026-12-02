@@ -4,7 +4,7 @@
 #include <windows.h>
 #endif
 
-SDL_DisplayID limen_display_id_from_index(int index) {
+SDL_DisplayID bael_display_id_from_index(int index) {
 	int count;
 	SDL_DisplayID result = 0;
 	SDL_DisplayID primary = SDL_GetPrimaryDisplay();
@@ -30,7 +30,7 @@ SDL_DisplayID limen_display_id_from_index(int index) {
 	return result;
 }
 
-int limen_display_index_from_id(SDL_DisplayID display) {
+int bael_display_index_from_id(SDL_DisplayID display) {
 	int count;
 	SDL_DisplayID primary = SDL_GetPrimaryDisplay();
 	SDL_DisplayID* displays = SDL_GetDisplays(&count);
@@ -62,7 +62,7 @@ int limen_display_index_from_id(SDL_DisplayID display) {
 	return -1;
 }
 
-SDL_DisplayID limen_display_for_window(SDL_Window* window) {
+SDL_DisplayID bael_display_for_window(SDL_Window* window) {
 #ifdef HL_WIN_DESKTOP
 	HWND native = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 	HMONITOR monitor = native != nullptr ? MonitorFromWindow(native, MONITOR_DEFAULTTONEAREST) : nullptr;
@@ -90,7 +90,7 @@ SDL_DisplayID limen_display_for_window(SDL_Window* window) {
 }
 
 static const SDL_DisplayMode* current_mode_for_window(SDL_Window* window) {
-	SDL_DisplayID display = window != nullptr ? limen_display_for_window(window) : limen_display_id_from_index(0);
+	SDL_DisplayID display = window != nullptr ? bael_display_for_window(window) : bael_display_id_from_index(0);
 	return display != 0 ? SDL_GetCurrentDisplayMode(display) : nullptr;
 }
 
@@ -134,7 +134,7 @@ HL_PRIM varray* HL_NAME(get_displays)() {
 	varray* result = hl_alloc_array(&hlt_dynobj, count);
 
 	for (int i = 0; i < count; i++) {
-		SDL_DisplayID display = limen_display_id_from_index(i);
+		SDL_DisplayID display = bael_display_id_from_index(i);
 		SDL_Rect bounds;
 		vdynamic* object = (vdynamic*)hl_alloc_dynobj();
 		SDL_GetDisplayBounds(display, &bounds);
@@ -161,7 +161,7 @@ DEFINE_PRIM(_ARR, get_displays, _NO_ARG);
 
 HL_PRIM varray* HL_NAME(get_display_modes)(int display_index) {
 	int count;
-	SDL_DisplayID display = limen_display_id_from_index(display_index);
+	SDL_DisplayID display = bael_display_id_from_index(display_index);
 	SDL_DisplayMode** modes = display != 0 ? SDL_GetFullscreenDisplayModes(display, &count) : nullptr;
 
 	if (modes == nullptr)
@@ -201,12 +201,12 @@ static vdynobj* display_mode_object(SDL_DisplayID display, bool desktop) {
 }
 
 HL_PRIM vdynobj* HL_NAME(get_current_display_mode)(int display_index, bool desktop) {
-	return display_mode_object(limen_display_id_from_index(display_index), desktop);
+	return display_mode_object(bael_display_id_from_index(display_index), desktop);
 }
 DEFINE_PRIM(_DYN, get_current_display_mode, _I32 _BOOL);
 
 HL_PRIM vdynobj* HL_NAME(win_get_current_display_mode)(SDL_Window* window, bool desktop) {
-	return display_mode_object(limen_display_for_window(window), desktop);
+	return display_mode_object(bael_display_for_window(window), desktop);
 }
 DEFINE_PRIM(_DYN, win_get_current_display_mode, TWIN _BOOL);
 
@@ -220,7 +220,7 @@ HL_PRIM varray* HL_NAME(get_devices)() {
 	varray* result = hl_alloc_array(&hlt_bytes, count);
 
 	for (int i = 0; i < count; i++) {
-		const char* name = SDL_GetDisplayName(limen_display_id_from_index(i));
+		const char* name = SDL_GetDisplayName(bael_display_id_from_index(i));
 		hl_aptr(result, vbyte*)[i] = (vbyte*)hl_to_utf16(name != nullptr ? name : "");
 	}
 

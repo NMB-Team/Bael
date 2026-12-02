@@ -1,6 +1,6 @@
 # D3D12MA binding
 
-Enable `LIMEN_BUILD_D3D12MA=ON` on Windows x64 with D3D12 enabled; default OFF.
+Enable `BAEL_BUILD_D3D12MA=ON` on Windows x64 with D3D12 enabled; default OFF.
 D3D12MA 3.2.1 is archive-hash pinned and statically linked. Its MIT license is
 installed beside the modules. Calls and device lifecycle operations are serialized
 on the rendering thread.
@@ -20,7 +20,7 @@ Transient aliases are limited to identical single-sample/mip/layer 2D color targ
 on DEFAULT heaps. Each alias owns its resource reference and retains shared backing.
 The caller supplies aliasing/transition barriers and fences. No defragmentation is exposed.
 
-With LIMEN_BUILD_TESTS, run `limen_d3d12ma_test`: WARP allocation/mapping/statistics,
+With BAEL_BUILD_TESTS, run `bael_d3d12ma_test`: WARP allocation/mapping/statistics,
 alias clear/readback, original-owner-first release and final COM reference checks.
 The alias test requires the D3D12 debug layer.
 

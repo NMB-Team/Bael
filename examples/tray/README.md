@@ -2,11 +2,11 @@
 
 Creates a tray icon with Open, an Enabled checkbox, a submenu, a separator and Quit.
 
-Build and run from this directory with `limen.hdll` available to HashLink:
+Build and run from this directory with `bael.hdll` available to MintaVM:
 
 ```sh
 haxe build-tray.hxml
-hl extray.hl
+minta extray.hl
 ```
 
 Tray operations must run on the main thread after `Platform.init()`. Callbacks are
@@ -28,7 +28,7 @@ destroys all remaining trays. Repeated removal or destruction is safe; other
 operations on destroyed objects throw. Pending activations of removed entries
 are discarded. Keep trays alive explicitly until they are no longer needed.
 
-Icons use Limen's `Surface`; SDL copies the icon during creation or `setIcon()`, so
+Icons use Bael's `Surface`; SDL copies the icon during creation or `setIcon()`, so
 the surface can be destroyed afterwards. A null icon requests SDL's default.
 Tray availability, default icons and tooltip display depend on the desktop
 environment. This example requires a desktop with system tray support.

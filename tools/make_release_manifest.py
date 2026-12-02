@@ -21,14 +21,14 @@ def main():
 		path = file.relative_to(source).as_posix()
 		if (len(path) > 512 or any(part in ("", ".", "..") for part in path.split("/"))
 				or any(ord(ch) < 32 or ord(ch) > 126 or ch in '\\:<>"|?*' for ch in path)
-				or path.startswith((".hl-", ".limen-"))):
+				or path.startswith((".minta-", ".bael-"))):
 			raise ValueError(f"unsafe release path: {path}")
 		with file.open("rb") as stream:
 			digest = hashlib.file_digest(stream, "sha256").hexdigest()
 		flags = "executable" if mode & 0o111 else "-"
 		records.append(f"{digest}\t{file.stat().st_size}\t{flags}\t{path}\n")
-	if not (source / "limen.hdll").is_file():
-		raise ValueError("release has no limen.hdll")
+	if not (source / "bael.hdll").is_file():
+		raise ValueError("release has no bael.hdll")
 	pathlib.Path(output).write_text(
 		f"format\t1\nplatform\t{platform}\ncommit\t{commit}\n\n" + "".join(records),
 		encoding="utf-8", newline="\n",

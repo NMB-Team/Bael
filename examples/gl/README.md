@@ -1,6 +1,6 @@
 # OpenGL Example
 
-A compact interactive rendering example for LIMEN's OpenGL backend.
+A compact interactive rendering example for BAEL's OpenGL backend.
 
 Press F11 to toggle windowed fullscreen.
 
@@ -23,7 +23,7 @@ exgl.hl
 Still from this directory, run:
 
 ```sh
-hl exgl.hl
+minta exgl.hl
 ```
 
 The current working directory matters because the example loads its shaders from:
@@ -32,4 +32,4 @@ The current working directory matters because the example loads its shaders from
 ./shaders/
 ```
 
-HashLink must also be able to find both `limen.hdll` and `opengl.limen`.
+MintaVM must also be able to find both `bael.hdll` and `opengl.bael`.

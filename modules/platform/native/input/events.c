@@ -3,7 +3,7 @@
 
 static SDL_AtomicInt text_editing;
 static vclosure* event_watch_callback = nullptr;
-static limen_event* event_watch_template = nullptr;
+static bael_event* event_watch_template = nullptr;
 static bool event_watch_registered = false;
 static SDL_AtomicInt event_watch_enabled;
 static bool queue_events;
@@ -14,12 +14,12 @@ static __declspec(thread) unsigned int event_watch_depth;
 static _Thread_local unsigned int event_watch_depth;
 #endif
 
-bool limen_in_event_watch(void) {
+bool bael_in_event_watch(void) {
 	return event_watch_depth != 0;
 }
 
 typedef struct {
-	limen_event event;
+	bael_event event;
 	char* text;
 	SDL_MouseID mouse;
 	SDL_MouseButtonFlags buttons;
@@ -43,7 +43,7 @@ static queued_event event_batch[EVENT_BATCH_SIZE];
 static size_t batch_next;
 static size_t batch_count;
 
-static bool translate_window_event(const SDL_Event* source, limen_event* destination) {
+static bool translate_window_event(const SDL_Event* source, bael_event* destination) {
 	if (source->type < SDL_EVENT_WINDOW_FIRST || source->type > SDL_EVENT_WINDOW_LAST) {
 		return false;
 	}
@@ -108,7 +108,7 @@ static bool translate_window_event(const SDL_Event* source, limen_event* destina
 	return true;
 }
 
-static bool translate_mouse_event(const SDL_Event* source, limen_event* destination) {
+static bool translate_mouse_event(const SDL_Event* source, bael_event* destination) {
 	switch (source->type) {
 		case SDL_EVENT_MOUSE_MOTION:
 			destination->type = MouseMove;
@@ -145,7 +145,7 @@ static bool translate_mouse_event(const SDL_Event* source, limen_event* destinat
 	}
 }
 
-static bool translate_keyboard_event(const SDL_Event* source, limen_event* destination) {
+static bool translate_keyboard_event(const SDL_Event* source, bael_event* destination) {
 	switch (source->type) {
 		case SDL_EVENT_KEY_DOWN:
 		case SDL_EVENT_KEY_UP:
@@ -186,7 +186,7 @@ static bool translate_keyboard_event(const SDL_Event* source, limen_event* desti
 	}
 }
 
-static bool translate_touch_event(const SDL_Event* source, limen_event* destination) {
+static bool translate_touch_event(const SDL_Event* source, bael_event* destination) {
 	switch (source->type) {
 		case SDL_EVENT_FINGER_DOWN:
 			destination->type = TouchDown;
@@ -219,7 +219,7 @@ static bool translate_touch_event(const SDL_Event* source, limen_event* destinat
 	return true;
 }
 
-static bool translate_pen_event(const SDL_Event* source, limen_event* destination) {
+static bool translate_pen_event(const SDL_Event* source, bael_event* destination) {
 	switch (source->type) {
 		case SDL_EVENT_PEN_PROXIMITY_IN:
 		case SDL_EVENT_PEN_PROXIMITY_OUT:
@@ -276,7 +276,7 @@ static bool translate_pen_event(const SDL_Event* source, limen_event* destinatio
 	}
 }
 
-static bool translate_gamepad_event(const SDL_Event* source, limen_event* destination) {
+static bool translate_gamepad_event(const SDL_Event* source, bael_event* destination) {
 	switch (source->type) {
 		case SDL_EVENT_GAMEPAD_ADDED:
 			destination->type = GControllerAdded;
@@ -307,7 +307,7 @@ static bool translate_gamepad_event(const SDL_Event* source, limen_event* destin
 	}
 }
 
-static bool translate_joystick_event(const SDL_Event* source, limen_event* destination) {
+static bool translate_joystick_event(const SDL_Event* source, bael_event* destination) {
 	switch (source->type) {
 		case SDL_EVENT_JOYSTICK_AXIS_MOTION:
 			destination->type = JoystickAxisMotion;
@@ -349,7 +349,7 @@ static bool translate_joystick_event(const SDL_Event* source, limen_event* desti
 	}
 }
 
-static bool translate_drop_event(const SDL_Event* source, limen_event* destination) {
+static bool translate_drop_event(const SDL_Event* source, bael_event* destination) {
 	switch (source->type) {
 		case SDL_EVENT_DROP_BEGIN:
 			destination->type = DropStart;
@@ -370,7 +370,7 @@ static bool translate_drop_event(const SDL_Event* source, limen_event* destinati
 	return true;
 }
 
-static bool translate_event_fields(const SDL_Event* source, limen_event* destination) {
+static bool translate_event_fields(const SDL_Event* source, bael_event* destination) {
 	destination->timestamp = (int64_t)source->common.timestamp;
 
 	if (source->type == SDL_EVENT_QUIT) {
@@ -395,7 +395,7 @@ static const char* event_text(const SDL_Event* source) {
 	}
 }
 
-static void copy_event_text(limen_event* destination, const char* text) {
+static void copy_event_text(bael_event* destination, const char* text) {
 	if (text == nullptr)
 		return;
 
@@ -405,7 +405,7 @@ static void copy_event_text(limen_event* destination, const char* text) {
 		destination->dropFile = hl_copy_bytes(text, (int)strlen(text) + 1);
 }
 
-bool limen_translate_event(const SDL_Event* source, limen_event* destination) {
+bool bael_translate_event(const SDL_Event* source, bael_event* destination) {
 	if (!translate_event_fields(source, destination))
 		return false;
 
@@ -413,8 +413,8 @@ bool limen_translate_event(const SDL_Event* source, limen_event* destination) {
 	return true;
 }
 
-static void copy_event_fields(const limen_event* source, limen_event* destination) {
-	memcpy((char*)destination + sizeof(hl_type*), (const char*)source + sizeof(hl_type*), sizeof(limen_event) - sizeof(hl_type*));
+static void copy_event_fields(const bael_event* source, bael_event* destination) {
+	memcpy((char*)destination + sizeof(hl_type*), (const char*)source + sizeof(hl_type*), sizeof(bael_event) - sizeof(hl_type*));
 }
 
 static bool grow_event_queue(void) {
@@ -437,8 +437,8 @@ static bool grow_event_queue(void) {
 	return true;
 }
 
-static void enqueue_event(const SDL_Event* source, const limen_event* event, const char* text) {
-	// queue storage never holds pointers into HashLink or SDL's temporary memory
+static void enqueue_event(const SDL_Event* source, const bael_event* event, const char* text) {
+	// queue storage never holds pointers into MintaVM or SDL's temporary memory
 	char* owned_text = text != nullptr ? SDL_strdup(text) : nullptr;
 
 	SDL_LockSpinlock(&event_queue_lock);
@@ -518,7 +518,7 @@ static void clear_event_queue(void) {
 
 static bool SDLCALL event_watch(void* userdata, SDL_Event* source) {
 	(void)userdata;
-	limen_event fields = {};
+	bael_event fields = {};
 	if (!translate_event_fields(source, &fields))
 		return true;
 
@@ -539,7 +539,7 @@ static bool SDLCALL event_watch(void* userdata, SDL_Event* source) {
 	for (int depth = 0; depth < blocking; ++depth)
 		hl_blocking(false);
 
-	limen_event* event = (limen_event*)hl_alloc_obj(event_watch_template->t);
+	bael_event* event = (bael_event*)hl_alloc_obj(event_watch_template->t);
 	copy_event_fields(&fields, event);
 	copy_event_text(event, text);
 
@@ -575,7 +575,7 @@ HL_PRIM void HL_NAME(set_mouse_motion_coalescing)(bool enabled) {
 }
 DEFINE_PRIM(_VOID, set_mouse_motion_coalescing, _BOOL);
 
-int limen_take_queued_event(limen_event* target, limen_event* deferred, bool (*should_defer)(void)) {
+int bael_take_queued_event(bael_event* target, bael_event* deferred, bool (*should_defer)(void)) {
 	if (!queue_events)
 		return should_defer() ? EVENT_DEFERRED : 0;
 
@@ -597,7 +597,7 @@ int limen_take_queued_event(limen_event* target, limen_event* deferred, bool (*s
 
 	queued_event* next = &event_batch[batch_next++];
 	bool defer = should_defer();
-	limen_event* destination = defer ? deferred : target;
+	bael_event* destination = defer ? deferred : target;
 	copy_event_fields(&next->event, destination);
 	if (next->text != nullptr) {
 		copy_event_text(destination, next->text);
@@ -615,12 +615,12 @@ HL_PRIM void HL_NAME(pump_events)() {
 }
 DEFINE_PRIM(_VOID, pump_events, _NO_ARG);
 
-HL_PRIM void HL_NAME(copy_event)(limen_event* source, limen_event* destination) {
+HL_PRIM void HL_NAME(copy_event)(bael_event* source, bael_event* destination) {
 	copy_event_fields(source, destination);
 }
 DEFINE_PRIM(_VOID, copy_event, _DYN _DYN);
 
-#ifdef LIMEN_BUILD_TESTS
+#ifdef BAEL_BUILD_TESTS
 static SDL_malloc_func event_test_malloc;
 static SDL_calloc_func event_test_calloc;
 static SDL_realloc_func event_test_realloc;
@@ -739,7 +739,7 @@ HL_PRIM bool HL_NAME(test_queue_input_events)() {
 DEFINE_PRIM(_BOOL, test_queue_input_events, _NO_ARG);
 #endif
 
-void limen_set_event_watch(vclosure* callback, limen_event* event, bool queued) {
+void bael_set_event_watch(vclosure* callback, bael_event* event, bool queued) {
 	if (event_watch_registered) {
 		hl_blocking(true);
 		SDL_RemoveEventWatch(event_watch, nullptr);

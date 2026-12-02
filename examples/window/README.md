@@ -1,6 +1,6 @@
 # Window Example
 
-A minimal LIMEN platform example showing how to create a native window and process common window, keyboard and mouse events.
+A minimal BAEL platform example showing how to create a native window and process common window, keyboard and mouse events.
 
 ## Build
 
@@ -19,12 +19,12 @@ exwindow.hl
 ## Run
 
 ```sh
-hl exwindow.hl
+minta exwindow.hl
 ```
 
-HashLink must be able to find LIMEN's native module (`limen.hdll`) and the graphics driver selected by `Platform.init(GraphicsDriver.None)`.
+MintaVM must be able to find BAEL's native module (`bael.hdll`) and the graphics driver selected by `Platform.init(GraphicsDriver.None)`.
 
-The window example does not use a graphics backend. HashLink only needs to find `limen.hdll`.
+The window example does not use a graphics backend. MintaVM only needs to find `bael.hdll`.
 
 ## Relevant API
 
@@ -38,4 +38,4 @@ window.destroy();
 Platform.quit();
 ```
 
-Use this example as the starting point when you only need LIMEN's platform, window and input functionality.
+Use this example as the starting point when you only need BAEL's platform, window and input functionality.

@@ -82,7 +82,7 @@ metal_handle* metal_begin_render_pass_impl(metal_handle *cmdBuffer, bool clearCo
 
     @autoreleasepool {
         id<MTLCommandBuffer> commandBuffer = (__bridge id<MTLCommandBuffer>)cmdBuffer;
-        if (ctx->profileEnabled) ctx->profile.windowState = limen_metal_window_state(ctx->window);
+        if (ctx->profileEnabled) ctx->profile.windowState = bael_metal_window_state(ctx->window);
         id<CAMetalDrawable> drawable = (__bridge id<CAMetalDrawable>)ctx->currentDrawable;
         if (drawable == nil) {
             double sizeStart = ctx->profileDetailed ? CACurrentMediaTime() : 0;
@@ -133,7 +133,7 @@ metal_handle* metal_begin_texture_render_pass_impl(metal_handle *cmdBuffer, meta
     @autoreleasepool {
         id<MTLCommandBuffer> commandBuffer = (__bridge id<MTLCommandBuffer>)cmdBuffer;
         id<MTLTexture> metalTexture = (__bridge id<MTLTexture>)texture;
-        
+
         // Update command buffer reference
         ctx->currentCommandBuffer = (__bridge void*)commandBuffer;
 
@@ -171,32 +171,32 @@ metal_handle* metal_begin_texture_render_pass_impl(metal_handle *cmdBuffer, meta
 
 metal_handle* metal_begin_mrt_render_pass_impl(metal_handle *cmdBuffer, varray *textures, int r, int g, int b, int a, int clearMask, metal_handle *depthTex, int depthAction, double clearDepth, int stencil) {
     if (ctx == NULL || cmdBuffer == NULL || textures == NULL) return NULL;
-    
+
     @autoreleasepool {
         id<MTLCommandBuffer> commandBuffer = (__bridge id<MTLCommandBuffer>)cmdBuffer;
-        
+
         // Update command buffer reference
         ctx->currentCommandBuffer = (__bridge void*)commandBuffer;
-        
+
         int texCount = textures->size;
         if (texCount < 1 || texCount > 8) return NULL;
-        
+
         MTLRenderPassDescriptor *renderPassDescriptor = metal_render_pass_descriptor(2);
-        
+
         metal_handle **texPtrs = hl_aptr(textures, metal_handle*);
         id<MTLTexture> firstTexture = nil;
-        
+
         // Set up each color attachment and store their pixel formats
         // CRITICAL: MRT requires per-attachment pixel format tracking for correct pipeline creation
         for (int i = 0; i < texCount; i++) {
             renderPassDescriptor.colorAttachments[i].texture = nil;
             if (texPtrs[i] == NULL) continue;
-            
+
             id<MTLTexture> metalTexture = (__bridge id<MTLTexture>)texPtrs[i];
             if (i == 0) firstTexture = metalTexture;
-            
+
             renderPassDescriptor.colorAttachments[i].texture = metalTexture;
-            
+
             if ((clearMask & (1 << i)) == 0) {
                 renderPassDescriptor.colorAttachments[i].loadAction = MTLLoadActionLoad;
             } else {
@@ -204,14 +204,14 @@ metal_handle* metal_begin_mrt_render_pass_impl(metal_handle *cmdBuffer, varray *
                 renderPassDescriptor.colorAttachments[i].clearColor = MTLClearColorMake(r/255.0, g/255.0, b/255.0, a/255.0);
             }
             renderPassDescriptor.colorAttachments[i].storeAction = MTLStoreActionStore;
-            
+
             metal_debug_log("MRT attachment %d: format=%d (%s)", i, (int)metalTexture.pixelFormat,
                 metalTexture.pixelFormat == MTLPixelFormatRGBA16Float ? "RGBA16F" :
                 metalTexture.pixelFormat == MTLPixelFormatRGBA8Unorm ? "RGBA8" :
                 metalTexture.pixelFormat == MTLPixelFormatR32Float ? "R32F" :
                 metalTexture.pixelFormat == MTLPixelFormatBGRA8Unorm ? "BGRA8" : "other");
         }
-        
+
         id<MTLTexture> depth = (__bridge id<MTLTexture>)depthTex;
         if (depth != nil && depth.width == firstTexture.width && depth.height == firstTexture.height)
             metal_attach_depth(renderPassDescriptor, depth,
@@ -223,10 +223,10 @@ metal_handle* metal_begin_mrt_render_pass_impl(metal_handle *cmdBuffer, varray *
             metal_debug_log("ERROR: begin_mrt_render_pass() - failed to create encoder!");
             return NULL;
         }
-        
+
         // Set winding order
         [encoder setFrontFacingWinding:MTLWindingClockwise];
-        
+
         metal_debug_log("begin_mrt_render_pass() - SUCCESS with %d targets", texCount);
         return (metal_handle*)(__bridge_retained void*)encoder;
     }
@@ -273,7 +273,7 @@ void metal_set_render_pipeline_state_impl(metal_handle *encoder, metal_handle *p
         id<MTLRenderPipelineState> pipelineState = (__bridge id<MTLRenderPipelineState>)pipeline;
 
         [renderEncoder setRenderPipelineState:pipelineState];
-        
+
         // Note: Depth state is now set separately via set_depth_state()
         metal_debug_log("set_render_pipeline_state() - SUCCESS");
     }
@@ -379,7 +379,7 @@ void metal_set_stencil_state_impl(metal_handle *encoder, int depthCompareFunc, b
 
         // Check if state exists in cache
         id<MTLDepthStencilState> depthStencilState = cache[cacheKey];
-        
+
         if (depthStencilState == nil) {
             // State not cached - create new one
             MTLDepthStencilDescriptor *descriptor = [[MTLDepthStencilDescriptor alloc] init];
@@ -427,7 +427,7 @@ void metal_set_stencil_state_impl(metal_handle *encoder, int depthCompareFunc, b
 
             // Create the depth stencil state
             depthStencilState = [device newDepthStencilStateWithDescriptor:descriptor];
-            
+
             // Cache it for future use
             if (depthStencilState) {
                 cache[cacheKey] = depthStencilState;
@@ -568,10 +568,10 @@ void metal_set_fragment_texture_impl(metal_handle *encoder, metal_handle *textur
         id<MTLTexture> metalTexture = (__bridge id<MTLTexture>)texture;
         metal_mark_texture_used(metalTexture, (__bridge id<MTLCommandBuffer>)ctx->currentCommandBuffer, false);
         [renderEncoder setFragmentTexture:metalTexture atIndex:index];
-        
+
         // Enhanced debug: log texture details
-        metal_debug_log("set_fragment_texture() - SUCCESS (index=%d, tex=%p, %lux%lu, format=%d)", 
-            index, metalTexture, 
+        metal_debug_log("set_fragment_texture() - SUCCESS (index=%d, tex=%p, %lux%lu, format=%d)",
+            index, metalTexture,
             (unsigned long)metalTexture.width, (unsigned long)metalTexture.height,
             (int)metalTexture.pixelFormat);
     }
@@ -646,13 +646,13 @@ bool metal_draw_indexed_ranges_impl(metal_handle *encoder, metal_handle *indexBu
         id<MTLRenderCommandEncoder> renderEncoder = (__bridge id<MTLRenderCommandEncoder>)encoder;
         id<MTLBuffer> metalIndexBuffer = (__bridge id<MTLBuffer>)indexBuffer;
         if (indexLimit < 0 || (NSUInteger)indexLimit > metalIndexBuffer.length / stride) return false;
-        const int32_t *range = limen_validate_indexed_ranges(ranges, count, indexLimit);
+        const int32_t *range = bael_validate_indexed_ranges(ranges, count, indexLimit);
         if (range == NULL) return false;
 
         MTLIndexType indexType = stride == 4 ? MTLIndexTypeUInt32 : MTLIndexTypeUInt16;
         metal_profile_draw(count);
         metal_mark_buffer_used(metalIndexBuffer);
-        for (int i = 0; i < count; i++, range += LIMEN_INDEXED_RANGES_STRIDE) {
+        for (int i = 0; i < count; i++, range += BAEL_INDEXED_RANGES_STRIDE) {
             [renderEncoder drawIndexedPrimitives:MTLPrimitiveTypeTriangle
                                       indexCount:range[1]
                                        indexType:indexType
@@ -697,13 +697,13 @@ void metal_end_encoding_impl(metal_handle *encoder) {
 
     @autoreleasepool {
         id<MTLRenderCommandEncoder> renderEncoder = (__bridge_transfer id<MTLRenderCommandEncoder>)encoder;
-        
+
         // NOTE: Do NOT clear lastMRTCount here!
         // MRT textures need to remain available for subsequent passes to read from.
         // They are only cleared when:
         // 1. A new MRT pass starts (overwriting the old textures in begin_mrt_render_pass)
         // 2. At end of frame (in present() or begin_render_pass with clear)
-        
+
         double start = ctx->profileDetailed ? CACurrentMediaTime() : 0;
         [renderEncoder endEncoding];
         if (ctx->profileDetailed) ctx->profile.encoderEnd += CACurrentMediaTime() - start;

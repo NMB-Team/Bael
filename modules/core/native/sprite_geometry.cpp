@@ -1,12 +1,12 @@
 #include "jobs_bridge.h"
-#include "limen_native.h"
+#include "bael_native.h"
 
 #include <cmath>
 #include <cstring>
 
 namespace {
 
-using limen::jobs::Context;
+using bael::jobs::Context;
 
 struct Sprite {
 	double x, y, dx, dy, width, height, scaleX, scaleY, rotation;
@@ -58,7 +58,7 @@ HL_PRIM void HL_NAME(build_sprite_geometry)(vbyte* buffer, int size, int count, 
 
 	auto* geometry = reinterpret_cast<std::byte*>(buffer);
 	if (workers > 0 && count >= 1024) {
-		const bool ran = limen_run_jobs(static_cast<unsigned>(workers), count, 512, geometry,
+		const bool ran = bael_run_jobs(static_cast<unsigned>(workers), count, 512, geometry,
 			[](Context&, void* data, size_t begin, size_t end) {
 				build_quads(static_cast<std::byte*>(data), begin, end);
 			}, nullptr, buffer);

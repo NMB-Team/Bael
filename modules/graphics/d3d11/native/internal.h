@@ -16,6 +16,6 @@ typedef struct dx_driver_ {
 	bool allow_tearing;
 } dx_driver;
 
-HL_PRIM dx_driver* limen_d3d11_get_driver();
+HL_PRIM dx_driver* bael_d3d11_get_driver();
 
 #endif

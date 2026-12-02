@@ -1,6 +1,6 @@
 #include "world_culling.h"
 
-#if defined(LIMEN_CULL_X86)
+#if defined(BAEL_CULL_X86)
 #if defined(_MSC_VER)
 #include <intrin.h>
 #else
@@ -8,12 +8,12 @@
 #endif
 #endif
 
-namespace limen {
+namespace bael {
 namespace {
 
 unsigned detect_kernels() {
 	unsigned result = 1;
-	#if defined(LIMEN_CULL_X86)
+	#if defined(BAEL_CULL_X86)
 	int info[4]{};
 	auto cpuid = [&](unsigned leaf, unsigned subleaf) {
 		#if defined(_MSC_VER)
@@ -54,7 +54,7 @@ unsigned detect_kernels() {
 	// the MSVC AVX512 target can also emit DQ, CD, BW and VL instructions
 	if ((state & 0xe6) == 0xe6 && (static_cast<unsigned>(info[1]) & 0xd0030020u) == 0xd0030020u)
 		result |= 8;
-	#elif defined(LIMEN_CULL_NEON)
+	#elif defined(BAEL_CULL_NEON)
 	result |= 16;
 	#endif
 	return result;
@@ -70,7 +70,7 @@ unsigned world_cull_kernels() {
 WorldCullKernel world_cull_kernel(unsigned implementation) {
 	const unsigned supported = world_cull_kernels();
 	if (implementation == 0) {
-		#if defined(LIMEN_CULL_X86)
+		#if defined(BAEL_CULL_X86)
 		if (supported & 4) return cull_world_avx2;
 		if (supported & 2) return cull_world_sse2;
 		#endif
@@ -81,11 +81,11 @@ WorldCullKernel world_cull_kernel(unsigned implementation) {
 
 	switch (implementation) {
 	case 1: return cull_world_scalar;
-	#if defined(LIMEN_CULL_X86)
+	#if defined(BAEL_CULL_X86)
 	case 2: return cull_world_sse2;
 	case 4: return cull_world_avx2;
 	case 8: return cull_world_avx512;
-	#elif defined(LIMEN_CULL_NEON)
+	#elif defined(BAEL_CULL_NEON)
 	case 16: return cull_world_neon;
 	#endif
 	default: return nullptr;

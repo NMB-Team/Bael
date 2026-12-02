@@ -22,7 +22,7 @@ class OpenGLReadbackBuild {
 				}
 			}
 			var method = source.substring(start, end);
-			for (directive in ["#if (hl && limen)", "#end"])
+			for (directive in ["#if (hl && bael)", "#end"])
 				method = StringTools.replace(method, directive, "");
 			method = StringTools.replace(method, "override function", "function");
 			method = StringTools.replace(method, "b:h3d.Buffer", "b:Dynamic");

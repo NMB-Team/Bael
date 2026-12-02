@@ -1,18 +1,18 @@
 package;
 
-import limen.Platform;
-import limen.Window;
-import limen.display.Display;
-import limen.Event;
-import limen.EventType;
-import limen.window.WindowStateChange;
+import bael.Platform;
+import bael.Window;
+import bael.display.Display;
+import bael.Event;
+import bael.EventType;
+import bael.window.WindowStateChange;
 
 class ExampleWindow {
 	static function main() {
-		// limen can be used without graphics API and working just with one hdll. that's cool
+		// bael can be used without graphics API and working just with one hdll. that's cool
 		Platform.init(None);
 
-		Sys.println("LIMEN Window example");
+		Sys.println("BAEL Window example");
 		Sys.println('Keyboard layout: ${Platform.detectKeyboardLayout()}');
 
 		// show detected displays
@@ -22,7 +22,7 @@ class ExampleWindow {
 
 		// create a regular resizable window
 		final window = Window.create({
-			title: "LIMEN Example",
+			title: "BAEL Example",
 			width: 800,
 			height: 500,
 			resizable: true
@@ -72,7 +72,7 @@ class ExampleWindow {
 
 					case EventType.MouseMove:
 						// make mouse input immediately visible without needing a renderer
-						window.title = 'LIMEN Example | mouse ${event.mouseX}, ${event.mouseY}';
+						window.title = 'BAEL Example | mouse ${event.mouseX}, ${event.mouseY}';
 
 					case EventType.MouseDown:
 						Sys.println('Mouse button ${event.button} at ${event.mouseX}, ${event.mouseY}');

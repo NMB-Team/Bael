@@ -11,7 +11,7 @@
 static SDL_AtomicInt listener_error_pending;
 
 static bool defer_event_delivery(void) {
-	return SDL_GetAtomicInt(&listener_error_pending) || limen_tray_has_callbacks();
+	return SDL_GetAtomicInt(&listener_error_pending) || bael_tray_has_callbacks();
 }
 
 HL_PRIM void HL_NAME(mark_event_watch_error)() {
@@ -19,12 +19,12 @@ HL_PRIM void HL_NAME(mark_event_watch_error)() {
 }
 DEFINE_PRIM(_VOID, mark_event_watch_error, _NO_ARG);
 
-HL_PRIM int HL_NAME(next_event)(limen_event* target, limen_event* deferred) {
-	return limen_take_queued_event(target, deferred, defer_event_delivery);
+HL_PRIM int HL_NAME(next_event)(bael_event* target, bael_event* deferred) {
+	return bael_take_queued_event(target, deferred, defer_event_delivery);
 }
 DEFINE_PRIM(_I32, next_event, _DYN _DYN);
 
-static bool init_platform(vclosure* callback, limen_event* event, bool queued) {
+static bool init_platform(vclosure* callback, bael_event* event, bool queued) {
 	SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
 	SDL_SetHint(SDL_HINT_IME_IMPLEMENTED_UI, "none");
 
@@ -34,11 +34,11 @@ static bool init_platform(vclosure* callback, limen_event* event, bool queued) {
 	if (!SDL_Init(SDL_INIT_EVENTS))
 		hl_error("SDL_Init failed: %s", hl_to_utf16(SDL_GetError()));
 
-	limen_set_event_watch(callback, event, queued);
+	bael_set_event_watch(callback, event, queued);
 
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
 		uchar* error = hl_to_utf16(SDL_GetError());
-		limen_set_event_watch(nullptr, nullptr, false);
+		bael_set_event_watch(nullptr, nullptr, false);
 		SDL_Quit();
 		hl_error("SDL_Init failed: %s", error);
 
@@ -52,31 +52,31 @@ static bool init_platform(vclosure* callback, limen_event* event, bool queued) {
 	return true;
 }
 
-HL_PRIM bool HL_NAME(init_once)(vclosure* callback, limen_event* event) {
+HL_PRIM bool HL_NAME(init_once)(vclosure* callback, bael_event* event) {
 	return init_platform(callback, event, false);
 }
 DEFINE_PRIM(_BOOL, init_once, _DYN _DYN);
 
-HL_PRIM bool HL_NAME(init_event_queue)(vclosure* callback, limen_event* event) {
+HL_PRIM bool HL_NAME(init_event_queue)(vclosure* callback, bael_event* event) {
 	return init_platform(callback, event, true);
 }
 DEFINE_PRIM(_BOOL, init_event_queue, _DYN _DYN);
 
 HL_PRIM void HL_NAME(validate_event_shutdown)() {
-	if (limen_in_event_watch())
-		hl_error("Cannot shut down LIMEN from an Event Watch listener");
+	if (bael_in_event_watch())
+		hl_error("Cannot shut down BAEL from an Event Watch listener");
 	if (!SDL_IsMainThread())
-		hl_error("LIMEN shutdown requires the SDL main thread");
+		hl_error("BAEL shutdown requires the SDL main thread");
 }
 DEFINE_PRIM(_VOID, validate_event_shutdown, _NO_ARG);
 
 HL_PRIM void HL_NAME(quit)() {
 	HL_NAME(validate_event_shutdown)();
-	limen_set_event_watch(nullptr, nullptr, false);
+	bael_set_event_watch(nullptr, nullptr, false);
 	SDL_SetAtomicInt(&listener_error_pending, 0);
-	limen_tray_clear_callbacks(); // clean callbacks of tray
-	limen_jobs_shutdown();
-	limen_modules_unload();
+	bael_tray_clear_callbacks(); // clean callbacks of tray
+	bael_jobs_shutdown();
+	bael_modules_unload();
 	SDL_Quit();
 #ifdef _WIN32
 	timeEndPeriod(1);

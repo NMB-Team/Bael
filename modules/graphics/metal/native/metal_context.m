@@ -12,7 +12,7 @@ typedef struct {
     double start, cpu;
 } metal_pass_sample;
 
-@interface LimenMetalPassFrame : NSObject {
+@interface BaelMetalPassFrame : NSObject {
 @public
     metal_pass_sample passes[METAL_PROFILE_PASS_LIMIT];
     unsigned count;
@@ -21,12 +21,12 @@ typedef struct {
 @property (nonatomic) MTLTimestamp cpuStart;
 @property (nonatomic) MTLTimestamp gpuStart;
 @end
-@implementation LimenMetalPassFrame
+@implementation BaelMetalPassFrame
 @end
 
 static void metal_profile_begin_command(void) {
     if (!ctx->profileDetailed || ctx->profile.id % ctx->profileInterval != 0) return;
-    LimenMetalPassFrame *frame = [LimenMetalPassFrame new];
+    BaelMetalPassFrame *frame = [BaelMetalPassFrame new];
     if (ctx->profileCounterSet != NULL) {
         MTLCounterSampleBufferDescriptor *descriptor = [MTLCounterSampleBufferDescriptor new];
         descriptor.counterSet = (__bridge id<MTLCounterSet>)ctx->profileCounterSet;
@@ -45,7 +45,7 @@ static void metal_profile_begin_command(void) {
 }
 
 static void metal_profile_begin_pass(MTLRenderPassDescriptor *pass) {
-    LimenMetalPassFrame *frame = (__bridge LimenMetalPassFrame *)ctx->profilePassFrame;
+    BaelMetalPassFrame *frame = (__bridge BaelMetalPassFrame *)ctx->profilePassFrame;
     if (frame == nil) return;
     unsigned index = frame->count++;
     if (index >= METAL_PROFILE_PASS_LIMIT) return;
@@ -73,7 +73,7 @@ static void metal_profile_begin_pass(MTLRenderPassDescriptor *pass) {
 }
 
 static void metal_profile_end_pass(void) {
-    LimenMetalPassFrame *frame = (__bridge LimenMetalPassFrame *)ctx->profilePassFrame;
+    BaelMetalPassFrame *frame = (__bridge BaelMetalPassFrame *)ctx->profilePassFrame;
     if (frame == nil || frame->count == 0 || frame->count > METAL_PROFILE_PASS_LIMIT) return;
     metal_pass_sample *sample = &frame->passes[frame->count - 1];
     sample->draws = ctx->profile.draws - sample->firstDraw;
@@ -82,7 +82,7 @@ static void metal_profile_end_pass(void) {
 
 static void metal_profile_draw(unsigned count) {
     METAL_PROFILE(draws, count);
-    LimenMetalPassFrame *frame = (__bridge LimenMetalPassFrame *)ctx->profilePassFrame;
+    BaelMetalPassFrame *frame = (__bridge BaelMetalPassFrame *)ctx->profilePassFrame;
     if (frame == nil || frame->count == 0 || frame->count > METAL_PROFILE_PASS_LIMIT) return;
     metal_pass_sample *pass = &frame->passes[frame->count - 1];
     for (unsigned i = 0; i < pass->shaderCount; i++)
@@ -99,7 +99,7 @@ static double metal_profile_gpu_delta(const MTLCounterResultTimestamp *times, un
     return a != 0 && b != 0 && a != MTLCounterErrorValue && b != MTLCounterErrorValue && b >= a ? (b - a) * scale : -1;
 }
 
-static void metal_profile_resolve(LimenMetalPassFrame *frame, unsigned sequence) {
+static void metal_profile_resolve(BaelMetalPassFrame *frame, unsigned sequence) {
     if (frame == nil) return;
     @autoreleasepool {
         MTLTimestamp cpuEnd = 0, gpuEnd = 0;
@@ -163,7 +163,7 @@ int metal_get_log_level(void) {
 
 void metal_debug_log_impl(const char* message, ...) {
     if (metal_log_level < 3) return;
-    
+
     va_list args;
     va_start(args, message);
     fprintf(stderr, "[METAL] ");
@@ -175,7 +175,7 @@ void metal_debug_log_impl(const char* message, ...) {
 
 void metal_log_warning_impl(const char* message, ...) {
     if (metal_log_level < 1) return;
-    
+
     va_list args;
     va_start(args, message);
     fprintf(stderr, "[METAL WARNING] ");
@@ -187,7 +187,7 @@ void metal_log_warning_impl(const char* message, ...) {
 
 void metal_log_info_impl(const char* message, ...) {
     if (metal_log_level < 2) return;
-    
+
     va_list args;
     va_start(args, message);
     fprintf(stderr, "[METAL INFO] ");
@@ -207,13 +207,13 @@ void metal_init_context(void) {
     @autoreleasepool {
         ctx = (metal_context*)calloc(1, sizeof(metal_context)); // Use calloc to zero-initialize
 
-        ctx->profileEnabled = getenv("LIMEN_METAL_PROFILE") != NULL;
-        const char *texturePool = getenv("LIMEN_METAL_TEXTURE_POOL");
+        ctx->profileEnabled = getenv("BAEL_METAL_PROFILE") != NULL;
+        const char *texturePool = getenv("BAEL_METAL_TEXTURE_POOL");
         ctx->texturePoolEnabled = texturePool == NULL || strcmp(texturePool, "0") != 0;
-        const char *passDescriptors = getenv("LIMEN_METAL_PASS_DESCRIPTORS");
+        const char *passDescriptors = getenv("BAEL_METAL_PASS_DESCRIPTORS");
         ctx->reusePassDescriptors = passDescriptors == NULL || strcmp(passDescriptors, "0") != 0;
-        ctx->profileDetailed = ctx->profileEnabled && getenv("LIMEN_METAL_PROFILE_DETAIL") != NULL;
-        const char *interval = getenv("LIMEN_METAL_PROFILE_INTERVAL");
+        ctx->profileDetailed = ctx->profileEnabled && getenv("BAEL_METAL_PROFILE_DETAIL") != NULL;
+        const char *interval = getenv("BAEL_METAL_PROFILE_INTERVAL");
         long parsed = interval == NULL ? 30 : strtol(interval, NULL, 10);
         ctx->profileInterval = parsed > 0 && parsed <= 100000 ? (unsigned)parsed : 30;
 
@@ -264,7 +264,7 @@ bool metal_setup_window_context(void *window) {
 
     @autoreleasepool {
         void *layerHandle;
-        if (!limen_metal_create_view(window, &ctx->metalView, &layerHandle)) {
+        if (!bael_metal_create_view(window, &ctx->metalView, &layerHandle)) {
             metal_log_error("Failed to create Metal view for the SDL window");
             return false;
         }
@@ -284,7 +284,7 @@ bool metal_setup_window_context(void *window) {
 
 bool metal_update_drawable_size(void) {
     int width, height;
-    if (!limen_metal_get_pixel_size(ctx->window, &width, &height) || width <= 0 || height <= 0)
+    if (!bael_metal_get_pixel_size(ctx->window, &width, &height) || width <= 0 || height <= 0)
         return false;
 
     CAMetalLayer *layer = (__bridge CAMetalLayer *)ctx->layer;
@@ -320,7 +320,7 @@ void metal_shutdown_context(void) {
 
             // Destroy SDL Metal view
             if (ctx->metalView) {
-                limen_metal_destroy_view(ctx->metalView);
+                bael_metal_destroy_view(ctx->metalView);
                 ctx->metalView = NULL;
             }
 
@@ -376,4 +376,3 @@ void metal_shutdown_context(void) {
         ctx = NULL;
     }
 }
-

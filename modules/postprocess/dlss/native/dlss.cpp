@@ -1,4 +1,4 @@
-#define HL_NAME(n) limen_dlss_##n
+#define HL_NAME(n) bael_dlss_##n
 #include <hl.h>
 #undef _GUID
 
@@ -8,7 +8,7 @@
 #include <cstddef>
 #include "vulkan_requirements.h"
 #include "postprocess_types.h"
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 #include <vulkan/vulkan.h>
 #include <sl_helpers_vk.h>
 #endif
@@ -54,7 +54,7 @@ namespace slFuncs {
 	SL_FUN_DECL(slGetFeatureFunction);
 	SL_FUN_DECL(slGetNewFrameToken);
 	SL_FUN_DECL(slSetD3DDevice);
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 	static PFun_slSetVulkanInfo* slSetVulkanInfo{};
 #endif
 	static PFun_slDLSSGetOptimalSettings* slDLSSGetOptimalSettings{};
@@ -127,7 +127,7 @@ static void clearCoreFuncs() {
 	slFuncs::slGetFeatureFunction = nullptr;
 	slFuncs::slGetNewFrameToken = nullptr;
 	slFuncs::slSetD3DDevice = nullptr;
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 	slFuncs::slSetVulkanInfo = nullptr;
 #endif
 }
@@ -140,7 +140,7 @@ HL_PRIM int HL_NAME(init)(bool showConsole, varray* features, bool checkSignatur
 	if (features == nullptr)
 		return static_cast<int>(sl::Result::eErrorInvalidParameter);
 	if (backend != PostProcessBackend::D3D11 && backend != PostProcessBackend::D3D12
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 	    && backend != PostProcessBackend::Vulkan
 #endif
 	)
@@ -182,13 +182,13 @@ HL_PRIM int HL_NAME(init)(bool showConsole, varray* features, bool checkSignatur
 	LOAD_SL_FUNC(slGetFeatureFunction);
 	LOAD_SL_FUNC(slGetNewFrameToken);
 	LOAD_SL_FUNC(slSetD3DDevice);
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 	LOAD_SL_FUNC(slSetVulkanInfo);
 #endif
 
 	if (slFuncs::slInit == nullptr || slFuncs::slShutdown == nullptr || slFuncs::slGetFeatureFunction == nullptr || slFuncs::slIsFeatureSupported == nullptr || slFuncs::slSetConstants == nullptr || slFuncs::slSetTagForFrame == nullptr ||
 	    slFuncs::slEvaluateFeature == nullptr || slFuncs::slGetNewFrameToken == nullptr || slFuncs::slGetFeatureRequirements == nullptr || (backend != PostProcessBackend::Vulkan && slFuncs::slSetD3DDevice == nullptr)
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 	    || (backend == PostProcessBackend::Vulkan && slFuncs::slSetVulkanInfo == nullptr)
 #endif
 	) {
@@ -267,7 +267,7 @@ HL_PRIM int HL_NAME(set_device)(PostProcessDevice* device) {
 	sl::Result res;
 
 	if (device->backend == PostProcessBackend::Vulkan) {
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 		CHECK_SL_FUNC(slSetVulkanInfo);
 
 		if (device->instance == nullptr || device->physicalDevice == nullptr)
@@ -836,7 +836,7 @@ HL_PRIM int HL_NAME(evaluate_feature)(sl::FrameToken* frameToken, void* cmdList,
 }
 
 HL_PRIM int HL_NAME(get_vulkan_requirements)(varray* features, VulkanRequirements* out) {
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 	CHECK_SL_FUNC(slGetFeatureRequirements);
 
 	if (activeBackend != PostProcessBackend::Vulkan || features == nullptr || out == nullptr)
@@ -925,7 +925,7 @@ DEFINE_PRIM(_RES, get_native_queue, _RES);
 
 HL_PRIM bool HL_NAME(is_backend_supported)(PostProcessBackend backend) {
 	return backend == PostProcessBackend::D3D11 || backend == PostProcessBackend::D3D12
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 	       || backend == PostProcessBackend::Vulkan
 #endif
 	    ;

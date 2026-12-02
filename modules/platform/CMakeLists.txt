@@ -1,4 +1,4 @@
-target_sources(limen PRIVATE
+target_sources(bael PRIVATE
 	native/init.c
 	native/hints.c
 	native/system.c
@@ -20,27 +20,27 @@ target_sources(limen PRIVATE
 	native/graphics.c
 	native/native_window.c
 )
-target_include_directories(limen PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/native")
-target_link_libraries(limen PRIVATE SDL3::SDL3-static)
+target_include_directories(bael PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/native")
+target_link_libraries(bael PRIVATE SDL3::SDL3-static)
 
-target_compile_definitions(limen PRIVATE LIMEN_PLATFORM_BUILD)
-if(LIMEN_BUILD_METAL)
-	target_compile_definitions(limen PRIVATE LIMEN_HAS_METAL)
+target_compile_definitions(bael PRIVATE BAEL_PLATFORM_BUILD)
+if(BAEL_BUILD_METAL)
+	target_compile_definitions(bael PRIVATE BAEL_HAS_METAL)
 endif()
-if(LIMEN_BUILD_TESTS)
-	target_compile_definitions(limen PRIVATE LIMEN_BUILD_TESTS)
+if(BAEL_BUILD_TESTS)
+	target_compile_definitions(bael PRIVATE BAEL_BUILD_TESTS)
 endif()
 
 if(WIN32)
-	target_sources(limen PRIVATE
+	target_sources(bael PRIVATE
 		native/windows/borderless.c
 		native/windows/icon.c
 		native/windows/theme.c
 	)
-	target_link_libraries(limen PRIVATE winmm dwmapi advapi32)
+	target_link_libraries(bael PRIVATE winmm dwmapi advapi32)
 endif()
 
-if(LIMEN_BUILD_VULKAN)
-	target_compile_definitions(limen PRIVATE LIMEN_HAS_VULKAN)
-	target_link_libraries(limen PRIVATE Vulkan::Headers)
+if(BAEL_BUILD_VULKAN)
+	target_compile_definitions(bael PRIVATE BAEL_HAS_VULKAN)
+	target_link_libraries(bael PRIVATE Vulkan::Headers)
 endif()

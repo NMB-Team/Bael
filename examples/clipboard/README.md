@@ -2,9 +2,9 @@
 
 Checks a binary clipboard round-trip using a custom MIME type, including data availability and MIME enumeration. Running this example replaces the current clipboard contents.
 
-Build and run from this directory with `limen.hdll` available to HashLink:
+Build and run from this directory with `bael.hdll` available to MintaVM:
 
 ```sh
 haxe build-clipboard.hxml
-hl exclipboard.hl
+minta exclipboard.hl
 ```

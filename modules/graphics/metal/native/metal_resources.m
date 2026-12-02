@@ -6,31 +6,31 @@
 
 #include <objc/runtime.h>
 
-@interface LimenMetalBufferUse : NSObject
+@interface BaelMetalBufferUse : NSObject
 @property (nonatomic, weak) id<MTLCommandBuffer> command;
 @property (nonatomic) NSUInteger initializedEnd;
 @property (nonatomic) BOOL stream;
 @end
 
-@implementation LimenMetalBufferUse
+@implementation BaelMetalBufferUse
 @end
 
 static const char bufferUseKey;
 
-@interface LimenMetalTextureUse : NSObject {
+@interface BaelMetalTextureUse : NSObject {
 @public
     NSUInteger key[5]; // Requested size, format, usage and resource options.
     BOOL fresh;
 }
 @property (nonatomic, weak) id<MTLCommandBuffer> command;
 @end
-@implementation LimenMetalTextureUse
+@implementation BaelMetalTextureUse
 @end
 static const char textureUseKey;
 
 static NSUInteger metal_pixel_size(MTLPixelFormat format);
 
-static void metal_initialize_recycled_texture(id<MTLTexture> texture, LimenMetalTextureUse *use) {
+static void metal_initialize_recycled_texture(id<MTLTexture> texture, BaelMetalTextureUse *use) {
     if (use == nil || !use->fresh) return;
     // Normally Heaps clears a new target in its first render pass. Preserve
     // fresh-allocation contents for the rarer read/partial-upload-first path.
@@ -50,7 +50,7 @@ static void metal_initialize_recycled_texture(id<MTLTexture> texture, LimenMetal
 
 static void metal_mark_texture_used(id<MTLTexture> texture, id<MTLCommandBuffer> command, bool overwrites) {
     if (!ctx->texturePoolEnabled || texture == nil || command == nil) return;
-    LimenMetalTextureUse *use = objc_getAssociatedObject(texture, &textureUseKey);
+    BaelMetalTextureUse *use = objc_getAssociatedObject(texture, &textureUseKey);
     if (use != nil) {
         if (overwrites) use->fresh = NO;
         else metal_initialize_recycled_texture(texture, use);
@@ -86,7 +86,7 @@ static id<MTLTexture> metal_acquire_texture(id<MTLDevice> device, MTLTextureDesc
             // associated-object and weak-reference machinery.
             if (memcmp(ctx->texturePool[i].key, key, sizeof(key)) != 0) continue;
             id<MTLTexture> texture = (__bridge id<MTLTexture>)ctx->texturePool[i].texture;
-            LimenMetalTextureUse *use = objc_getAssociatedObject(texture, &textureUseKey);
+            BaelMetalTextureUse *use = objc_getAssociatedObject(texture, &textureUseKey);
             // Compare requested options, since Metal can resolve default resource
             // options differently on different GPU families.
             if (use == nil) continue;
@@ -107,7 +107,7 @@ static id<MTLTexture> metal_acquire_texture(id<MTLDevice> device, MTLTextureDesc
     if (texture != nil) {
         METAL_PROFILE(textures, 1);
         if (reusable && texture.allocatedSize > 0 && texture.allocatedSize <= METAL_TEXTURE_POOL_BYTES) {
-            LimenMetalTextureUse *use = [LimenMetalTextureUse new];
+            BaelMetalTextureUse *use = [BaelMetalTextureUse new];
             memcpy(use->key, key, sizeof(key));
             objc_setAssociatedObject(texture, &textureUseKey, use, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         }
@@ -115,16 +115,16 @@ static id<MTLTexture> metal_acquire_texture(id<MTLDevice> device, MTLTextureDesc
     return texture;
 }
 
-static LimenMetalBufferUse *metal_buffer_use(id<MTLBuffer> buffer) {
-    LimenMetalBufferUse *use = objc_getAssociatedObject(buffer, &bufferUseKey);
+static BaelMetalBufferUse *metal_buffer_use(id<MTLBuffer> buffer) {
+    BaelMetalBufferUse *use = objc_getAssociatedObject(buffer, &bufferUseKey);
     if (use == nil) {
-        use = [LimenMetalBufferUse new];
+        use = [BaelMetalBufferUse new];
         objc_setAssociatedObject(buffer, &bufferUseKey, use, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
     return use;
 }
 
-static bool metal_buffer_in_use(LimenMetalBufferUse *use) {
+static bool metal_buffer_in_use(BaelMetalBufferUse *use) {
     id<MTLCommandBuffer> command = use.command;
     return command != nil && command.status < MTLCommandBufferStatusCompleted;
 }
@@ -139,7 +139,7 @@ static id<MTLBuffer> metal_acquire_buffer(id<MTLDevice> device, NSUInteger lengt
             const MTLResourceOptions storageAndCache = MTLResourceStorageModeMask | MTLResourceCPUCacheModeMask;
             if (buffer.length != length || (buffer.resourceOptions & storageAndCache) != (options & storageAndCache))
                 continue;
-            LimenMetalBufferUse *use = metal_buffer_use(buffer);
+            BaelMetalBufferUse *use = metal_buffer_use(buffer);
             if (metal_buffer_in_use(use)) continue;
 
             id<MTLBuffer> recycled = (__bridge_transfer id<MTLBuffer>)ctx->bufferPool[i];
@@ -165,7 +165,7 @@ static id<MTLBuffer> metal_acquire_buffer(id<MTLDevice> device, NSUInteger lengt
 
 static void metal_mark_buffer_used(id<MTLBuffer> buffer) {
     if (ctx->currentCommandBuffer == NULL) return;
-    LimenMetalBufferUse *use = metal_buffer_use(buffer);
+    BaelMetalBufferUse *use = metal_buffer_use(buffer);
     id<MTLCommandBuffer> command = (__bridge id<MTLCommandBuffer>)ctx->currentCommandBuffer;
     if (use.command != command)
         use.command = command;
@@ -206,7 +206,7 @@ metal_handle *metal_update_buffer_impl(metal_handle *handle, vbyte *data, int si
         if (size == 0) return handle;
         METAL_PROFILE(uploadBytes, size);
 
-        LimenMetalBufferUse *use = metal_buffer_use(buffer);
+        BaelMetalBufferUse *use = metal_buffer_use(buffer);
         if ((NSUInteger)offset < use.initializedEnd && metal_buffer_in_use(use)) {
             // Appends into a streaming buffer are safe. An overlapping upload
             // needs independent storage until the earlier draws finish reading.
@@ -223,7 +223,7 @@ metal_handle *metal_update_buffer_impl(metal_handle *handle, vbyte *data, int si
                 METAL_PROFILE(copyBytes, tail);
                 metal_profile_copy((char *)replacement.contents + end, (char *)buffer.contents + end, tail);
             }
-            LimenMetalBufferUse *replacementUse = metal_buffer_use(replacement);
+            BaelMetalBufferUse *replacementUse = metal_buffer_use(replacement);
             replacementUse.initializedEnd = MAX(use.initializedEnd, end);
             metal_profile_copy((char *)replacement.contents + offset, data, size);
             return (__bridge_retained void *)replacement;
@@ -242,7 +242,7 @@ bool metal_upload_buffer_data_impl(metal_handle *buffer, vbyte *data, int size, 
 
     @autoreleasepool {
         id<MTLBuffer> metalBuffer = (__bridge id<MTLBuffer>)buffer;
-        
+
         if (offset < 0 || (NSUInteger)offset + (NSUInteger)size > metalBuffer.length)
             return false;
 
@@ -267,7 +267,7 @@ bool metal_upload_buffer_data_impl(metal_handle *buffer, vbyte *data, int size, 
             metal_debug_log("vec4[7] (viewportB): [%.6f, %.6f, %.6f, %.6f]", floats[28], floats[29], floats[30], floats[31]);
             metal_debug_log("=== END NATIVE VERIFICATION ===");
         }
-        
+
         // Verify data after upload for fragment parameter buffers (112 bytes = 7 vec4s)
         if (size == 112 && offset == 0) {
             float *floats = (float*)metalBuffer.contents;
@@ -281,7 +281,7 @@ bool metal_upload_buffer_data_impl(metal_handle *buffer, vbyte *data, int size, 
             metal_debug_log("vec4[6] (custom2): [%.6f, %.6f, %.6f, %.6f]", floats[24], floats[25], floats[26], floats[27]);
             metal_debug_log("=== END FRAGMENT NATIVE VERIFICATION ===");
         }
-        
+
         // Verify data after upload for lighting parameter buffers (80 bytes = 5 vec4s)
         if (size == 80 && offset == 0) {
             float *floats = (float*)metalBuffer.contents;
@@ -294,7 +294,7 @@ bool metal_upload_buffer_data_impl(metal_handle *buffer, vbyte *data, int size, 
             metal_debug_log("=== END LIGHTING NATIVE VERIFICATION ===");
         }
 #endif // METAL_DEBUG
-        
+
         return true;
     }
 }
@@ -419,13 +419,13 @@ bool metal_upload_texture_data_impl(metal_handle *texture, vbyte *data, int widt
 
     @autoreleasepool {
         id<MTLTexture> metalTexture = (__bridge id<MTLTexture>)texture;
-        
+
         if (!metal_texture_region_valid(metalTexture, 0, 0, width, height, level, slice))
             return false;
         NSUInteger bytesPerRow = width * metal_pixel_size(metalTexture.pixelFormat);
         if (bytesPerRow == 0) return false;
 
-        LimenMetalTextureUse *use = objc_getAssociatedObject(metalTexture, &textureUseKey);
+        BaelMetalTextureUse *use = objc_getAssociatedObject(metalTexture, &textureUseKey);
         if (use != nil && width == metalTexture.width && height == metalTexture.height) use->fresh = NO;
         else metal_initialize_recycled_texture(metalTexture, use);
 
@@ -507,7 +507,7 @@ void metal_dispose_buffer_impl(metal_handle *buffer) {
 
     @autoreleasepool {
         id<MTLBuffer> metalBuffer = (__bridge_transfer id<MTLBuffer>)buffer;
-        LimenMetalBufferUse *use = objc_getAssociatedObject(metalBuffer, &bufferUseKey);
+        BaelMetalBufferUse *use = objc_getAssociatedObject(metalBuffer, &bufferUseKey);
         if (ctx != NULL && use.stream && ctx->bufferPoolCount < METAL_BUFFER_POOL_COUNT &&
             metalBuffer.length <= METAL_BUFFER_POOL_BYTES - ctx->bufferPoolBytes) {
             ctx->bufferPool[ctx->bufferPoolCount++] = (__bridge_retained void *)metalBuffer;
@@ -521,7 +521,7 @@ void metal_dispose_texture_impl(metal_handle *texture) {
 
     @autoreleasepool {
         id<MTLTexture> metalTexture = (__bridge_transfer id<MTLTexture>)texture;
-        LimenMetalTextureUse *use = objc_getAssociatedObject(metalTexture, &textureUseKey);
+        BaelMetalTextureUse *use = objc_getAssociatedObject(metalTexture, &textureUseKey);
         if (ctx != NULL && ctx->texturePoolEnabled && use != nil) {
             NSUInteger size = metalTexture.allocatedSize;
             while (ctx->texturePoolCount != 0 &&

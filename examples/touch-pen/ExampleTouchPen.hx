@@ -1,20 +1,20 @@
 package;
 
-import limen.opengl.OpenGL;
-import limen.opengl.command.Commands;
-import limen.opengl.format.Formats;
-import limen.opengl.resource.Textures;
-import limen.opengl.shader.Shaders;
-import limen.opengl.shader.Shaders.Shader;
-import limen.opengl.vertex.VertexArrays;
-import limen.Platform;
-import limen.Event;
-import limen.EventType;
-import limen.window.WindowStateChange;
-import limen.input.PenAxis as Axis;
-import limen.input.PenInputFlags;
-import limen.Window;
-import limen.window.WindowFlags;
+import bael.opengl.OpenGL;
+import bael.opengl.command.Commands;
+import bael.opengl.format.Formats;
+import bael.opengl.resource.Textures;
+import bael.opengl.shader.Shaders;
+import bael.opengl.shader.Shaders.Shader;
+import bael.opengl.vertex.VertexArrays;
+import bael.Platform;
+import bael.Event;
+import bael.EventType;
+import bael.window.WindowStateChange;
+import bael.input.PenAxis as Axis;
+import bael.input.PenInputFlags;
+import bael.Window;
+import bael.window.WindowFlags;
 
 private typedef PointerState = {x:Float, y:Float, pressure:Float, down:Bool}
 
@@ -31,7 +31,7 @@ class ExampleTouchPen {
 		Platform.init(OpenGL);
 
 		final window = Window.create({
-			title: "LIMEN Pressure Paint | Space/C: clear | Esc: quit",
+			title: "BAEL Pressure Paint | Space/C: clear | Esc: quit",
 			width: WIDTH,
 			height: HEIGHT,
 			flags: WindowFlags.SDL_WINDOW_OPENGL,
@@ -166,7 +166,7 @@ class ExampleTouchPen {
 			if (!running)
 				break;
 			if (titleDirty) {
-				window.title = 'LIMEN Pressure Paint | $input | Pressure: ${Math.round(pressure * 100)}% | Brush: ${Math.round(2 + pressure * 30)} px | Space/C: clear | Esc: quit';
+				window.title = 'BAEL Pressure Paint | $input | Pressure: ${Math.round(pressure * 100)}% | Brush: ${Math.round(2 + pressure * 30)} px | Space/C: clear | Esc: quit';
 				titleDirty = false;
 			}
 			if (dirty) {

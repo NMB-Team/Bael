@@ -1,7 +1,7 @@
 #include "world_culling_kernel.h"
 #include <immintrin.h>
 
-namespace limen {
+namespace bael {
 namespace {
 
 struct Vector {

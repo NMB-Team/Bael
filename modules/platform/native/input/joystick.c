@@ -1,6 +1,6 @@
 #include "platform_internal.h"
 
-#define TJOY _ABSTRACT(limen_joystick)
+#define TJOY _ABSTRACT(bael_joystick)
 
 HL_PRIM int HL_NAME(joy_count)() {
 	int count;

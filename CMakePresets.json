@@ -72,8 +72,8 @@
 			"generator": "Ninja",
 			"binaryDir": "${sourceDir}/build/linux-${presetName}",
 			"cacheVariables": {
-				"LIMEN_BUILD_D3D11": false,
-				"LIMEN_BUILD_D3D12": false
+				"BAEL_BUILD_D3D11": false,
+				"BAEL_BUILD_D3D12": false
 			}
 		},
 		{
@@ -125,9 +125,9 @@
 			"generator": "Xcode",
 			"binaryDir": "${sourceDir}/build/macos-${presetName}",
 			"cacheVariables": {
-				"LIMEN_BUILD_VULKAN": false,
-				"LIMEN_BUILD_D3D11": false,
-				"LIMEN_BUILD_D3D12": false
+				"BAEL_BUILD_VULKAN": false,
+				"BAEL_BUILD_D3D11": false,
+				"BAEL_BUILD_D3D12": false
 			}
 		},
 		{

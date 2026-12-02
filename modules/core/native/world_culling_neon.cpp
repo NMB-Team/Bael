@@ -5,7 +5,7 @@
 #include <arm_neon.h>
 #endif
 
-namespace limen {
+namespace bael {
 namespace {
 
 struct Vector {

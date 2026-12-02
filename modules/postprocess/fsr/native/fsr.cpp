@@ -1,4 +1,4 @@
-#define HL_NAME(n) limen_fsr_##n
+#define HL_NAME(n) bael_fsr_##n
 #include "backend.h"
 
 #define _CONTEXT _ABSTRACT(fsr_context)
@@ -11,11 +11,11 @@ static const FsrBackend* getBackend(PostProcessDevice* device) {
 	if (device == nullptr || device->device == nullptr)
 		return nullptr;
 	switch (device->backend) {
-#ifdef LIMEN_POSTPROCESS_D3D12
+#ifdef BAEL_POSTPROCESS_D3D12
 		case PostProcessBackend::D3D12:
 			return &fsrD3D12;
 #endif
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 		case PostProcessBackend::Vulkan:
 			return device->instance != nullptr && device->physicalDevice != nullptr ? &fsrVulkan : nullptr;
 #endif
@@ -146,11 +146,11 @@ DEFINE_PRIM(_BYTES, get_effect_version_name, _STRUCT _I32 _I32);
 
 HL_PRIM bool HL_NAME(is_backend_supported)(PostProcessBackend backend) {
 	switch (backend) {
-#ifdef LIMEN_POSTPROCESS_D3D12
+#ifdef BAEL_POSTPROCESS_D3D12
 		case PostProcessBackend::D3D12:
 			return true;
 #endif
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 		case PostProcessBackend::Vulkan:
 			return true;
 #endif

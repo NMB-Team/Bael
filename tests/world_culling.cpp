@@ -10,7 +10,7 @@
 
 int main() {
 	try {
-		limen::jobs::Scheduler scheduler(3);
+		bael::jobs::Scheduler scheduler(3);
 		for (size_t count : {size_t(0), size_t(1), size_t(7), size_t(8), size_t(9), size_t(1033)}) {
 			for (size_t offset : {size_t(0), size_t(1)}) {
 				const size_t blocks = (count + 7) / 8;
@@ -34,7 +34,7 @@ int main() {
 				}
 
 				for (int planeCount : {4, 6}) {
-					limen::WorldCulling input{{{1,0,0,-5}, {-1,0,0,-5}, {0,1,0,-5},
+					bael::WorldCulling input{{{1,0,0,-5}, {-1,0,0,-5}, {0,1,0,-5},
 						{0,-1,0,-5}, {0,0,1,-5}, {0,0,-1,-5}}, bounds, output.data(), count, planeCount};
 					for (size_t i = 0; i < count; ++i) {
 						const auto* box = bounds + (i / 8) * 48 + i % 8;
@@ -48,19 +48,19 @@ int main() {
 						expected[i] = visible;
 					}
 					for (unsigned implementation : {0u, 1u, 2u, 4u, 8u, 16u}) {
-						const auto kernel = limen::world_cull_kernel(implementation);
+						const auto kernel = bael::world_cull_kernel(implementation);
 						if (!kernel) {
-							if (implementation == 0 || (limen::world_cull_kernels() & implementation))
+							if (implementation == 0 || (bael::world_cull_kernels() & implementation))
 								throw std::runtime_error("advertised kernel is unavailable");
 							continue;
 						}
 						for (bool parallel : {false, true}) {
 							std::fill(output.begin(), output.end(), 0xcd);
 							if (parallel && blocks > 0) {
-								struct Work { limen::WorldCulling input; limen::WorldCullKernel kernel; } work{input, kernel};
-								limen::jobs::Batch batch;
+								struct Work { bael::WorldCulling input; bael::WorldCullKernel kernel; } work{input, kernel};
+								bael::jobs::Batch batch;
 								scheduler.submit(batch, blocks, 1, &work,
-									[](limen::jobs::Context&, void* data, size_t begin, size_t end) {
+									[](bael::jobs::Context&, void* data, size_t begin, size_t end) {
 										const auto& work = *static_cast<const Work*>(data);
 										work.kernel(work.input, begin, end);
 									});

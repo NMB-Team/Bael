@@ -1,8 +1,8 @@
-#define HL_NAME(n) limen_d3d12_##n
+#define HL_NAME(n) bael_d3d12_##n
 #include <hl.h>
 #include "../../common/native/indexed_commands.h"
 #undef _GUID
-#ifdef LIMEN_D3D12MA
+#ifdef BAEL_D3D12MA
 #include "memory_allocator.h"
 #endif
 
@@ -14,7 +14,7 @@
 #include <cstdarg>
 #include "native_window.h"
 
-#ifdef LIMEN_AFTERMATH
+#ifdef BAEL_AFTERMATH
 #include <GFSDK_Aftermath.h>
 #include <GFSDK_Aftermath_GpuCrashDump.h>
 #include <GFSDK_Aftermath_GpuCrashDumpDecoding.h>
@@ -85,7 +85,7 @@ enum DriverInitFlag {
 };
 
 class GpuCrashTracker {
-#ifdef LIMEN_AFTERMATH
+#ifdef BAEL_AFTERMATH
 	static void gpuCrashDumpCallback(const void* gpuCrashDump, uint32_t gpuCrashDumpSize, void* userData) {
 		static_cast<GpuCrashTracker*>(userData)->onCrashDump(gpuCrashDump, gpuCrashDumpSize);
 	}
@@ -245,7 +245,7 @@ public:
 		if (GFSDK_Aftermath_GetCrashDumpStatus(&status) != GFSDK_Aftermath_Result_Success)
 			return;
 
-		// Crash callbacks enter HashLink on another thread and may need the GC lock.
+		// Crash callbacks enter MintaVM on another thread and may need the GC lock.
 		hl_blocking(true);
 
 		for (int i = 0; i < 600; i++) {
@@ -345,9 +345,9 @@ HL_PRIM IDXGIAdapter* HL_NAME(get_adapter)() {
 HL_PRIM void HL_NAME(set_device)(ID3D12Device2* device) {
 	dx_driver* drv = static_driver;
 
-#ifdef LIMEN_D3D12MA
+#ifdef BAEL_D3D12MA
 	if (drv->device != device)
-		limen_d3d12ma_dispose_device(drv->device);
+		bael_d3d12ma_dispose_device(drv->device);
 #endif
 
 	#ifndef HL_XBS
@@ -577,10 +577,10 @@ HL_PRIM varray* HL_NAME(list_devices)() {
 
 HL_PRIM dx_driver* HL_NAME(create_sdl)(void* window, DriverInitFlag flags, uchar* dev_desc) {
 	UINT dxgiFlags = 0;
-	limen_native_window native;
+	bael_native_window native;
 	dx_driver* drv = (dx_driver*)hl_gc_alloc_raw(sizeof(dx_driver));
 	*drv = {};
-	if (!limen_get_native_window(window, &native) || native.type != LIMEN_NATIVE_WIN32) {
+	if (!bael_get_native_window(window, &native) || native.type != BAEL_NATIVE_WIN32) {
 		hl_error("Could not get Win32 window handle from SDL window");
 	}
 
@@ -717,8 +717,8 @@ HL_PRIM dx_driver* HL_NAME(create_sdl)(void* window, DriverInitFlag flags, uchar
 HL_PRIM void HL_NAME(dispose_driver)(dx_driver* drv) {
 	if (drv == nullptr)
 		return;
-#ifdef LIMEN_D3D12MA
-	limen_d3d12ma_dispose_device(drv->device);
+#ifdef BAEL_D3D12MA
+	bael_d3d12ma_dispose_device(drv->device);
 #endif
 #ifndef HL_XBS
 	if (drv->swapchain)
@@ -943,7 +943,7 @@ HL_PRIM void HL_NAME(query_video_memory_info)(int group, void* mem) {}
 #define _RES _ABSTRACT(dx_resource)
 
 DEFINE_PRIM(_ARR, list_devices, _NO_ARG);
-DEFINE_PRIM(_DRIVER, create_sdl, _ABSTRACT(limen_window) _I32 _BYTES);
+DEFINE_PRIM(_DRIVER, create_sdl, _ABSTRACT(bael_window) _I32 _BYTES);
 DEFINE_PRIM(_VOID, resize, _RES _I32 _I32 _I32 _I32);
 DEFINE_PRIM(_VOID, dispose_driver, _DRIVER);
 DEFINE_PRIM(_I32, get_current_back_buffer_index, _NO_ARG);
@@ -1571,7 +1571,7 @@ HL_PRIM void HL_NAME(command_list_draw_indexed_instanced)(ID3D12GraphicsCommandL
 
 HL_PRIM bool HL_NAME(command_list_submit_indexed_words)(ID3D12GraphicsCommandList* l, varray* stream, int used,
 	ID3D12PipelineState* pipeline, D3D12_INDEX_BUFFER_VIEW* index, D3D12_RESOURCE_BARRIER* barriers, int barrier_count) {
-	const int32_t* draw = limen_validate_indexed_commands(stream, used);
+	const int32_t* draw = bael_validate_indexed_commands(stream, used);
 	if (!draw || !l || barrier_count < 0 || (barrier_count > 0 && !barriers) ||
 		(index && index->Format != DXGI_FORMAT_R16_UINT && index->Format != DXGI_FORMAT_R32_UINT))
 		return false;
@@ -1583,7 +1583,7 @@ HL_PRIM bool HL_NAME(command_list_submit_indexed_words)(ID3D12GraphicsCommandLis
 	if (barrier_count > 0)
 		l->ResourceBarrier(barrier_count, barriers);
 
-	for (int i = LIMEN_INDEXED_COMMANDS_HEADER; i < used; i += LIMEN_INDEXED_COMMANDS_STRIDE, draw += LIMEN_INDEXED_COMMANDS_STRIDE)
+	for (int i = BAEL_INDEXED_COMMANDS_HEADER; i < used; i += BAEL_INDEXED_COMMANDS_STRIDE, draw += BAEL_INDEXED_COMMANDS_STRIDE)
 		l->DrawIndexedInstanced(draw[0], draw[1], draw[2], draw[3], draw[4]);
 
 	return true;
@@ -1594,11 +1594,11 @@ HL_PRIM void HL_NAME(command_list_set_graphics_root_signature)(ID3D12GraphicsCom
 }
 
 HL_PRIM bool HL_NAME(command_list_draw_indexed_ranges)(ID3D12GraphicsCommandList* l, varray* words, int count, int index_limit) {
-	const int32_t* range = limen_validate_indexed_ranges(words, count, index_limit);
+	const int32_t* range = bael_validate_indexed_ranges(words, count, index_limit);
 	if (!l || !range)
 		return false;
 
-	for (int i = 0; i < count; i++, range += LIMEN_INDEXED_RANGES_STRIDE)
+	for (int i = 0; i < count; i++, range += BAEL_INDEXED_RANGES_STRIDE)
 		l->DrawIndexedInstanced(range[1], 1, range[0], 0, 0);
 
 	return true;
@@ -1815,7 +1815,7 @@ HL_PRIM void HL_NAME(set_gpu_crash_handler)(vclosure* handler) {
 DEFINE_PRIM(_VOID, set_gpu_crash_handler, _FUN(_VOID, _BYTES _BYTES _I32 _BOOL));
 
 struct AftermathContext {
-#ifdef LIMEN_AFTERMATH
+#ifdef BAEL_AFTERMATH
 	GFSDK_Aftermath_ContextHandle handle;
 	ID3D12GraphicsCommandList* list;
 	std::string path;
@@ -1824,7 +1824,7 @@ struct AftermathContext {
 };
 
 HL_PRIM AftermathContext* HL_NAME(aftermath_create)(ID3D12GraphicsCommandList* list) {
-#ifdef LIMEN_AFTERMATH
+#ifdef BAEL_AFTERMATH
 	if (!static_driver || !static_driver->gpuCrashTracker)
 		return nullptr;
 
@@ -1840,7 +1840,7 @@ HL_PRIM AftermathContext* HL_NAME(aftermath_create)(ID3D12GraphicsCommandList* l
 }
 
 HL_PRIM void HL_NAME(aftermath_begin_event)(AftermathContext* context, const wchar_t* name) {
-#ifdef LIMEN_AFTERMATH
+#ifdef BAEL_AFTERMATH
 	const int length = WideCharToMultiByte(CP_UTF8, 0, name, -1, nullptr, 0, nullptr, nullptr);
 	if (length <= 0)
 		return;
@@ -1859,7 +1859,7 @@ HL_PRIM void HL_NAME(aftermath_begin_event)(AftermathContext* context, const wch
 }
 
 HL_PRIM void HL_NAME(aftermath_end_event)(AftermathContext* context) {
-#ifdef LIMEN_AFTERMATH
+#ifdef BAEL_AFTERMATH
 	if (context->stack.empty())
 		return;
 
@@ -1870,14 +1870,14 @@ HL_PRIM void HL_NAME(aftermath_end_event)(AftermathContext* context) {
 }
 
 HL_PRIM void HL_NAME(aftermath_release)(AftermathContext* context) {
-#ifdef LIMEN_AFTERMATH
+#ifdef BAEL_AFTERMATH
 	GFSDK_Aftermath_ReleaseContextHandle(context->handle);
 	context->list->Release();
 	delete context;
 #endif
 }
 
-#define _AFTERMATH_CONTEXT _ABSTRACT(limen_aftermath_context)
+#define _AFTERMATH_CONTEXT _ABSTRACT(bael_aftermath_context)
 DEFINE_PRIM(_AFTERMATH_CONTEXT, aftermath_create, _RES);
 DEFINE_PRIM(_VOID, aftermath_begin_event, _AFTERMATH_CONTEXT _BYTES);
 DEFINE_PRIM(_VOID, aftermath_end_event, _AFTERMATH_CONTEXT);

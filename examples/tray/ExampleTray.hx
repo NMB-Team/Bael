@@ -2,10 +2,10 @@ package;
 
 import haxe.io.Bytes;
 
-import limen.Platform;
-import limen.Surface;
-import limen.Event;
-import limen.system.tray.Tray;
+import bael.Platform;
+import bael.Surface;
+import bael.Event;
+import bael.system.tray.Tray;
 
 class ExampleTray {
 	static function main() {
@@ -21,14 +21,14 @@ class ExampleTray {
 			}
 
 			var icon = Surface.fromBGRA(pixels.getData(), 32, 32);
-			final tray = Tray.create(icon, "LIMEN Tray example");
+			final tray = Tray.create(icon, "BAEL Tray example");
 			icon.destroy();
 
 			var running = true;
 			final menu = tray.createMenu();
 			menu.add("Open", () -> trace("Open selected"));
 			menu.addCheck("Enabled", true, value -> trace('Enabled: $value'));
-			menu.addSubmenu("More").add("About", () -> trace("LIMEN Tray example"));
+			menu.addSubmenu("More").add("About", () -> trace("BAEL Tray example"));
 			menu.addSeparator();
 			menu.add("Quit", () -> running = false);
 

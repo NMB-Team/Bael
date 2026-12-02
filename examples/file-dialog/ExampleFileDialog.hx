@@ -1,16 +1,16 @@
 package;
 
-import limen.Platform;
-import limen.Event;
-import limen.EventType;
-import limen.system.dialog.FileDialog;
-import limen.Window;
+import bael.Platform;
+import bael.Event;
+import bael.EventType;
+import bael.system.dialog.FileDialog;
+import bael.Window;
 
 class ExampleFileDialog {
 	static function main() {
 		Platform.init(None);
 
-		final window = Window.create({title: "LIMEN File Dialog", width: 640, height: 360});
+		final window = Window.create({title: "BAEL File Dialog", width: 640, height: 360});
 		var running = true;
 
 		FileDialog.openFile(result -> {

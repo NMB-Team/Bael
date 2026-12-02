@@ -1,5 +1,5 @@
 #include "jobs_bridge.h"
-#include "limen_native.h"
+#include "bael_native.h"
 
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -11,8 +11,8 @@ namespace {
 struct MainJobs {
 	explicit MainJobs(unsigned workers) : scheduler(workers) {}
 
-	limen::jobs::Scheduler scheduler;
-	limen::jobs::Batch batch;
+	bael::jobs::Scheduler scheduler;
+	bael::jobs::Batch batch;
 };
 
 // platform quit joins the workers outside the DLL loader lock
@@ -21,7 +21,7 @@ bool unavailable = false;
 
 }
 
-void limen_jobs_shutdown() {
+void bael_jobs_shutdown() {
 	if (mainJobs) {
 		hl_blocking(true);
 		delete mainJobs;
@@ -33,21 +33,21 @@ void limen_jobs_shutdown() {
 
 HL_PRIM void HL_NAME(stop_native_jobs)() {
 	if (SDL_IsMainThread())
-		limen_jobs_shutdown();
+		bael_jobs_shutdown();
 }
 DEFINE_PRIM(_VOID, stop_native_jobs, _NO_ARG);
 
-bool limen_can_run_jobs() {
+bool bael_can_run_jobs() {
 	return SDL_IsMainThread() && SDL_WasInit(SDL_INIT_VIDEO);
 }
 
-bool limen_run_jobs(unsigned workers, size_t count, size_t minGrain, void* payload, limen::jobs::Kernel kernel,
+bool bael_run_jobs(unsigned workers, size_t count, size_t minGrain, void* payload, bael::jobs::Kernel kernel,
 	void* source, void* destination) {
-	if (!limen_can_run_jobs() || unavailable)
+	if (!bael_can_run_jobs() || unavailable)
 		return false;
 
 	if (!mainJobs) {
-		if (limen::jobs::Scheduler::worker_limit() == 0)
+		if (bael::jobs::Scheduler::worker_limit() == 0)
 			return false;
 
 		try {
@@ -60,7 +60,7 @@ bool limen_run_jobs(unsigned workers, size_t count, size_t minGrain, void* paylo
 		}
 	}
 
-	// workers borrow only nonmoving, pointer-free HashLink byte storage
+	// workers borrow only nonmoving, pointer-free MintaVM byte storage
 	struct Blocking {
 		std::array<void*, 2> roots;
 

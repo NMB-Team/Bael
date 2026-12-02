@@ -1,4 +1,4 @@
-#define HL_NAME(n) limen_d3d12_##n
+#define HL_NAME(n) bael_d3d12_##n
 #include <hl.h>
 #undef _GUID
 #include <D3D12MemAlloc.h>
@@ -74,7 +74,7 @@ HL_PRIM void HL_NAME(memory_destroy)(MemoryAllocator* allocator) {
 	allocator->next = nullptr;
 }
 
-void limen_d3d12ma_dispose_device(ID3D12Device* device) {
+void bael_d3d12ma_dispose_device(ID3D12Device* device) {
 	for (auto a = allocators; a; a = a->next)
 		if (a->device == device && a->allocations)
 			hl_error("Release D3D12MA allocations before disposing or replacing the device");

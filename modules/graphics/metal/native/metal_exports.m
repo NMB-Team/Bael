@@ -1,7 +1,7 @@
 #include "metal.h"
 
 // ============================================================================
-// Hashlink exports: DEFINE_PRIM registrations, thin wrappers, and
+// MintaVM exports: DEFINE_PRIM registrations, thin wrappers, and
 // command-buffer management (kept inline because it touches ctx->currentDrawable)
 // ============================================================================
 
@@ -50,7 +50,7 @@ HL_PRIM int HL_NAME(profile_sequence)(void) {
 // SDL visibility diagnostics also work before Metal context initialization,
 // allowing the OpenGL comparison to record the same window-state bits.
 HL_PRIM int HL_NAME(profile_window_state)(void *window) {
-    return limen_metal_window_state(window);
+    return bael_metal_window_state(window);
 }
 
 HL_PRIM bool HL_NAME(profile_sampling)(void) {
@@ -58,7 +58,7 @@ HL_PRIM bool HL_NAME(profile_sampling)(void) {
 }
 
 HL_PRIM void HL_NAME(profile_target)(vstring *name) {
-    LimenMetalPassFrame *frame = (__bridge LimenMetalPassFrame *)ctx->profilePassFrame;
+    BaelMetalPassFrame *frame = (__bridge BaelMetalPassFrame *)ctx->profilePassFrame;
     if (frame == nil || frame->count == 0 || frame->count > METAL_PROFILE_PASS_LIMIT || name == NULL) return;
     char *label = frame->passes[frame->count - 1].name;
     snprintf(label, 128, "%s", hl_to_utf8(name->bytes));
@@ -66,7 +66,7 @@ HL_PRIM void HL_NAME(profile_target)(vstring *name) {
 }
 
 HL_PRIM void HL_NAME(profile_shader)(int id) {
-    LimenMetalPassFrame *frame = (__bridge LimenMetalPassFrame *)ctx->profilePassFrame;
+    BaelMetalPassFrame *frame = (__bridge BaelMetalPassFrame *)ctx->profilePassFrame;
     if (frame != nil && frame->count != 0 && frame->count <= METAL_PROFILE_PASS_LIMIT) frame->passes[frame->count - 1].shader = id;
 }
 
@@ -109,7 +109,7 @@ static void metal_commit(id<MTLCommandBuffer> command, bool presents) {
     }
 
     metal_profile_sample sample = ctx->profile;
-    LimenMetalPassFrame *detail = (__bridge_transfer LimenMetalPassFrame *)ctx->profilePassFrame;
+    BaelMetalPassFrame *detail = (__bridge_transfer BaelMetalPassFrame *)ctx->profilePassFrame;
     ctx->profilePassFrame = NULL;
     CFTimeInterval submission = CACurrentMediaTime();
     if (sample.drawableAcquired > 0) {
@@ -453,7 +453,7 @@ HL_PRIM bool HL_NAME(set_compute_bytes)(metal_handle *handle, vbyte *data, int s
 
 HL_PRIM void HL_NAME(bind_compute_buffer)(metal_handle *handle, metal_handle *command, metal_handle *buffer, int index) {
     id<MTLBuffer> resource = (__bridge id<MTLBuffer>)buffer;
-    LimenMetalBufferUse *use = metal_buffer_use(resource);
+    BaelMetalBufferUse *use = metal_buffer_use(resource);
     use.stream = NO;
     use.command = (__bridge id<MTLCommandBuffer>)command;
     [(__bridge id<MTLComputeCommandEncoder>)handle setBuffer:resource offset:0 atIndex:index];
@@ -571,5 +571,3 @@ DEFINE_PRIM(_VOID, memory_barrier, THANDLE);
 
 // Logging
 DEFINE_PRIM(_VOID, set_debug_level, _I32);
-
-

@@ -53,16 +53,16 @@ typedef struct {
 	int references;
 	size_t size;
 	vbyte data[];
-} limen_clipboard_data;
+} bael_clipboard_data;
 
 static const void* SDLCALL clipboard_data_callback(void* userdata, const char* mime_type, size_t* size) {
-	limen_clipboard_data* data = userdata;
+	bael_clipboard_data* data = userdata;
 	*size = data->size;
 	return data->data;
 }
 
 static void SDLCALL clipboard_data_cleanup(void* userdata) {
-	limen_clipboard_data* data = userdata;
+	bael_clipboard_data* data = userdata;
 
 	if (--data->references == 0)
 		SDL_free(data);
@@ -72,7 +72,7 @@ HL_PRIM bool HL_NAME(set_clipboard_data)(char* mime_type, vbyte* bytes, int size
 	if (mime_type == nullptr || mime_type[0] == '\0' || size < 0 || (size > 0 && bytes == nullptr) || !SDL_WasInit(SDL_INIT_VIDEO))
 		return false;
 
-	limen_clipboard_data* data = SDL_malloc(sizeof(*data) + (size > 0 ? (size_t)size : 1));
+	bael_clipboard_data* data = SDL_malloc(sizeof(*data) + (size > 0 ? (size_t)size : 1));
 
 	if (data == nullptr)
 		return false;

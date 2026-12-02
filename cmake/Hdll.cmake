@@ -1,15 +1,15 @@
 include(GNUInstallDirs)
 
 if(DEFINED HDLL_DESTINATION)
-	set(LIMEN_HDLL_DESTINATION "${HDLL_DESTINATION}")
+	set(BAEL_HDLL_DESTINATION "${HDLL_DESTINATION}")
 else()
-	set(LIMEN_HDLL_DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+	set(BAEL_HDLL_DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 endif()
 
-function(limen_set_native_library target output_name suffix)
+function(bael_set_native_library target output_name suffix)
 	foreach(_kind RUNTIME LIBRARY ARCHIVE)
 		if(NOT DEFINED CMAKE_${_kind}_OUTPUT_DIRECTORY)
-			set_target_properties(${target} PROPERTIES ${_kind}_OUTPUT_DIRECTORY "${LIMEN_BINARY_DIR}")
+			set_target_properties(${target} PROPERTIES ${_kind}_OUTPUT_DIRECTORY "${BAEL_BINARY_DIR}")
 		endif()
 	endforeach()
 
@@ -37,26 +37,26 @@ function(limen_set_native_library target output_name suffix)
 	endif()
 endfunction()
 
-function(limen_install_native_targets)
+function(bael_install_native_targets)
 	set(_destinations
-		RUNTIME DESTINATION "${LIMEN_HDLL_DESTINATION}"
-		LIBRARY DESTINATION "${LIMEN_HDLL_DESTINATION}"
+		RUNTIME DESTINATION "${BAEL_HDLL_DESTINATION}"
+		LIBRARY DESTINATION "${BAEL_HDLL_DESTINATION}"
 	)
 	if(NOT MSVC)
-		list(APPEND _destinations ARCHIVE DESTINATION "${LIMEN_HDLL_DESTINATION}")
+		list(APPEND _destinations ARCHIVE DESTINATION "${BAEL_HDLL_DESTINATION}")
 	endif()
 	install(TARGETS ${ARGN} ${_destinations})
 endfunction()
 
-function(limen_stage_runtime target)
+function(bael_stage_runtime target)
 	foreach(_file IN LISTS ARGN)
 		get_filename_component(_name "${_file}" NAME)
-		set_property(DIRECTORY "${LIMEN_SOURCE_DIR}" APPEND PROPERTY LIMEN_RUNTIME_FILES "${_name}")
+		set_property(DIRECTORY "${BAEL_SOURCE_DIR}" APPEND PROPERTY BAEL_RUNTIME_FILES "${_name}")
 	endforeach()
 
 	add_custom_command(TARGET ${target} POST_BUILD
 		COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${ARGN} "$<TARGET_FILE_DIR:${target}>"
 		VERBATIM
 	)
-	install(FILES ${ARGN} DESTINATION "${LIMEN_HDLL_DESTINATION}")
+	install(FILES ${ARGN} DESTINATION "${BAEL_HDLL_DESTINATION}")
 endfunction()

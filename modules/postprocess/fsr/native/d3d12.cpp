@@ -1,4 +1,4 @@
-#define HL_NAME(n) limen_fsr_##n
+#define HL_NAME(n) bael_fsr_##n
 #include "backend.h"
 #undef _GUID
 
@@ -29,7 +29,7 @@
 #define _RES _ABSTRACT(dx_resource)
 #define _CONTEXT _ABSTRACT(fsr_context)
 #define _SWAPCHAIN _ABSTRACT(dx_swapchain)
-#define _WINDOW _ABSTRACT(limen_window)
+#define _WINDOW _ABSTRACT(bael_window)
 #define _FACTORY _ABSTRACT(dx_factory)
 
 #define FSR_ERROR_NOT_LOADED -1
@@ -377,9 +377,9 @@ HL_PRIM IDXGISwapChain4* HL_NAME(create_swap_chain)(void* platformWindow, IDXGIF
 	if (outResult == nullptr)
 		return nullptr;
 
-	limen_native_window native{};
+	bael_native_window native{};
 
-	HWND window = limen_get_native_window(platformWindow, &native) && native.type == LIMEN_NATIVE_WIN32 ? (HWND)native.win32.window : nullptr;
+	HWND window = bael_get_native_window(platformWindow, &native) && native.type == BAEL_NATIVE_WIN32 ? (HWND)native.win32.window : nullptr;
 
 	if (window == nullptr || factory == nullptr || queue == nullptr || width <= 0 || height <= 0 || bufferCount < 2) {
 		*outResult = FFX_API_RETURN_ERROR_PARAMETER;

@@ -1,9 +1,9 @@
-import limen.Window;
-import limen.window.WindowFlags;
-import limen.window.WindowFlags.*;
+import bael.Window;
+import bael.window.WindowFlags;
+import bael.window.WindowFlags.*;
 import haxe.Int64;
 
-@:hlNative("limen")
+@:hlNative("bael")
 private class WindowFlagsTestBindings {
 	public static function testLastWindowFlags():hl.I64 {
 		return 0;

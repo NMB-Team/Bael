@@ -1,12 +1,12 @@
 #include "jobs_bridge.h"
-#include "limen_native.h"
+#include "bael_native.h"
 #include "module_loader.h"
 
 #include <cstring>
 
 HL_PRIM bool HL_NAME(decode_dxt_jobs)(vbyte* input, int length, int offset, vbyte* output, int outputLength,
 	int width, int height, int format, int workers) {
-	if (workers <= 0 || !limen_can_run_jobs() || !input || !output || input == output ||
+	if (workers <= 0 || !bael_can_run_jobs() || !input || !output || input == output ||
 		length <= 0 || offset < 0 || offset >= length || outputLength <= 0 ||
 		width <= 0 || height < 16 || ((width | height) & 3) != 0 || format < 1 || format > 3)
 		return false;
@@ -22,10 +22,10 @@ HL_PRIM bool HL_NAME(decode_dxt_jobs)(vbyte* input, int length, int offset, vbyt
 	const char* signature = nullptr;
 	void* function = nullptr;
 	#if IS_64
-	function = limen_module_resolve("fmt64.hdll", "dxt_decode", &signature);
+	function = bael_module_resolve("fmt64.hdll", "dxt_decode", &signature);
 	#endif
 	if (!signature)
-		function = limen_module_resolve("fmt.hdll", "dxt_decode", &signature);
+		function = bael_module_resolve("fmt.hdll", "dxt_decode", &signature);
 	if (!signature || std::strcmp(signature, _FUN(_BOOL, _BYTES _BYTES _I32 _I32 _I32)) != 0)
 		return false;
 
@@ -41,8 +41,8 @@ HL_PRIM bool HL_NAME(decode_dxt_jobs)(vbyte* input, int length, int offset, vbyt
 	} payload{reinterpret_cast<Decoder>(function), input + offset, reinterpret_cast<int*>(output), inputRow, width, format};
 
 	// each DXT block row reads isolated compressed blocks and writes four output rows
-	const bool ran = limen_run_jobs(static_cast<unsigned>(workers), rows, 4, &payload,
-		[](limen::jobs::Context&, void* data, size_t begin, size_t end) {
+	const bool ran = bael_run_jobs(static_cast<unsigned>(workers), rows, 4, &payload,
+		[](bael::jobs::Context&, void* data, size_t begin, size_t end) {
 			auto& job = *static_cast<Decode*>(data);
 			if (!job.decoder(job.input + begin * job.inputRow, job.output + begin * job.width * 4,
 				job.width, static_cast<int>((end - begin) * 4), job.format))

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "limen_native.h"
+#include "bael_native.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_gamepad.h>
 #include <stdint.h>
@@ -10,9 +10,9 @@
 #error "SDL3 SDK not found"
 #endif
 
-#define TWIN _ABSTRACT(limen_window)
-#define TGL _ABSTRACT(limen_gl)
-#define _SURF _ABSTRACT(limen_surface)
+#define TWIN _ABSTRACT(bael_window)
+#define TGL _ABSTRACT(bael_gl)
+#define _SURF _ABSTRACT(bael_surface)
 
 typedef enum {
 	Quit,
@@ -54,7 +54,7 @@ typedef enum {
 	PenButtonDown,
 	PenButtonUp,
 	PenAxis,
-} limen_event_type;
+} bael_event_type;
 
 typedef enum {
 	Show,
@@ -71,18 +71,18 @@ typedef enum {
 	Blur,
 	Close,
 	PixelResize,
-} limen_window_state_change;
+} bael_window_state_change;
 
 typedef struct {
 	hl_type* t;
-	limen_event_type type;
+	bael_event_type type;
 	int mouseX;
 	int mouseY;
 	int mouseXRel;
 	int mouseYRel;
 	int button;
 	int wheelDelta;
-	limen_window_state_change state;
+	bael_window_state_change state;
 	int keyCode;
 	int scanCode;
 	int modifier;
@@ -108,16 +108,16 @@ typedef struct {
 	int penAxis;
 	double penValue;
 	bool penEraser;
-} limen_event;
+} bael_event;
 
-extern bool limen_hint_window_grab_keyboard;
+extern bool bael_hint_window_grab_keyboard;
 
-void limen_set_event_watch(vclosure* callback, limen_event* event, bool queued);
-bool limen_in_event_watch(void);
-bool limen_translate_event(const SDL_Event* source, limen_event* destination);
-int limen_take_queued_event(limen_event* target, limen_event* deferred, bool (*should_defer)(void));
-SDL_DisplayID limen_display_id_from_index(int index);
-SDL_DisplayID limen_display_for_window(SDL_Window* window);
-int limen_display_index_from_id(SDL_DisplayID display);
-void limen_tray_clear_callbacks(void);
-bool limen_tray_has_callbacks(void);
+void bael_set_event_watch(vclosure* callback, bael_event* event, bool queued);
+bool bael_in_event_watch(void);
+bool bael_translate_event(const SDL_Event* source, bael_event* destination);
+int bael_take_queued_event(bael_event* target, bael_event* deferred, bool (*should_defer)(void));
+SDL_DisplayID bael_display_id_from_index(int index);
+SDL_DisplayID bael_display_for_window(SDL_Window* window);
+int bael_display_index_from_id(SDL_DisplayID display);
+void bael_tray_clear_callbacks(void);
+bool bael_tray_has_callbacks(void);

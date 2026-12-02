@@ -50,10 +50,10 @@ struct FsrContext {
 	void* native;
 };
 
-#ifdef LIMEN_POSTPROCESS_D3D12
+#ifdef BAEL_POSTPROCESS_D3D12
 extern const FsrBackend fsrD3D12;
 #endif
-#ifdef LIMEN_POSTPROCESS_VULKAN
+#ifdef BAEL_POSTPROCESS_VULKAN
 extern const FsrBackend fsrVulkan;
 #endif
 

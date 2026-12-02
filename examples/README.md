@@ -1,6 +1,6 @@
-# LIMEN Examples
+# BAEL Examples
 
-Small examples showing the basic parts of the LIMEN API without hiding them behind an engine or framework.
+Small examples showing the basic parts of the BAEL API without hiding them behind an engine or framework.
 
 ## Examples
 
@@ -10,7 +10,7 @@ A minimal platform example covering window creation, display enumeration and nat
 
 ### [OpenGL](gl/)
 
-A small rendering example using LIMEN's OpenGL integration.
+A small rendering example using BAEL's OpenGL integration.
 
 ### [File dialog](file-dialog/)
 
@@ -30,13 +30,13 @@ A black-on-white drawing canvas with pressure-sensitive pen and touch strokes.
 
 ## Requirements
 
-The examples target HashLink and expect LIMEN's native modules to be available to the runtime.
+The examples target MintaVM and expect BAEL's native modules to be available to the runtime.
 
-At minimum, the window example needs `limen.hdll`. The OpenGL and Touch and Pen examples also need the OpenGL graphics module (`opengl.limen`).
+At minimum, the window example needs `bael.hdll`. The OpenGL and Touch and Pen examples also need the OpenGL graphics module (`opengl.bael`).
 
 Run `haxelib install format` before compiling the examples. The example HXML
 files use the module classpaths from [`workspace.hxml`](../workspace.hxml).
-Build LIMEN and make sure HashLink can find its native modules before running an example.
+Build BAEL and make sure MintaVM can find its native modules before running an example.
 
 ## Running
 

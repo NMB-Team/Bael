@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#define HL_NAME(n) limen_vulkan_##n
+#define HL_NAME(n) bael_vulkan_##n
 #include <hl.h>
 
 typedef struct vk_shader_compiler {

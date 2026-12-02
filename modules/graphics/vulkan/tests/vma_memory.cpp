@@ -1,6 +1,6 @@
 #include "../native/memory_allocator.cpp"
 
-extern "C" void* limen_vulkan_memory_create(void*, int*) {
+extern "C" void* bael_vulkan_memory_create(void*, int*) {
 	return nullptr;
 }
 
@@ -56,29 +56,29 @@ static int check_allocation_failure(VkInstance instance, VkPhysicalDevice physic
 	CHECK(vkCreateImage(device, &imageInfo, nullptr, &largeImage) == VK_SUCCESS);
 
 	for (int attempt = 0; attempt < 32; ++attempt) {
-		CHECK(!limen_vulkan_memory_allocate_buffer(allocator, largeBuffer, 0, 0, true, &result));
+		CHECK(!bael_vulkan_memory_allocate_buffer(allocator, largeBuffer, 0, 0, true, &result));
 		CHECK(result == VK_ERROR_OUT_OF_DEVICE_MEMORY);
-		CHECK(!limen_vulkan_memory_allocate_image(allocator, largeImage, 0, 0, true, &result));
+		CHECK(!bael_vulkan_memory_allocate_image(allocator, largeImage, 0, 0, true, &result));
 		CHECK(result == VK_ERROR_OUT_OF_DEVICE_MEMORY);
 	}
 	CHECK(allocator->allocations == 0);
 	int blocks, allocations;
 	int64 blockBytes, allocationBytes;
-	limen_vulkan_memory_statistics(allocator, &blocks, &allocations, &blockBytes, &allocationBytes);
+	bael_vulkan_memory_statistics(allocator, &blocks, &allocations, &blockBytes, &allocationBytes);
 	CHECK(blocks == 0 && allocations == 0 && blockBytes == 0 && allocationBytes == 0);
 
 	bufferInfo.size = 64 * 1024;
 	VkBuffer smallBuffer;
 	CHECK(vkCreateBuffer(device, &bufferInfo, nullptr, &smallBuffer) == VK_SUCCESS);
-	auto recovery = limen_vulkan_memory_allocate_buffer(allocator, smallBuffer, 0, 0, true, &result);
+	auto recovery = bael_vulkan_memory_allocate_buffer(allocator, smallBuffer, 0, 0, true, &result);
 	CHECK(recovery && result == VK_SUCCESS);
-	CHECK(limen_vulkan_memory_bind_buffer(recovery, smallBuffer) == VK_SUCCESS);
+	CHECK(bael_vulkan_memory_bind_buffer(recovery, smallBuffer) == VK_SUCCESS);
 
 	vkDestroyBuffer(device, smallBuffer, nullptr);
-	limen_vulkan_memory_release(recovery);
+	bael_vulkan_memory_release(recovery);
 	vkDestroyImage(device, largeImage, nullptr);
 	vkDestroyBuffer(device, largeBuffer, nullptr);
-	limen_vulkan_memory_destroy(allocator);
+	bael_vulkan_memory_destroy(allocator);
 	std::printf("VMA heap cap: 64 device-memory failures, zero allocations retained, smaller request recovered\n");
 	return 0;
 }
@@ -177,8 +177,8 @@ int main() {
 	CHECK(vkCreateDevice(physical, &dci, nullptr, &device) == VK_SUCCESS);
 
 	int result;
-	auto a = (Allocator*)limen_vma_create(instance, physical, device, app.apiVersion, false, &result);
-	CHECK(a && result == VK_SUCCESS && limen_vma_has_allocators(device));
+	auto a = (Allocator*)bael_vma_create(instance, physical, device, app.apiVersion, false, &result);
+	CHECK(a && result == VK_SUCCESS && bael_vma_has_allocators(device));
 
 	for (bool dedicated : { false, true }) {
 		VkBufferCreateInfo bci = {};
@@ -188,22 +188,22 @@ int main() {
 		VkBuffer buffer;
 		CHECK(vkCreateBuffer(device, &bci, nullptr, &buffer) == VK_SUCCESS);
 
-		auto b = limen_vulkan_memory_allocate_buffer(a, buffer, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, 0, dedicated, &result);
+		auto b = bael_vulkan_memory_allocate_buffer(a, buffer, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, 0, dedicated, &result);
 		CHECK(b && result == VK_SUCCESS);
-		CHECK(limen_vulkan_memory_bind_buffer(b, buffer) == VK_SUCCESS);
+		CHECK(bael_vulkan_memory_bind_buffer(b, buffer) == VK_SUCCESS);
 
-		auto data = limen_vulkan_memory_map(b, &result);
+		auto data = bael_vulkan_memory_map(b, &result);
 		CHECK(data && result == VK_SUCCESS);
 
 		std::memset(data, 42, 65536);
-		CHECK(limen_vulkan_memory_flush(b, 0, 65536) == VK_SUCCESS);
-		CHECK(limen_vulkan_memory_invalidate(b, 0, 65536) == VK_SUCCESS);
+		CHECK(bael_vulkan_memory_flush(b, 0, 65536) == VK_SUCCESS);
+		CHECK(bael_vulkan_memory_invalidate(b, 0, 65536) == VK_SUCCESS);
 
-		limen_vulkan_memory_unmap(b);
+		bael_vulkan_memory_unmap(b);
 
 		vkDestroyBuffer(device, buffer, nullptr);
-		limen_vulkan_memory_release(b);
-		limen_vulkan_memory_release(b);
+		bael_vulkan_memory_release(b);
+		bael_vulkan_memory_release(b);
 
 		VkImageCreateInfo imageInfo = {};
 		imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
@@ -217,26 +217,26 @@ int main() {
 		VkImage image;
 		CHECK(vkCreateImage(device, &imageInfo, nullptr, &image) == VK_SUCCESS);
 
-		auto i = limen_vulkan_memory_allocate_image(a, image, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, 0, dedicated, &result);
+		auto i = bael_vulkan_memory_allocate_image(a, image, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, 0, dedicated, &result);
 		CHECK(i && result == VK_SUCCESS);
-		CHECK(limen_vulkan_memory_bind_image(i, image) == VK_SUCCESS);
+		CHECK(bael_vulkan_memory_bind_image(i, image) == VK_SUCCESS);
 
 		int type;
 		VkDeviceMemory memory;
 		int64 offset, size;
-		limen_vulkan_memory_info(i, &type, &memory, &offset, &size);
+		bael_vulkan_memory_info(i, &type, &memory, &offset, &size);
 		CHECK(memory && size > 0 && offset >= 0);
 
-		auto imageData = limen_vulkan_memory_map(i, &result);
+		auto imageData = bael_vulkan_memory_map(i, &result);
 		CHECK(imageData && result == VK_SUCCESS);
-		CHECK(limen_vulkan_memory_flush(i, 0, -1) == VK_SUCCESS);
-		CHECK(limen_vulkan_memory_invalidate(i, 0, -1) == VK_SUCCESS);
+		CHECK(bael_vulkan_memory_flush(i, 0, -1) == VK_SUCCESS);
+		CHECK(bael_vulkan_memory_invalidate(i, 0, -1) == VK_SUCCESS);
 
-		limen_vulkan_memory_unmap(i);
-		limen_vulkan_memory_set_name(i, (vbyte*)"test image");
+		bael_vulkan_memory_unmap(i);
+		bael_vulkan_memory_set_name(i, (vbyte*)"test image");
 
 		vkDestroyImage(device, image, nullptr);
-		limen_vulkan_memory_release(i);
+		bael_vulkan_memory_release(i);
 	}
 
 	for (auto samples : { VK_SAMPLE_COUNT_1_BIT, VK_SAMPLE_COUNT_4_BIT }) {
@@ -267,13 +267,13 @@ int main() {
 
 		VkMemoryRequirements requirements;
 		vkGetImageMemoryRequirements(device, first, &requirements);
-		auto neighbor = limen_vulkan_memory_allocate_transient_image(a, first, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0, &result);
+		auto neighbor = bael_vulkan_memory_allocate_transient_image(a, first, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0, &result);
 		CHECK(neighbor && result == VK_SUCCESS);
-		auto backing = limen_vulkan_memory_allocate_transient_image(a, first, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0, &result);
+		auto backing = bael_vulkan_memory_allocate_transient_image(a, first, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0, &result);
 		CHECK(backing && result == VK_SUCCESS);
-		CHECK(limen_vulkan_memory_bind_transient_image(backing, first) == VK_SUCCESS);
-		CHECK(limen_vulkan_memory_bind_transient_image(backing, second) == VK_SUCCESS);
-		CHECK(limen_vulkan_memory_bind_transient_image(backing, oversized) == VK_ERROR_FEATURE_NOT_PRESENT);
+		CHECK(bael_vulkan_memory_bind_transient_image(backing, first) == VK_SUCCESS);
+		CHECK(bael_vulkan_memory_bind_transient_image(backing, second) == VK_SUCCESS);
+		CHECK(bael_vulkan_memory_bind_transient_image(backing, oversized) == VK_ERROR_FEATURE_NOT_PRESENT);
 
 		VmaAllocationInfo allocation;
 		vmaGetAllocationInfo(a->native, backing->native, &allocation);
@@ -283,8 +283,8 @@ int main() {
 		vkDestroyImage(device, first, nullptr);
 		vkDestroyImage(device, second, nullptr);
 		vkDestroyImage(device, oversized, nullptr);
-		limen_vulkan_memory_release(backing);
-		limen_vulkan_memory_release(neighbor);
+		bael_vulkan_memory_release(backing);
+		bael_vulkan_memory_release(neighbor);
 
 		requirements.memoryTypeBits = 1u << allocation.memoryType;
 		for (bool isolated : { true, false }) {
@@ -304,16 +304,16 @@ int main() {
 
 	int blocks, allocations;
 	int64 blockBytes, allocationBytes, usage, budget;
-	limen_vulkan_memory_statistics(a, &blocks, &allocations, &blockBytes, &allocationBytes);
+	bael_vulkan_memory_statistics(a, &blocks, &allocations, &blockBytes, &allocationBytes);
 	CHECK(allocations == 0 && allocationBytes == 0);
 
-	limen_vulkan_memory_budget(a, 0, &usage, &budget);
+	bael_vulkan_memory_budget(a, 0, &usage, &budget);
 	CHECK(budget > 0);
 
-	limen_vulkan_memory_destroy(a);
-	CHECK(!limen_vma_has_allocators(device));
+	bael_vulkan_memory_destroy(a);
+	CHECK(!bael_vma_has_allocators(device));
 	CHECK(check_allocation_failure(instance, physical, device, app.apiVersion) == 0);
-	CHECK(!limen_vma_has_allocators(device));
+	CHECK(!bael_vma_has_allocators(device));
 
 	vkDestroyDevice(device, nullptr);
 	if (messenger) {

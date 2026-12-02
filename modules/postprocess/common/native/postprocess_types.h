@@ -5,9 +5,9 @@
 
 #ifdef __cplusplus
 enum class PostProcessBackend : int {
-	Vulkan = LIMEN_GRAPHICS_VULKAN,
-	D3D11 = LIMEN_GRAPHICS_D3D11,
-	D3D12 = LIMEN_GRAPHICS_D3D12,
+	Vulkan = BAEL_GRAPHICS_VULKAN,
+	D3D11 = BAEL_GRAPHICS_D3D11,
+	D3D12 = BAEL_GRAPHICS_D3D12,
 };
 #else
 typedef int PostProcessBackend;

@@ -1,18 +1,18 @@
 package;
 
-import limen.GraphicsDriver;
-import limen.opengl.OpenGL as GL;
-import limen.opengl.shader.Shaders.Program;
-import limen.opengl.shader.Shaders.Shader;
-import limen.opengl.command.Commands;
-import limen.opengl.shader.Shaders;
-import limen.opengl.vertex.VertexArrays;
-import limen.Platform;
-import limen.Window;
-import limen.window.WindowFlags;
-import limen.window.WindowMode;
-import limen.Event;
-import limen.EventType;
+import bael.GraphicsDriver;
+import bael.opengl.OpenGL as GL;
+import bael.opengl.shader.Shaders.Program;
+import bael.opengl.shader.Shaders.Shader;
+import bael.opengl.command.Commands;
+import bael.opengl.shader.Shaders;
+import bael.opengl.vertex.VertexArrays;
+import bael.Platform;
+import bael.Window;
+import bael.window.WindowFlags;
+import bael.window.WindowMode;
+import bael.Event;
+import bael.EventType;
 
 class ExampleGL {
 	static inline final F11_SCANCODE = 68;
@@ -22,7 +22,7 @@ class ExampleGL {
 		Platform.init(GraphicsDriver.OpenGL);
 
 		final window = Window.create({
-			title: "LIMEN GL Example",
+			title: "BAEL GL Example",
 			width: 960,
 			height: 540,
 			flags: WindowFlags.SDL_WINDOW_OPENGL,
@@ -109,7 +109,7 @@ class ExampleGL {
 				frames = 0;
 				fpsTime = now;
 
-				window.title = 'LIMEN GL Example | $fps FPS';
+				window.title = 'BAEL GL Example | $fps FPS';
 			}
 		}
 

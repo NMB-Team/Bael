@@ -1,29 +1,29 @@
 #include <SDL3/SDL.h>
 #include "native_window.h"
 
-bool limen_get_native_window(void* handle, limen_native_window* out) {
+bool bael_get_native_window(void* handle, bael_native_window* out) {
 	SDL_PropertiesID properties;
 	SDL_Window* window = handle;
 
 	if (window == nullptr || out == nullptr)
 		return false;
 
-	*out = (limen_native_window){};
+	*out = (bael_native_window){};
 	properties = SDL_GetWindowProperties(window);
 
 #if defined(SDL_PLATFORM_WINDOWS)
-	out->type = LIMEN_NATIVE_WIN32;
+	out->type = BAEL_NATIVE_WIN32;
 	out->win32.window = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 	out->win32.instance = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WIN32_INSTANCE_POINTER, nullptr);
 
 	return out->win32.window != nullptr;
 #elif defined(SDL_PLATFORM_MACOS)
-	out->type = LIMEN_NATIVE_COCOA;
+	out->type = BAEL_NATIVE_COCOA;
 	out->cocoa.window = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
 
 	return out->cocoa.window != nullptr;
 #elif defined(SDL_PLATFORM_ANDROID)
-	out->type = LIMEN_NATIVE_ANDROID;
+	out->type = BAEL_NATIVE_ANDROID;
 	out->android.window = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, nullptr);
 
 	return out->android.window != nullptr;
@@ -32,7 +32,7 @@ bool limen_get_native_window(void* handle, limen_native_window* out) {
 	out->wayland.surface = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
 
 	if (out->wayland.display != nullptr && out->wayland.surface != nullptr) {
-		out->type = LIMEN_NATIVE_WAYLAND;
+		out->type = BAEL_NATIVE_WAYLAND;
 
 		return true;
 	}
@@ -41,19 +41,19 @@ bool limen_get_native_window(void* handle, limen_native_window* out) {
 	out->x11.window = (uint64_t)SDL_GetNumberProperty(properties, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
 
 	if (out->x11.display != nullptr && out->x11.window != 0) {
-		out->type = LIMEN_NATIVE_X11;
+		out->type = BAEL_NATIVE_X11;
 
 		return true;
 	}
 #endif
 
-	out->type = LIMEN_NATIVE_UNKNOWN;
+	out->type = BAEL_NATIVE_UNKNOWN;
 
 	return false;
 }
 
-bool limen_get_cache_directory(char* path, int capacity) {
-	char* directory = SDL_GetPrefPath("NMB-Team", "Limen");
+bool bael_get_cache_directory(char* path, int capacity) {
+	char* directory = SDL_GetPrefPath("NMB-Team", "Bael");
 	if (!directory)
 		return false;
 

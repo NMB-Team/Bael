@@ -3,8 +3,8 @@
 A tiny black-on-white drawing canvas for testing pen and touchscreen pressure.
 
 From this directory, compile with `haxe build-touch-pen.hxml`, then run
-`hl touch-pen.hl`. HashLink must be able to find the rebuilt `limen.hdll`
-and OpenGL graphics module (`opengl.limen`).
+`minta touch-pen.hl`. MintaVM must be able to find the rebuilt `bael.hdll`
+and OpenGL graphics module (`opengl.bael`).
 
 - Draw with a pen or finger. More pressure makes the brush thicker (2-32 canvas pixels).
 - The window title shows the latest input source, pressure percentage and brush size.

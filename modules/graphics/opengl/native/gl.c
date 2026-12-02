@@ -1,4 +1,4 @@
-#define HL_NAME(n) limen_opengl_##n
+#define HL_NAME(n) bael_opengl_##n
 #include "hlsystem.h"
 #include <hl.h>
 #include "native_window.h"
@@ -124,7 +124,7 @@ static void gl_unlock_contexts(void) {
 }
 
 static gl_context_state* gl_state(void) {
-	if (!gl_current) hl_error("No current Limen OpenGL context");
+	if (!gl_current) hl_error("No current Bael OpenGL context");
 	return gl_current;
 }
 
@@ -136,7 +136,7 @@ static gl_context_state* gl_state(void) {
 #define gl_max_label_length (gl_state()->max_label_length)
 
 #ifdef HL_GL_DYNAMIC_IMPORTS
-#define GL_IMPORT(fun, t) fun = (PFNGL##t##PROC)limen_gl_get_proc_address(#fun)
+#define GL_IMPORT(fun, t) fun = (PFNGL##t##PROC)bael_gl_get_proc_address(#fun)
 #else
 #define GL_IMPORT(fun, t)
 #define glMultiDrawElementsIndirectCountARB(...) hl_error("function not resolved")
@@ -155,7 +155,7 @@ static bool gl_version_at_least(int desktop, int es) {
 		int required = gl_current->is_es ? es : desktop;
 		return required > 0 && gl_current->version >= required;
 	}
-	if (limen_gl_current_context() != gl_current->context) return false;
+	if (bael_gl_current_context() != gl_current->context) return false;
 
 	const char* version = (const char*)glGetString(GL_VERSION);
 	if (!version) return false;
@@ -175,7 +175,7 @@ static bool gl_version_at_least(int desktop, int es) {
 }
 
 static bool gl_extension(const char* name) {
-	if (!gl_current || limen_gl_current_context() != gl_current->context) return false;
+	if (!gl_current || bael_gl_current_context() != gl_current->context) return false;
 	if (!*name || strchr(name, ' ')) return false;
 	if (gl_version_at_least(300, 300)) {
 #ifdef HL_GL_DYNAMIC_IMPORTS
@@ -232,16 +232,16 @@ static void gl_load_reset_status(void) {
 	gl_state()->framebuffer_binding_known = false;
 	gl_current->reset_notifications = false;
 	if (gl_version_at_least(405, 302))
-		gl_reset_status = (ResetStatusProc)limen_gl_get_proc_address("glGetGraphicsResetStatus");
+		gl_reset_status = (ResetStatusProc)bael_gl_get_proc_address("glGetGraphicsResetStatus");
 
 	if (!gl_reset_status && gl_extension("GL_KHR_robustness")) {
-		gl_reset_status = (ResetStatusProc)limen_gl_get_proc_address("glGetGraphicsResetStatusKHR");
-		if (!gl_reset_status) gl_reset_status = (ResetStatusProc)limen_gl_get_proc_address("glGetGraphicsResetStatus");
+		gl_reset_status = (ResetStatusProc)bael_gl_get_proc_address("glGetGraphicsResetStatusKHR");
+		if (!gl_reset_status) gl_reset_status = (ResetStatusProc)bael_gl_get_proc_address("glGetGraphicsResetStatus");
 	}
 	if (!gl_reset_status && gl_extension("GL_ARB_robustness"))
-		gl_reset_status = (ResetStatusProc)limen_gl_get_proc_address("glGetGraphicsResetStatusARB");
+		gl_reset_status = (ResetStatusProc)bael_gl_get_proc_address("glGetGraphicsResetStatusARB");
 	if (!gl_reset_status && gl_extension("GL_EXT_robustness"))
-		gl_reset_status = (ResetStatusProc)limen_gl_get_proc_address("glGetGraphicsResetStatusEXT");
+		gl_reset_status = (ResetStatusProc)bael_gl_get_proc_address("glGetGraphicsResetStatusEXT");
 
 	if (gl_reset_status) {
 		GLint strategy = 0;
@@ -268,14 +268,14 @@ static void gl_load_resource_api(void) {
 	gl_label_proc = nullptr;
 	gl_max_label_length = 0;
 	if (gl_version_at_least(405, 0) || gl_extension("GL_ARB_direct_state_access")) {
-		gl_named_buffer_sub_data = (NamedBufferSubDataProc)limen_gl_get_proc_address("glNamedBufferSubData");
-		state->named_buffer_data = (NamedBufferDataProc)limen_gl_get_proc_address("glNamedBufferData");
+		gl_named_buffer_sub_data = (NamedBufferSubDataProc)bael_gl_get_proc_address("glNamedBufferSubData");
+		state->named_buffer_data = (NamedBufferDataProc)bael_gl_get_proc_address("glNamedBufferData");
 	}
 	if (gl_version_at_least(403, 0) || gl_extension("GL_ARB_invalidate_subdata"))
-		state->invalidate_buffer_data = (InvalidateBufferDataProc)limen_gl_get_proc_address("glInvalidateBufferData");
+		state->invalidate_buffer_data = (InvalidateBufferDataProc)bael_gl_get_proc_address("glInvalidateBufferData");
 	if (gl_version_at_least(403, 302) || gl_extension("GL_KHR_debug")) {
-		gl_label_proc = (ObjectLabelProc)limen_gl_get_proc_address("glObjectLabel");
-		if (!gl_label_proc) gl_label_proc = (ObjectLabelProc)limen_gl_get_proc_address("glObjectLabelKHR");
+		gl_label_proc = (ObjectLabelProc)bael_gl_get_proc_address("glObjectLabel");
+		if (!gl_label_proc) gl_label_proc = (ObjectLabelProc)bael_gl_get_proc_address("glObjectLabelKHR");
 	}
 	if (gl_label_proc) glGetIntegerv(0x82E8 /* GL_MAX_LABEL_LENGTH */, &gl_max_label_length);
 }
@@ -317,58 +317,58 @@ static int GLLoadAPI() {
 	if (!glGetString || !glGetIntegerv || !glGetString(GL_VERSION)) return 1;
 #ifdef HL_GL_DYNAMIC_IMPORTS
 	if (glGenFramebuffers == nullptr) {
-		glGenFramebuffers = (PFNGLGENFRAMEBUFFERSPROC)limen_gl_get_proc_address("glGenFramebuffersEXT");
+		glGenFramebuffers = (PFNGLGENFRAMEBUFFERSPROC)bael_gl_get_proc_address("glGenFramebuffersEXT");
 	}
 
 	if (glCheckFramebufferStatus == nullptr)
-		glCheckFramebufferStatus = (PFNGLCHECKFRAMEBUFFERSTATUSPROC)limen_gl_get_proc_address("glCheckFramebufferStatusEXT");
+		glCheckFramebufferStatus = (PFNGLCHECKFRAMEBUFFERSTATUSPROC)bael_gl_get_proc_address("glCheckFramebufferStatusEXT");
 
 	if (glBindFramebuffer == nullptr) {
-		glBindFramebuffer = (PFNGLBINDFRAMEBUFFERPROC)limen_gl_get_proc_address("glBindFramebufferEXT");
+		glBindFramebuffer = (PFNGLBINDFRAMEBUFFERPROC)bael_gl_get_proc_address("glBindFramebufferEXT");
 	}
 
 	if (glFramebufferTexture2D == nullptr) {
-		glFramebufferTexture2D = (PFNGLFRAMEBUFFERTEXTURE2DPROC)limen_gl_get_proc_address("glFramebufferTexture2DEXT");
+		glFramebufferTexture2D = (PFNGLFRAMEBUFFERTEXTURE2DPROC)bael_gl_get_proc_address("glFramebufferTexture2DEXT");
 	}
 
 	if (glDeleteFramebuffers == nullptr) {
-		glDeleteFramebuffers = (PFNGLDELETEFRAMEBUFFERSPROC)limen_gl_get_proc_address("glDeleteFramebuffersEXT");
+		glDeleteFramebuffers = (PFNGLDELETEFRAMEBUFFERSPROC)bael_gl_get_proc_address("glDeleteFramebuffersEXT");
 	}
 
 	if (glGenRenderbuffers == nullptr) {
-		glGenRenderbuffers = (PFNGLGENRENDERBUFFERSPROC)limen_gl_get_proc_address("glGenRenderbuffersEXT");
+		glGenRenderbuffers = (PFNGLGENRENDERBUFFERSPROC)bael_gl_get_proc_address("glGenRenderbuffersEXT");
 	}
 
 	if (glBindRenderbuffer == nullptr) {
-		glBindRenderbuffer = (PFNGLBINDRENDERBUFFERPROC)limen_gl_get_proc_address("glBindRenderbufferEXT");
+		glBindRenderbuffer = (PFNGLBINDRENDERBUFFERPROC)bael_gl_get_proc_address("glBindRenderbufferEXT");
 	}
 
 	if (glRenderbufferStorage == nullptr) {
-		glRenderbufferStorage = (PFNGLRENDERBUFFERSTORAGEPROC)limen_gl_get_proc_address("glRenderbufferStorageEXT");
+		glRenderbufferStorage = (PFNGLRENDERBUFFERSTORAGEPROC)bael_gl_get_proc_address("glRenderbufferStorageEXT");
 	}
 
 	if (glFramebufferRenderbuffer == nullptr) {
-		glFramebufferRenderbuffer = (PFNGLFRAMEBUFFERRENDERBUFFERPROC)limen_gl_get_proc_address("glFramebufferRenderbufferEXT");
+		glFramebufferRenderbuffer = (PFNGLFRAMEBUFFERRENDERBUFFERPROC)bael_gl_get_proc_address("glFramebufferRenderbufferEXT");
 	}
 
 	if (glDeleteRenderbuffers == nullptr) {
-		glDeleteRenderbuffers = (PFNGLDELETERENDERBUFFERSPROC)limen_gl_get_proc_address("glDeleteRenderbuffersEXT");
+		glDeleteRenderbuffers = (PFNGLDELETERENDERBUFFERSPROC)bael_gl_get_proc_address("glDeleteRenderbuffersEXT");
 	}
 
 	if (glGenerateMipmap == nullptr) {
-		glGenerateMipmap = (PFNGLGENERATEMIPMAPPROC)limen_gl_get_proc_address("glGenerateMipmapEXT");
+		glGenerateMipmap = (PFNGLGENERATEMIPMAPPROC)bael_gl_get_proc_address("glGenerateMipmapEXT");
 	}
 
 	if (glVertexAttribDivisor == nullptr) {
-		glVertexAttribDivisor = (PFNGLVERTEXATTRIBDIVISORPROC)limen_gl_get_proc_address("glVertexAttribDivisorARB");
+		glVertexAttribDivisor = (PFNGLVERTEXATTRIBDIVISORPROC)bael_gl_get_proc_address("glVertexAttribDivisorARB");
 	}
 
 	if (glDrawArraysInstanced == nullptr) {
-		glDrawArraysInstanced = (PFNGLDRAWARRAYSINSTANCEDPROC)limen_gl_get_proc_address("glDrawArraysInstancedARB");
+		glDrawArraysInstanced = (PFNGLDRAWARRAYSINSTANCEDPROC)bael_gl_get_proc_address("glDrawArraysInstancedARB");
 	}
 
 	if (glDrawElementsInstanced == nullptr) {
-		glDrawElementsInstanced = (PFNGLDRAWELEMENTSINSTANCEDPROC)limen_gl_get_proc_address("glDrawElementsInstancedARB");
+		glDrawElementsInstanced = (PFNGLDRAWELEMENTSINSTANCEDPROC)bael_gl_get_proc_address("glDrawElementsInstancedARB");
 	}
 
 #undef GL_IMPORT
@@ -379,7 +379,7 @@ static int GLLoadAPI() {
 #undef GL_IMPORT
 
 	if (!glMultiDrawElementsIndirectCountARB)
-		glMultiDrawElementsIndirectCountARB = (PFNGLMULTIDRAWELEMENTSINDIRECTCOUNTARBPROC)limen_gl_get_proc_address("glMultiDrawElementsIndirectCount");
+		glMultiDrawElementsIndirectCountARB = (PFNGLMULTIDRAWELEMENTSINDIRECTCOUNTARBPROC)bael_gl_get_proc_address("glMultiDrawElementsIndirectCount");
 #endif
 	return 0;
 }
@@ -394,7 +394,7 @@ static void APIENTRY debug_message_callback(GLenum source, GLenum type, GLuint i
 
 // context initialization
 HL_PRIM bool HL_NAME(gl_init)() {
-	if (!gl_current || limen_gl_current_context() != gl_current->context) return false;
+	if (!gl_current || bael_gl_current_context() != gl_current->context) return false;
 	if (gl_current->initialized) return true;
 	if (GLLoadAPI() != 0) return false;
 
@@ -429,7 +429,7 @@ HL_PRIM bool HL_NAME(gl_set_debug)(bool enable) {
 }
 
 HL_PRIM bool HL_NAME(gl_is_context_lost)() {
-	if (!gl_current || limen_gl_current_context() != gl_current->context) return true;
+	if (!gl_current || bael_gl_current_context() != gl_current->context) return true;
 	if (!gl_context_lost && gl_current->reset_notifications && gl_reset_status)
 		gl_context_lost = gl_reset_status() != GL_NO_ERROR;
 	return gl_context_lost;
@@ -440,7 +440,7 @@ HL_PRIM void HL_NAME(gl_clear)(int bits) {
 }
 
 HL_PRIM int HL_NAME(gl_get_error)() {
-	if (!gl_current || limen_gl_current_context() != gl_current->context)
+	if (!gl_current || bael_gl_current_context() != gl_current->context)
 		hl_error("No current compatible OpenGL context");
 
 	GLenum error = glGetError();
@@ -574,7 +574,7 @@ HL_PRIM vdynamic* HL_NAME(gl_create_program)() {
 	if (v == 0)
 		return nullptr;
 
-	gl_label(0x82E2, v, "Limen program");
+	gl_label(0x82E2, v, "Bael program");
 	return alloc_i32(v);
 }
 
@@ -647,7 +647,7 @@ HL_PRIM vdynamic* HL_NAME(gl_create_shader)(int type) {
 	if (s == 0)
 		return nullptr;
 
-	gl_label(0x82E1, s, "Limen shader");
+	gl_label(0x82E1, s, "Bael shader");
 	return alloc_i32(s);
 }
 
@@ -964,7 +964,7 @@ static gl_context_state* gl_find_context(void* context) {
 
 static bool gl_readback_context_current(void* context) {
 	return gl_current && gl_current->initialized && gl_current->context == context &&
-		limen_gl_current_context() == context && !HL_NAME(gl_is_context_lost)();
+		bael_gl_current_context() == context && !HL_NAME(gl_is_context_lost)();
 }
 
 static void gl_delete_readback(gl_readback* r) {
@@ -972,7 +972,7 @@ static void gl_delete_readback(gl_readback* r) {
 	glDeleteBuffers(1, &r->buffer);
 }
 
-void limen_gl_release_cancelled_readbacks(void* context) {
+void bael_gl_release_cancelled_readbacks(void* context) {
 	if (!gl_current || !gl_current->readbacks || !gl_readback_context_current(context)) return;
 
 	gl_lock_contexts();
@@ -1017,26 +1017,26 @@ HL_PRIM void HL_NAME(gl_cancel_buffer_readback)(void* request) {
 	}
 	gl_unlock_contexts();
 
-	if (context) limen_gl_release_cancelled_readbacks(context);
+	if (context) bael_gl_release_cancelled_readbacks(context);
 }
 
-void* limen_gl_new_context(void* window) {
+void* bael_gl_new_context(void* window) {
 	if (!gl_register_thread_cleanup()) {
-		limen_gl_context_error("Could not register OpenGL thread cleanup");
+		bael_gl_context_error("Could not register OpenGL thread cleanup");
 		return nullptr;
 	}
 
 	gl_context_state* state = calloc(1, sizeof(*state));
 	if (!state) {
 		if (!gl_current) gl_unregister_thread_cleanup();
-		limen_gl_context_error("Could not allocate OpenGL context state");
+		bael_gl_context_error("Could not allocate OpenGL context state");
 		return nullptr;
 	}
 
-	state->context = limen_gl_create_context(window);
+	state->context = bael_gl_create_context(window);
 	if (!state->context) {
 		free(state);
-		if (gl_current && limen_gl_current_context() != gl_current->context) {
+		if (gl_current && bael_gl_current_context() != gl_current->context) {
 			gl_lock_contexts();
 			gl_current->owner = nullptr;
 			gl_current = nullptr;
@@ -1057,19 +1057,19 @@ void* limen_gl_new_context(void* window) {
 	return state->context;
 }
 
-bool limen_gl_activate_context(void* window, void* context) {
+bool bael_gl_activate_context(void* window, void* context) {
 	if (gl_current) gl_current->framebuffer_binding_known = false;
 	if (context && !gl_register_thread_cleanup())
-		return limen_gl_context_error("Could not register OpenGL thread cleanup");
+		return bael_gl_context_error("Could not register OpenGL thread cleanup");
 
 	gl_context_state* previous = gl_current;
 	if (previous && previous->context == context) {
-		if (limen_gl_context_current(window, context) || limen_gl_make_current(window, context)) {
-			limen_gl_release_cancelled_readbacks(context);
+		if (bael_gl_context_current(window, context) || bael_gl_make_current(window, context)) {
+			bael_gl_release_cancelled_readbacks(context);
 			return true;
 		}
 
-		if (limen_gl_current_context() != context) {
+		if (bael_gl_current_context() != context) {
 			gl_lock_contexts();
 			previous->owner = nullptr;
 			gl_current = nullptr;
@@ -1084,15 +1084,15 @@ bool limen_gl_activate_context(void* window, void* context) {
 	if (context && (!target || (target->owner && target->owner != &gl_thread))) {
 		gl_unlock_contexts();
 		if (!gl_current) gl_unregister_thread_cleanup();
-		return limen_gl_context_error("OpenGL context is unavailable or current on another thread");
+		return bael_gl_context_error("OpenGL context is unavailable or current on another thread");
 	}
 
 	// reserve the target while the native activation runs without the registry lock
 	if (target) target->owner = &gl_thread;
 	gl_unlock_contexts();
 
-	bool success = limen_gl_make_current(window, context);
-	void* actual = success ? context : limen_gl_current_context();
+	bool success = bael_gl_make_current(window, context);
+	void* actual = success ? context : bael_gl_current_context();
 	gl_lock_contexts();
 
 	if (success) {
@@ -1108,11 +1108,11 @@ bool limen_gl_activate_context(void* window, void* context) {
 	gl_unlock_contexts();
 
 	if (!gl_current) gl_unregister_thread_cleanup();
-	if (success && target) limen_gl_release_cancelled_readbacks(context);
+	if (success && target) bael_gl_release_cancelled_readbacks(context);
 	return success;
 }
 
-bool limen_gl_delete_context(void* context) {
+bool bael_gl_delete_context(void* context) {
 	gl_lock_contexts();
 	gl_context_state** link = &gl_contexts;
 	while (*link && (*link)->context != context) link = &(*link)->next;
@@ -1124,7 +1124,7 @@ bool limen_gl_delete_context(void* context) {
 	}
 	if (state->owner && state->owner != &gl_thread) {
 		gl_unlock_contexts();
-		return limen_gl_context_error("Cannot destroy an OpenGL context current on another thread");
+		return bael_gl_context_error("Cannot destroy an OpenGL context current on another thread");
 	}
 
 	*link = state->next;
@@ -1139,7 +1139,7 @@ bool limen_gl_delete_context(void* context) {
 		free(r);
 	}
 
-	limen_gl_destroy_context(context);
+	bael_gl_destroy_context(context);
 	if (gl_current == state) gl_current = nullptr;
 	free(state);
 	if (!gl_current) gl_unregister_thread_cleanup();
@@ -1155,8 +1155,8 @@ static void gl_thread_exit(void) {
 	for (gl_readback* r = state->readbacks; r; r = r->next) r->id = 0;
 	gl_unlock_contexts();
 
-	limen_gl_release_cancelled_readbacks(state->context);
-	limen_gl_make_current(nullptr, nullptr);
+	bael_gl_release_cancelled_readbacks(state->context);
+	bael_gl_make_current(nullptr, nullptr);
 
 	gl_lock_contexts();
 	state->owner = nullptr;
@@ -1234,7 +1234,7 @@ HL_PRIM int HL_NAME(gl_poll_buffer_readback)(void* request, vbyte* data, int off
 			gl_lock_contexts();
 			bool cancelled = r->id == 0;
 			gl_unlock_contexts();
-			if (cancelled) limen_gl_release_cancelled_readbacks(r->context);
+			if (cancelled) bael_gl_release_cancelled_readbacks(r->context);
 			return cancelled ? -1 : 0;
 		}
 		GLint previous;
@@ -1666,9 +1666,9 @@ DEFINE_PRIM(_VOID, gl_shader_storage_block_binding, _NULL(_I32) _I32 _I32);
 DEFINE_PRIM(_I32, gl_get_config_parameter, _I32);
 DEFINE_PRIM(_BOOL, gl_has_extension, _STRING);
 
-DEFINE_PRIM(_ABSTRACT(limen_gl_readback), gl_start_buffer_readback, _ABSTRACT(limen_gl) _NULL(_I32) _I32 _I32);
-DEFINE_PRIM(_I32, gl_poll_buffer_readback, _ABSTRACT(limen_gl_readback) _BYTES _I32);
-DEFINE_PRIM(_VOID, gl_cancel_buffer_readback, _ABSTRACT(limen_gl_readback));
+DEFINE_PRIM(_ABSTRACT(bael_gl_readback), gl_start_buffer_readback, _ABSTRACT(bael_gl) _NULL(_I32) _I32 _I32);
+DEFINE_PRIM(_I32, gl_poll_buffer_readback, _ABSTRACT(bael_gl_readback) _BYTES _I32);
+DEFINE_PRIM(_VOID, gl_cancel_buffer_readback, _ABSTRACT(bael_gl_readback));
 
 DEFINE_PRIM(_VOID, gl_object_label, _I32 _NULL(_I32) _STRING);
 DEFINE_PRIM(_BOOL, gl_try_named_buffer_sub_data, _NULL(_I32) _I32 _BYTES _I32 _I32);

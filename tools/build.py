@@ -48,8 +48,8 @@ def install_native(root, build, output, config, modules):
 	current = installed_paths(manifest, output)
 
 	if modules is not None:
-		expected = {"limen.hdll", *(f"{name}.limen" for name in modules)}
-		actual = {path.name for path in current if path.suffix in (".limen", ".hdll") and path.is_file()}
+		expected = {"bael.hdll", *(f"{name}.bael" for name in modules)}
+		actual = {path.name for path in current if path.suffix in (".bael", ".hdll") and path.is_file()}
 		if actual != expected:
 			raise ValueError(f"expected native files [{', '.join(sorted(expected))}], found [{', '.join(sorted(actual))}]")
 
@@ -70,14 +70,14 @@ def run_tests(root, build, config, selection):
 
 
 def main():
-	parser = argparse.ArgumentParser(description="Build Limen and open the compiled binaries folder")
+	parser = argparse.ArgumentParser(description="Build Bael and open the compiled binaries folder")
 	parser.add_argument("--preset", help="CMake configure preset (auto-detected by default)")
 	parser.add_argument("--jobs", type=int, help="maximum parallel build jobs")
 	parser.add_argument("--config", choices=("Release", "Debug"))
-	parser.add_argument("--hashlink-root", type=Path)
-	parser.add_argument("--hashlink-library", type=Path)
+	parser.add_argument("--minta-root", type=Path)
+	parser.add_argument("--minta-library", type=Path)
 	parser.add_argument("--no-open", action="store_true")
-	parser.add_argument("--modules", help="comma-separated native modules; use platform for limen.hdll alone")
+	parser.add_argument("--modules", help="comma-separated native modules; use platform for bael.hdll alone")
 	parser.add_argument("--test", nargs="?", const="all", choices=("all", "platform", "integration", *MODULES),
 		help="enable and run CTest, optionally for one module")
 	parser.add_argument("cmake_args", nargs=argparse.REMAINDER, help="extra CMake options after --")
@@ -114,22 +114,22 @@ def main():
 	output = root / "build" / "bin" / profile
 	configure = ["cmake", "--preset", preset, "-B", str(build), "-DHDLL_DESTINATION=."]
 	if modules is not None:
-		configure.append(f"-DLIMEN_BUILD_VMA={'ON' if 'vulkan' in modules else 'OFF'}")
+		configure.append(f"-DBAEL_BUILD_VMA={'ON' if 'vulkan' in modules else 'OFF'}")
 
-	hashlink = args.hashlink_root
-	if hashlink is None and not (build / "CMakeCache.txt").exists():
-		hashlink = Path(os.environ.get("LIMEN_HASHLINK_ROOT", root.parent / "hashlink-nmb"))
-	if hashlink is not None:
-		configure.append(f"-DLIMEN_HASHLINK_ROOT={hashlink.resolve()}")
-	if args.hashlink_library is not None:
-		configure.append(f"-DLIMEN_HASHLINK_LIBRARY={args.hashlink_library.resolve()}")
+	minta = args.minta_root
+	if minta is None and not (build / "CMakeCache.txt").exists():
+		minta = Path(os.environ.get("BAEL_MINTA_ROOT", root.parent / "minta"))
+	if minta is not None:
+		configure.append(f"-DBAEL_MINTA_ROOT={minta.resolve()}")
+	if args.minta_library is not None:
+		configure.append(f"-DBAEL_MINTA_LIBRARY={args.minta_library.resolve()}")
 
 	extra = args.cmake_args
 	configure.extend(extra[1:] if extra[:1] == ["--"] else extra)
 	if modules is not None:
-		configure.extend(f"-DLIMEN_BUILD_{name.upper()}={'ON' if name in modules else 'OFF'}" for name in MODULES)
+		configure.extend(f"-DBAEL_BUILD_{name.upper()}={'ON' if name in modules else 'OFF'}" for name in MODULES)
 	if args.test:
-		configure.append("-DLIMEN_BUILD_TESTS=ON")
+		configure.append("-DBAEL_BUILD_TESTS=ON")
 
 	subprocess.run(configure, cwd=root, check=True)
 	command = ["cmake", "--build", str(build), "--config", config]

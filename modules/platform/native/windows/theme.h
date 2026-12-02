@@ -2,4 +2,4 @@
 
 #include <SDL3/SDL_video.h>
 
-bool limen_windows_set_dark_mode(SDL_Window* window, bool enabled);
+bool bael_windows_set_dark_mode(SDL_Window* window, bool enabled);

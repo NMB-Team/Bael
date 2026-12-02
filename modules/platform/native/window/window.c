@@ -8,22 +8,22 @@
 #endif
 
 typedef enum {
-	LIMEN_WINDOWED,
-	LIMEN_FULLSCREEN_EXCLUSIVE,
-	LIMEN_FULLSCREEN_WINDOWED,
-	LIMEN_FULLSCREEN_DESKTOP,
-} limen_fullscreen_mode;
+	BAEL_WINDOWED,
+	BAEL_FULLSCREEN_EXCLUSIVE,
+	BAEL_FULLSCREEN_WINDOWED,
+	BAEL_FULLSCREEN_DESKTOP,
+} bael_fullscreen_mode;
 
-static limen_fullscreen_mode fullscreen_mode_from_int(int mode) {
+static bael_fullscreen_mode fullscreen_mode_from_int(int mode) {
 	switch (mode) {
 		case 1:
-			return LIMEN_FULLSCREEN_EXCLUSIVE;
+			return BAEL_FULLSCREEN_EXCLUSIVE;
 		case 2:
-			return LIMEN_FULLSCREEN_WINDOWED;
+			return BAEL_FULLSCREEN_WINDOWED;
 		case 3:
-			return LIMEN_FULLSCREEN_DESKTOP;
+			return BAEL_FULLSCREEN_DESKTOP;
 		default:
-			return LIMEN_WINDOWED;
+			return BAEL_WINDOWED;
 	}
 }
 
@@ -33,7 +33,7 @@ static void sync_window_state(SDL_Window* window) {
 #endif
 }
 
-#ifdef LIMEN_BUILD_TESTS
+#ifdef BAEL_BUILD_TESTS
 static int64_t last_window_flags;
 
 HL_PRIM int64_t HL_NAME(test_last_window_flags)(void) {
@@ -44,7 +44,7 @@ DEFINE_PRIM(_I64, test_last_window_flags, _NO_ARG);
 
 HL_PRIM SDL_Window* HL_NAME(win_create_ex)(int x, int y, int width, int height, int64_t flags) {
 	SDL_WindowFlags window_flags = (SDL_WindowFlags)flags;
-#ifdef LIMEN_BUILD_TESTS
+#ifdef BAEL_BUILD_TESTS
 	last_window_flags = flags;
 #endif
 #ifdef HL_MOBILE
@@ -90,12 +90,12 @@ HL_PRIM SDL_Window* HL_NAME(win_create)(int width, int height) {
 DEFINE_PRIM(TWIN, win_create, _I32 _I32);
 
 HL_PRIM bool HL_NAME(win_set_fullscreen)(SDL_Window* window, int mode) {
-	limen_fullscreen_mode requested_mode = fullscreen_mode_from_int(mode);
+	bael_fullscreen_mode requested_mode = fullscreen_mode_from_int(mode);
 #ifdef HL_WIN_DESKTOP
-	if (!limen_windows_prepare_fullscreen(window, mode))
+	if (!bael_windows_prepare_fullscreen(window, mode))
 		return false;
 #endif
-	if (requested_mode == LIMEN_WINDOWED) {
+	if (requested_mode == BAEL_WINDOWED) {
 		bool result = SDL_SetWindowFullscreen(window, false);
 
 		if (result) {
@@ -106,11 +106,11 @@ HL_PRIM bool HL_NAME(win_set_fullscreen)(SDL_Window* window, int mode) {
 		return result;
 	}
 
-	if (requested_mode == LIMEN_FULLSCREEN_EXCLUSIVE) {
+	if (requested_mode == BAEL_FULLSCREEN_EXCLUSIVE) {
 		const SDL_DisplayMode* fullscreen_mode = SDL_GetWindowFullscreenMode(window);
 
 		if (fullscreen_mode == nullptr) {
-			SDL_DisplayID display = limen_display_for_window(window);
+			SDL_DisplayID display = bael_display_for_window(window);
 			fullscreen_mode = SDL_GetDesktopDisplayMode(display);
 
 			if (fullscreen_mode != nullptr)
@@ -125,9 +125,9 @@ HL_PRIM bool HL_NAME(win_set_fullscreen)(SDL_Window* window, int mode) {
 		return result;
 	}
 
-	if (requested_mode == LIMEN_FULLSCREEN_WINDOWED) {
+	if (requested_mode == BAEL_FULLSCREEN_WINDOWED) {
 #ifdef HL_WIN_DESKTOP
-		return limen_windows_set_borderless_fixed(window);
+		return bael_windows_set_borderless_fixed(window);
 #else
 		// alias to desktop fullscreen
 		// TODO: add native X11 EWMH support
@@ -145,7 +145,7 @@ DEFINE_PRIM(_BOOL, win_set_fullscreen, TWIN _I32);
 
 HL_PRIM bool HL_NAME(win_set_display_mode)(SDL_Window* window, int width, int height, double refresh_rate) {
 	SDL_DisplayMode mode;
-	SDL_DisplayID display = limen_display_for_window(window);
+	SDL_DisplayID display = bael_display_for_window(window);
 
 	if (!SDL_GetClosestFullscreenDisplayMode(display, width, height, (float)refresh_rate, true, &mode)) {
 		return false;
@@ -161,7 +161,7 @@ HL_PRIM bool HL_NAME(win_set_display_mode)(SDL_Window* window, int width, int he
 DEFINE_PRIM(_BOOL, win_set_display_mode, TWIN _I32 _I32 _F64);
 
 HL_PRIM int HL_NAME(win_display_handle)(SDL_Window* window) {
-	return limen_display_index_from_id(limen_display_for_window(window));
+	return bael_display_index_from_id(bael_display_for_window(window));
 }
 DEFINE_PRIM(_I32, win_display_handle, TWIN);
 
@@ -169,9 +169,9 @@ HL_PRIM bool HL_NAME(win_get_native_window_info)(SDL_Window* window, int* type, 
 	if (window == nullptr || type == nullptr || display == nullptr || handle == nullptr || extra == nullptr)
 		return false;
 
-	limen_native_window info;
+	bael_native_window info;
 
-	if (!limen_get_native_window(window, &info))
+	if (!bael_get_native_window(window, &info))
 		return false;
 
 	*type = (int)info.type;
@@ -180,22 +180,22 @@ HL_PRIM bool HL_NAME(win_get_native_window_info)(SDL_Window* window, int* type, 
 	*extra = 0;
 
 	switch (info.type) {
-		case LIMEN_NATIVE_WIN32:
+		case BAEL_NATIVE_WIN32:
 			*handle = (int64_t)(uintptr_t)info.win32.window;
 			*extra = (int64_t)(uintptr_t)info.win32.instance;
 			break;
-		case LIMEN_NATIVE_COCOA:
+		case BAEL_NATIVE_COCOA:
 			*handle = (int64_t)(uintptr_t)info.cocoa.window;
 			break;
-		case LIMEN_NATIVE_X11:
+		case BAEL_NATIVE_X11:
 			*display = (int64_t)(uintptr_t)info.x11.display;
 			*handle = (int64_t)info.x11.window;
 			break;
-		case LIMEN_NATIVE_WAYLAND:
+		case BAEL_NATIVE_WAYLAND:
 			*display = (int64_t)(uintptr_t)info.wayland.display;
 			*handle = (int64_t)(uintptr_t)info.wayland.surface;
 			break;
-		case LIMEN_NATIVE_ANDROID:
+		case BAEL_NATIVE_ANDROID:
 			*handle = (int64_t)(uintptr_t)info.android.window;
 			break;
 		default:
@@ -213,7 +213,7 @@ DEFINE_PRIM(_VOID, win_set_title, TWIN _BYTES);
 
 HL_PRIM void HL_NAME(win_set_icon)(SDL_Window* window, SDL_Surface* surface) {
 #ifdef HL_WIN_DESKTOP
-	limen_windows_set_icon(window, surface);
+	bael_windows_set_icon(window, surface);
 #else
 	SDL_SetWindowIcon(window, surface);
 #endif
@@ -231,7 +231,7 @@ HL_PRIM void HL_NAME(win_get_position)(SDL_Window* window, int* x, int* y) {
 DEFINE_PRIM(_VOID, win_get_position, TWIN _REF(_I32) _REF(_I32));
 
 HL_PRIM void HL_NAME(win_center)(SDL_Window* window, bool primary) {
-	SDL_DisplayID display = primary ? SDL_GetPrimaryDisplay() : limen_display_for_window(window);
+	SDL_DisplayID display = primary ? SDL_GetPrimaryDisplay() : bael_display_for_window(window);
 	int centered = SDL_WINDOWPOS_CENTERED_DISPLAY(display);
 	SDL_SetWindowPosition(window, centered, centered);
 }
@@ -304,7 +304,7 @@ DEFINE_PRIM(_BOOL, win_set_opacity, TWIN _F64);
 
 HL_PRIM bool HL_NAME(win_set_dark_mode)(SDL_Window* window, bool enabled) {
 #ifdef HL_WIN_DESKTOP
-	return limen_windows_set_dark_mode(window, enabled);
+	return bael_windows_set_dark_mode(window, enabled);
 #else
 	(void)window;
 	(void)enabled;
@@ -354,8 +354,8 @@ DEFINE_PRIM(_I32, win_get_id, TWIN);
 
 HL_PRIM void HL_NAME(window_destroy)(SDL_Window* window) {
 #ifdef HL_WIN_DESKTOP
-	limen_windows_cleanup_icons(window);
-	limen_windows_cleanup_borderless(window);
+	bael_windows_cleanup_icons(window);
+	bael_windows_cleanup_borderless(window);
 #endif
 	SDL_DestroyWindow(window);
 }

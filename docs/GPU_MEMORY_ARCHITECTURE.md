@@ -7,11 +7,11 @@ relocation transaction for copies, descriptors, mappings and queue lifetimes.
 
 ## Build
 
-- Vulkan: `LIMEN_BUILD_VMA` defaults to `LIMEN_BUILD_VULKAN`. Current heaps-nmb
+- Vulkan: `BAEL_BUILD_VMA` defaults to `BAEL_BUILD_VULKAN`. Current heaps-nmb
   requires VMA. Existing caches set to OFF must be updated explicitly.
-- D3D12: `LIMEN_BUILD_D3D12MA=ON` plus Heaps `gfx_d3d12ma`; Windows x64 only.
+- D3D12: `BAEL_BUILD_D3D12MA=ON` plus Heaps `gfx_d3d12ma`; Windows x64 only.
 - OpenGL/D3D11 have no allocator dependency. FSR/DLSS remain independently optional.
-- Deploy matching `limen.hdll` and backend modules. The core contains generated
+- Deploy matching `bael.hdll` and backend modules. The core contains generated
   proxy exports; rebuilding a backend alone cannot add missing core exports.
 
 ## Ownership

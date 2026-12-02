@@ -9,7 +9,7 @@
 #include <thread>
 #include <vector>
 
-namespace limen::jobs {
+namespace bael::jobs {
 
 class Scheduler;
 class Context;
@@ -57,7 +57,7 @@ public:
 	bool run(size_t size, size_t grain, void* payload, Kernel kernel);
 };
 
-// kernels own disjoint output ranges and must not access the HashLink or SDL event APIs
+// kernels own disjoint output ranges and must not access the MintaVM or SDL event APIs
 class Scheduler {
 	friend class Context;
 

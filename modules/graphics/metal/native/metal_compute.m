@@ -35,7 +35,7 @@ metal_handle* metal_create_compute_pipeline_impl(vbyte *source, vbyte *functionN
         // Compile shader source
         id<MTLLibrary> library = [device newLibraryWithSource:sourceStr options:nil error:&error];
         if (!library) {
-            metal_log_error("create_compute_pipeline - failed to compile shader: %s", 
+            metal_log_error("create_compute_pipeline - failed to compile shader: %s",
                           [[error localizedDescription] UTF8String]);
             return NULL;
         }
@@ -43,7 +43,7 @@ metal_handle* metal_create_compute_pipeline_impl(vbyte *source, vbyte *functionN
         // Get compute function
         id<MTLFunction> computeFunction = [library newFunctionWithName:funcNameStr];
         if (!computeFunction) {
-            metal_log_error("create_compute_pipeline - function '%s' not found in shader", 
+            metal_log_error("create_compute_pipeline - function '%s' not found in shader",
                           [funcNameStr UTF8String]);
             return NULL;
         }
@@ -56,9 +56,9 @@ metal_handle* metal_create_compute_pipeline_impl(vbyte *source, vbyte *functionN
             return NULL;
         }
 
-        metal_debug_log("create_compute_pipeline - created pipeline for function '%s'", 
+        metal_debug_log("create_compute_pipeline - created pipeline for function '%s'",
                        [funcNameStr UTF8String]);
-        
+
         return (metal_handle*)(__bridge_retained void*)pipelineState;
     }
 }
@@ -123,7 +123,7 @@ bool metal_dispatch_compute_impl(metal_handle *cmdBuffer, int x, int y, int z) {
         // Set input buffer if available
         if (buffer) {
             id<MTLBuffer> resource = (__bridge id<MTLBuffer>)buffer;
-            LimenMetalBufferUse *use = metal_buffer_use(resource);
+            BaelMetalBufferUse *use = metal_buffer_use(resource);
             use.stream = NO;
             use.command = commandBuffer;
             [computeEncoder setBuffer:resource offset:0 atIndex:0];
@@ -154,11 +154,11 @@ void metal_memory_barrier_impl(metal_handle *cmdBuffer) {
 
     @autoreleasepool {
         id<MTLCommandBuffer> commandBuffer = (__bridge id<MTLCommandBuffer>)cmdBuffer;
-        
+
         // In Metal, we use a blit encoder to ensure ordering
         id<MTLBlitCommandEncoder> blitEncoder = [commandBuffer blitCommandEncoder];
         [blitEncoder endEncoding];
-        
+
         metal_debug_log("memory_barrier - barrier inserted");
     }
 }

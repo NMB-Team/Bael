@@ -1,33 +1,33 @@
 #include "platform_internal.h"
 
-#define _TRAY _ABSTRACT(limen_tray)
-#define _TRAY_MENU _ABSTRACT(limen_tray_menu)
-#define _TRAY_ENTRY _ABSTRACT(limen_tray_entry)
+#define _TRAY _ABSTRACT(bael_tray)
+#define _TRAY_MENU _ABSTRACT(bael_tray_menu)
+#define _TRAY_ENTRY _ABSTRACT(bael_tray_entry)
 
-typedef struct limen_tray_callback {
-	struct limen_tray_callback* next;
+typedef struct bael_tray_callback {
+	struct bael_tray_callback* next;
 	int id;
 	bool checked;
-} limen_tray_callback;
+} bael_tray_callback;
 
-static limen_tray_callback* pending_head = nullptr;
-static limen_tray_callback* pending_tail = nullptr;
+static bael_tray_callback* pending_head = nullptr;
+static bael_tray_callback* pending_tail = nullptr;
 static bool callback_allocation_failed = false;
 
-bool limen_tray_has_callbacks(void) {
+bool bael_tray_has_callbacks(void) {
 	return pending_head != nullptr || callback_allocation_failed;
 }
 
 // SDL callbacks only queue values
 // haxe dispatches after SDL has finished pumping events
 static void queue_callback(int id, bool checked) {
-	limen_tray_callback* pending = SDL_malloc(sizeof(*pending));
+	bael_tray_callback* pending = SDL_malloc(sizeof(*pending));
 
 	if (pending == nullptr) {
 		callback_allocation_failed = true;
 		return;
 	}
-	*pending = (limen_tray_callback){ .id = id, .checked = checked };
+	*pending = (bael_tray_callback){ .id = id, .checked = checked };
 	if (pending_tail != nullptr)
 		pending_tail->next = pending;
 	else
@@ -45,9 +45,9 @@ static void SDLCALL checkbox_callback(void* userdata, SDL_TrayEntry* entry) {
 	queue_callback((int)(intptr_t)userdata, SDL_GetTrayEntryChecked(entry));
 }
 
-void limen_tray_clear_callbacks(void) {
+void bael_tray_clear_callbacks(void) {
 	while (pending_head != nullptr) {
-		limen_tray_callback* pending = pending_head;
+		bael_tray_callback* pending = pending_head;
 		pending_head = pending->next;
 		SDL_free(pending);
 	}
@@ -149,7 +149,7 @@ HL_PRIM int HL_NAME(tray_poll_callback)(bool* checked) {
 	if (pending_head == nullptr)
 		return 0;
 
-	limen_tray_callback* pending = pending_head;
+	bael_tray_callback* pending = pending_head;
 	int id = pending->id;
 	*checked = pending->checked;
 	pending_head = pending->next;

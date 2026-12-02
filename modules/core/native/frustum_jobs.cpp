@@ -1,5 +1,5 @@
 #include "jobs_bridge.h"
-#include "limen_native.h"
+#include "bael_native.h"
 #include "world_culling.h"
 
 #include <cmath>
@@ -35,8 +35,8 @@ HL_PRIM bool HL_NAME(cull_world_boxes)(vbyte* bytes, int length, int count, bool
 	auto* boxes = bytes + header;
 	Culling input{{}, checkNearFar ? 6 : 4, boxes, boxes + static_cast<size_t>(count) * sizeof(Box)};
 	std::memcpy(input.planes, bytes, header);
-	return limen_run_jobs(static_cast<unsigned>(workers), count, 512, &input,
-		[](limen::jobs::Context&, void* data, size_t begin, size_t end) {
+	return bael_run_jobs(static_cast<unsigned>(workers), count, 512, &input,
+		[](bael::jobs::Context&, void* data, size_t begin, size_t end) {
 			const auto& input = *static_cast<const Culling*>(data);
 			for (size_t i = begin; i < end; ++i) {
 				Box box;
@@ -59,16 +59,16 @@ HL_PRIM bool HL_NAME(cull_world_boxes)(vbyte* bytes, int length, int count, bool
 DEFINE_PRIM(_BOOL, cull_world_boxes, _BYTES _I32 _I32 _BOOL _I32);
 
 HL_PRIM int HL_NAME(world_cull_kernels)() {
-	return static_cast<int>(limen::world_cull_kernels());
+	return static_cast<int>(bael::world_cull_kernels());
 }
 DEFINE_PRIM(_I32, world_cull_kernels, _NO_ARG);
 
 HL_PRIM bool HL_NAME(cull_world_boxes_soa)(vbyte* bytes, int length, int count, bool checkNearFar,
 	int workers, int implementation) {
-	constexpr size_t header = sizeof(limen::WorldCulling::planes);
+	constexpr size_t header = sizeof(bael::WorldCulling::planes);
 	constexpr size_t blockBytes = 6 * 8 * sizeof(double);
 	static_assert(header == 192);
-	const auto kernel = limen::world_cull_kernel(implementation);
+	const auto kernel = bael::world_cull_kernel(implementation);
 	if (!bytes || length < static_cast<int>(header) || count < 0 || workers < 0 || workers > 63 || !kernel ||
 		reinterpret_cast<uintptr_t>(bytes) % alignof(double))
 		return false;
@@ -78,16 +78,16 @@ HL_PRIM bool HL_NAME(cull_world_boxes_soa)(vbyte* bytes, int length, int count, 
 	if (blocks > available / blockBytes || static_cast<size_t>(count) > available - blocks * blockBytes)
 		return false;
 
-	limen::WorldCulling input{{}, reinterpret_cast<const double*>(bytes + header),
+	bael::WorldCulling input{{}, reinterpret_cast<const double*>(bytes + header),
 		bytes + header + blocks * blockBytes, static_cast<size_t>(count), checkNearFar ? 6 : 4};
 	std::memcpy(input.planes, bytes, header);
 	if (workers > 0 && count >= 2048) {
 		struct Work {
-			limen::WorldCulling input;
-			limen::WorldCullKernel kernel;
+			bael::WorldCulling input;
+			bael::WorldCullKernel kernel;
 		} work{input, kernel};
-		if (limen_run_jobs(workers, blocks, 64, &work,
-			[](limen::jobs::Context&, void* data, size_t begin, size_t end) {
+		if (bael_run_jobs(workers, blocks, 64, &work,
+			[](bael::jobs::Context&, void* data, size_t begin, size_t end) {
 				const auto& work = *static_cast<const Work*>(data);
 				work.kernel(work.input, begin, end);
 			}, nullptr, bytes))

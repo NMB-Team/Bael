@@ -2,17 +2,17 @@
 #include <SDL3/SDL.h>
 #include <windows.h>
 
-#define LIMEN_ICON_PROPERTY "limen.window_icons"
+#define BAEL_ICON_PROPERTY "bael.window_icons"
 
 typedef struct {
 	HWND window;
 	SDL_WindowID id;
 	HICON small_icon;
 	HICON big_icon;
-} limen_window_icons;
+} bael_window_icons;
 
 static bool SDLCALL restore_icons(void* userdata, SDL_Event* event) {
-	limen_window_icons* icons = userdata;
+	bael_window_icons* icons = userdata;
 
 	if (event->type == SDL_EVENT_WINDOW_LEAVE_FULLSCREEN && event->window.windowID == icons->id) {
 		SendMessage(icons->window, WM_SETICON, ICON_SMALL, 0);
@@ -24,7 +24,7 @@ static bool SDLCALL restore_icons(void* userdata, SDL_Event* event) {
 }
 
 static void SDLCALL cleanup_icons(void* userdata, void* value) {
-	limen_window_icons* icons = value;
+	bael_window_icons* icons = value;
 	(void)userdata;
 
 	SDL_RemoveEventWatch(restore_icons, icons);
@@ -34,16 +34,16 @@ static void SDLCALL cleanup_icons(void* userdata, void* value) {
 	SDL_free(icons);
 }
 
-void limen_windows_cleanup_icons(SDL_Window* window) {
+void bael_windows_cleanup_icons(SDL_Window* window) {
 	SDL_PropertiesID properties = SDL_GetWindowProperties(window);
-	limen_window_icons* icons = SDL_GetPointerProperty(properties, LIMEN_ICON_PROPERTY, nullptr);
+	bael_window_icons* icons = SDL_GetPointerProperty(properties, BAEL_ICON_PROPERTY, nullptr);
 
 	if (icons == nullptr)
 		return;
 
 	SendMessage(icons->window, WM_SETICON, ICON_SMALL, 0);
 	SendMessage(icons->window, WM_SETICON, ICON_BIG, 0);
-	SDL_ClearProperty(properties, LIMEN_ICON_PROPERTY);
+	SDL_ClearProperty(properties, BAEL_ICON_PROPERTY);
 }
 
 static HICON create_icon(SDL_Surface* surface) {
@@ -95,7 +95,7 @@ static HICON create_icon(SDL_Surface* surface) {
 	return icon;
 }
 
-bool limen_windows_set_icon(SDL_Window* window, SDL_Surface* surface) {
+bool bael_windows_set_icon(SDL_Window* window, SDL_Surface* surface) {
 	SDL_PropertiesID properties = SDL_GetWindowProperties(window);
 	HWND native = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 
@@ -147,7 +147,7 @@ bool limen_windows_set_icon(SDL_Window* window, SDL_Surface* surface) {
 		return false;
 	}
 
-	limen_window_icons* icons = SDL_GetPointerProperty(properties, LIMEN_ICON_PROPERTY, nullptr);
+	bael_window_icons* icons = SDL_GetPointerProperty(properties, BAEL_ICON_PROPERTY, nullptr);
 
 	if (icons == nullptr) {
 		icons = SDL_calloc(1, sizeof(*icons));
@@ -162,7 +162,7 @@ bool limen_windows_set_icon(SDL_Window* window, SDL_Surface* surface) {
 		icons->window = native;
 		icons->id = SDL_GetWindowID(window);
 
-		if (!SDL_SetPointerPropertyWithCleanup(properties, LIMEN_ICON_PROPERTY, icons, cleanup_icons, nullptr)) {
+		if (!SDL_SetPointerPropertyWithCleanup(properties, BAEL_ICON_PROPERTY, icons, cleanup_icons, nullptr)) {
 			DestroyIcon(small_icon);
 			DestroyIcon(big_icon);
 
@@ -170,7 +170,7 @@ bool limen_windows_set_icon(SDL_Window* window, SDL_Surface* surface) {
 		}
 
 		if (!SDL_AddEventWatch(restore_icons, icons)) {
-			SDL_ClearProperty(properties, LIMEN_ICON_PROPERTY);
+			SDL_ClearProperty(properties, BAEL_ICON_PROPERTY);
 			DestroyIcon(small_icon);
 			DestroyIcon(big_icon);
 

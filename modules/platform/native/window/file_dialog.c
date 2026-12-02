@@ -1,19 +1,19 @@
 #include "platform_internal.h"
 
 typedef enum {
-	LIMEN_DIALOG_ERROR = -1,
-	LIMEN_DIALOG_CANCELLED,
-	LIMEN_DIALOG_SELECTED,
-} limen_dialog_status;
+	BAEL_DIALOG_ERROR = -1,
+	BAEL_DIALOG_CANCELLED,
+	BAEL_DIALOG_SELECTED,
+} bael_dialog_status;
 
 typedef struct {
 	vclosure* callback;
 	SDL_DialogFileFilter* filters;
 	int filter_count;
 	char* default_location;
-} limen_dialog_data;
+} bael_dialog_data;
 
-static void free_dialog_data(limen_dialog_data* data) {
+static void free_dialog_data(bael_dialog_data* data) {
 	for (int index = 0; index < data->filter_count; index++) {
 		SDL_free((void*)data->filters[index].name);
 		SDL_free((void*)data->filters[index].pattern);
@@ -24,8 +24,8 @@ static void free_dialog_data(limen_dialog_data* data) {
 	SDL_free(data);
 }
 
-static limen_dialog_data* create_dialog_data(vclosure* callback, varray* filter_names, varray* filter_patterns, const char* default_location) {
-	limen_dialog_data* data = SDL_calloc(1, sizeof(*data));
+static bael_dialog_data* create_dialog_data(vclosure* callback, varray* filter_names, varray* filter_patterns, const char* default_location) {
+	bael_dialog_data* data = SDL_calloc(1, sizeof(*data));
 
 	if (data == nullptr)
 		hl_error("Could not allocate file dialog data");
@@ -70,26 +70,26 @@ static limen_dialog_data* create_dialog_data(vclosure* callback, varray* filter_
 }
 
 static void SDLCALL file_dialog_callback(void* userdata, const char* const* file_list, int selected_filter) {
-	limen_dialog_data* data = userdata;
+	bael_dialog_data* data = userdata;
 	vdynamic* stack_top;
 	bool registered_thread = hl_get_thread() == nullptr;
 
 	if (registered_thread)
 		hl_register_thread(&stack_top);
 
-	limen_dialog_status status;
+	bael_dialog_status status;
 	varray* paths = nullptr;
 	vbyte* error = nullptr;
 
 	if (file_list == nullptr) {
-		status = LIMEN_DIALOG_ERROR;
+		status = BAEL_DIALOG_ERROR;
 
 		const char* message = SDL_GetError();
 		error = hl_copy_bytes((const vbyte*)message, (int)strlen(message) + 1);
 	} else if (file_list[0] == nullptr) {
-		status = LIMEN_DIALOG_CANCELLED;
+		status = BAEL_DIALOG_CANCELLED;
 	} else {
-		status = LIMEN_DIALOG_SELECTED;
+		status = BAEL_DIALOG_SELECTED;
 
 		int count = 0;
 
@@ -128,19 +128,19 @@ static void SDLCALL file_dialog_callback(void* userdata, const char* const* file
 }
 
 HL_PRIM void HL_NAME(show_open_file_dialog)(vclosure* callback, SDL_Window* window, varray* filter_names, varray* filter_patterns, vbyte* default_location, bool allow_multiple) {
-	limen_dialog_data* data = create_dialog_data(callback, filter_names, filter_patterns, (const char*)default_location);
+	bael_dialog_data* data = create_dialog_data(callback, filter_names, filter_patterns, (const char*)default_location);
 	SDL_ShowOpenFileDialog(file_dialog_callback, data, window, data->filters, data->filter_count, data->default_location, allow_multiple);
 }
 DEFINE_PRIM(_VOID, show_open_file_dialog, _FUN(_VOID, _I32 _ARR _BYTES _I32) TWIN _ARR _ARR _BYTES _BOOL);
 
 HL_PRIM void HL_NAME(show_open_folder_dialog)(vclosure* callback, SDL_Window* window, vbyte* default_location, bool allow_multiple) {
-	limen_dialog_data* data = create_dialog_data(callback, nullptr, nullptr, (const char*)default_location);
+	bael_dialog_data* data = create_dialog_data(callback, nullptr, nullptr, (const char*)default_location);
 	SDL_ShowOpenFolderDialog(file_dialog_callback, data, window, data->default_location, allow_multiple);
 }
 DEFINE_PRIM(_VOID, show_open_folder_dialog, _FUN(_VOID, _I32 _ARR _BYTES _I32) TWIN _BYTES _BOOL);
 
 HL_PRIM void HL_NAME(show_save_file_dialog)(vclosure* callback, SDL_Window* window, varray* filter_names, varray* filter_patterns, vbyte* default_location) {
-	limen_dialog_data* data = create_dialog_data(callback, filter_names, filter_patterns, (const char*)default_location);
+	bael_dialog_data* data = create_dialog_data(callback, filter_names, filter_patterns, (const char*)default_location);
 	SDL_ShowSaveFileDialog(file_dialog_callback, data, window, data->filters, data->filter_count, data->default_location);
 }
 DEFINE_PRIM(_VOID, show_save_file_dialog, _FUN(_VOID, _I32 _ARR _BYTES _I32) TWIN _ARR _ARR _BYTES);

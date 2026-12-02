@@ -3,20 +3,20 @@
 #include <stdlib.h>
 #include <windows.h>
 
-#define LIMEN_BORDERLESS_SAVE_PROPERTY "limen.borderless_save"
+#define BAEL_BORDERLESS_SAVE_PROPERTY "bael.borderless_save"
 
 typedef struct {
 	WINDOWPLACEMENT placement;
 	LONG style;
-} limen_saved_window;
+} bael_saved_window;
 
 static HWND get_native_window(SDL_Window* window) {
 	return (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 }
 
-bool limen_windows_prepare_fullscreen(SDL_Window* window, int mode) {
+bool bael_windows_prepare_fullscreen(SDL_Window* window, int mode) {
 	SDL_PropertiesID properties = SDL_GetWindowProperties(window);
-	limen_saved_window* saved = (limen_saved_window*)SDL_GetPointerProperty(properties, LIMEN_BORDERLESS_SAVE_PROPERTY, nullptr);
+	bael_saved_window* saved = (bael_saved_window*)SDL_GetPointerProperty(properties, BAEL_BORDERLESS_SAVE_PROPERTY, nullptr);
 	HWND native = get_native_window(window);
 
 	if (native == nullptr)
@@ -36,14 +36,14 @@ bool limen_windows_prepare_fullscreen(SDL_Window* window, int mode) {
 	SetWindowPos(native, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
 
 	free(saved);
-	SDL_SetPointerProperty(properties, LIMEN_BORDERLESS_SAVE_PROPERTY, nullptr);
+	SDL_SetPointerProperty(properties, BAEL_BORDERLESS_SAVE_PROPERTY, nullptr);
 
 	return true;
 }
 
-bool limen_windows_set_borderless_fixed(SDL_Window* window) {
+bool bael_windows_set_borderless_fixed(SDL_Window* window) {
 	SDL_PropertiesID properties = SDL_GetWindowProperties(window);
-	limen_saved_window* saved = (limen_saved_window*)SDL_GetPointerProperty(properties, LIMEN_BORDERLESS_SAVE_PROPERTY, nullptr);
+	bael_saved_window* saved = (bael_saved_window*)SDL_GetPointerProperty(properties, BAEL_BORDERLESS_SAVE_PROPERTY, nullptr);
 	HWND native = get_native_window(window);
 
 	if (native == nullptr)
@@ -56,7 +56,7 @@ bool limen_windows_set_borderless_fixed(SDL_Window* window) {
 		return false;
 
 	if (saved == nullptr) {
-		saved = (limen_saved_window*)malloc(sizeof(*saved));
+		saved = (bael_saved_window*)malloc(sizeof(*saved));
 
 		if (saved == nullptr)
 			return false;
@@ -70,7 +70,7 @@ bool limen_windows_set_borderless_fixed(SDL_Window* window) {
 		}
 
 		saved->style = GetWindowLong(native, GWL_STYLE);
-		SDL_SetPointerProperty(properties, LIMEN_BORDERLESS_SAVE_PROPERTY, saved);
+		SDL_SetPointerProperty(properties, BAEL_BORDERLESS_SAVE_PROPERTY, saved);
 	}
 
 	SDL_SetWindowFullscreen(window, false);
@@ -85,12 +85,12 @@ bool limen_windows_set_borderless_fixed(SDL_Window* window) {
 	return true;
 }
 
-void limen_windows_cleanup_borderless(SDL_Window* window) {
+void bael_windows_cleanup_borderless(SDL_Window* window) {
 	SDL_PropertiesID properties = SDL_GetWindowProperties(window);
-	limen_saved_window* saved = (limen_saved_window*)SDL_GetPointerProperty(properties, LIMEN_BORDERLESS_SAVE_PROPERTY, nullptr);
+	bael_saved_window* saved = (bael_saved_window*)SDL_GetPointerProperty(properties, BAEL_BORDERLESS_SAVE_PROPERTY, nullptr);
 
 	if (saved != nullptr) {
 		free(saved);
-		SDL_SetPointerProperty(properties, LIMEN_BORDERLESS_SAVE_PROPERTY, nullptr);
+		SDL_SetPointerProperty(properties, BAEL_BORDERLESS_SAVE_PROPERTY, nullptr);
 	}
 }

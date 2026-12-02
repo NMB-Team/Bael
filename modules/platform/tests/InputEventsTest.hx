@@ -1,18 +1,18 @@
 import haxe.Int64;
 import haxe.atomic.AtomicInt;
-import limen.Platform;
-import limen.Event;
-import limen.EventType;
-import limen.Window;
-import limen.input.Touch;
-import limen.input.TouchDeviceType;
-import limen.input.Pen;
-import limen.input.PenDeviceType;
-import limen.input.PenAxis as Axis;
-import limen.input.PenInputFlags;
+import bael.Platform;
+import bael.Event;
+import bael.EventType;
+import bael.Window;
+import bael.input.Touch;
+import bael.input.TouchDeviceType;
+import bael.input.Pen;
+import bael.input.PenDeviceType;
+import bael.input.PenAxis as Axis;
+import bael.input.PenInputFlags;
 import sys.thread.Thread;
 
-@:hlNative("limen")
+@:hlNative("bael")
 private class InputEventsTestBindings {
 	public static function testQueueInputEvents():Bool {
 		return false;
@@ -257,7 +257,7 @@ class InputEventsTest {
 		try {
 			Platform.pollEvent(event);
 		} catch (error:haxe.Exception) {
-			if (error.message.indexOf("Cannot shut down LIMEN from an Event Watch listener") == -1)
+			if (error.message.indexOf("Cannot shut down BAEL from an Event Watch listener") == -1)
 				throw error;
 			rejected = true;
 		}

@@ -2,15 +2,15 @@ package;
 
 import haxe.io.Bytes;
 
-import limen.Platform;
-import limen.system.Clipboard;
+import bael.Platform;
+import bael.system.Clipboard;
 
 class ExampleClipboard {
 	static function main() {
 		Platform.init(None);
 
 		try {
-			final mimeType = "application/x-limen-clipboard-example";
+			final mimeType = "application/x-bael-clipboard-example";
 			final original = Bytes.ofHex("00017f80feff004c494d454e");
 			if (!Clipboard.setData(mimeType, original))
 				throw "Could not set clipboard data";

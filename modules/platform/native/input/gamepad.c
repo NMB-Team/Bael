@@ -1,7 +1,7 @@
 #include "platform_internal.h"
 
-#define TGCTRL _ABSTRACT(limen_gamepad)
-#define THAPTIC _ABSTRACT(limen_haptic)
+#define TGCTRL _ABSTRACT(bael_gamepad)
+#define THAPTIC _ABSTRACT(bael_haptic)
 
 HL_PRIM int HL_NAME(gctrl_count)() {
 	int count;

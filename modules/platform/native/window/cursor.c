@@ -1,6 +1,6 @@
 #include "platform_internal.h"
 
-#define _CURSOR _ABSTRACT(limen_cursor)
+#define _CURSOR _ABSTRACT(bael_cursor)
 
 HL_PRIM SDL_Surface* HL_NAME(surface_from)(vbyte* pixels, int width, int height, int depth, int pitch, int red_mask, int green_mask, int blue_mask, int alpha_mask) {
 	SDL_PixelFormat format = SDL_GetPixelFormatForMasks(depth, red_mask, green_mask, blue_mask, alpha_mask);

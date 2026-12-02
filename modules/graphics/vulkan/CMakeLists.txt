@@ -1,5 +1,5 @@
 set(_sources native/surface.c)
-if(LIMEN_BUILD_VMA)
+if(BAEL_BUILD_VMA)
 	list(APPEND _sources native/memory_allocator.cpp)
 endif()
 list(APPEND _sources
@@ -7,29 +7,29 @@ list(APPEND _sources
 	native/shaderc.c
 	native/spirv.c
 )
-limen_register_module(vulkan ${_sources})
-if(NOT LIMEN_BUILD_VULKAN)
+bael_register_module(vulkan ${_sources})
+if(NOT BAEL_BUILD_VULKAN)
 	return()
 endif()
 
-limen_add_module(vulkan ${_sources})
-if(LIMEN_BUILD_VMA)
-	limen_resolve_vma()
-	target_compile_definitions(limen_vulkan PRIVATE LIMEN_VMA)
+bael_add_module(vulkan ${_sources})
+if(BAEL_BUILD_VMA)
+	bael_resolve_vma()
+	target_compile_definitions(bael_vulkan PRIVATE BAEL_VMA)
 endif()
-limen_enable_c23_nullptr(limen_vulkan)
-target_include_directories(limen_vulkan PRIVATE "${LIMEN_SOURCE_DIR}/modules/platform/native")
-target_link_libraries(limen_vulkan PRIVATE
-	libhl
-	limen
+bael_enable_c23_nullptr(bael_vulkan)
+target_include_directories(bael_vulkan PRIVATE "${BAEL_SOURCE_DIR}/modules/platform/native")
+target_link_libraries(bael_vulkan PRIVATE
+	libminta
+	bael
 	Vulkan::Headers
 	Vulkan::Vulkan
 	shaderc
 	SPIRV-Tools-static
-	limen_spirv_reflect
-	limen_postprocess_common
+	bael_spirv_reflect
+	bael_postprocess_common
 )
 if(MINGW)
-	target_link_options(limen_vulkan PRIVATE -static-libgcc -static-libstdc++)
+	target_link_options(bael_vulkan PRIVATE -static-libgcc -static-libstdc++)
 endif()
-target_compile_definitions(limen_vulkan PRIVATE HL_VULKAN_HAS_SHADERC HL_VULKAN_HAS_SPIRV_REFLECT HL_VULKAN_HAS_SPIRV_TOOLS)
+target_compile_definitions(bael_vulkan PRIVATE HL_VULKAN_HAS_SHADERC HL_VULKAN_HAS_SPIRV_REFLECT HL_VULKAN_HAS_SPIRV_TOOLS)

@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace limen {
+namespace bael {
 
 struct CullingPlane {
 	double x, y, z, distance;
@@ -24,11 +24,11 @@ unsigned world_cull_kernels();
 WorldCullKernel world_cull_kernel(unsigned implementation);
 void cull_world_scalar(const WorldCulling&, size_t, size_t);
 
-#if defined(LIMEN_CULL_X86)
+#if defined(BAEL_CULL_X86)
 void cull_world_sse2(const WorldCulling&, size_t, size_t);
 void cull_world_avx2(const WorldCulling&, size_t, size_t);
 void cull_world_avx512(const WorldCulling&, size_t, size_t);
-#elif defined(LIMEN_CULL_NEON)
+#elif defined(BAEL_CULL_NEON)
 void cull_world_neon(const WorldCulling&, size_t, size_t);
 #endif
 

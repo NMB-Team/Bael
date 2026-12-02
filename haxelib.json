@@ -1,5 +1,5 @@
 {
-	"name": "limen",
+	"name": "bael",
 	"license": "MIT",
 	"contributors": [
 		"dtwotwo"
@@ -10,5 +10,5 @@
 	"dependencies": {
 		"format": ""
 	},
-	"url": "https://github.com/NMB-Team/Limen"
+	"url": "https://github.com/NMB-Team/Bael"
 }

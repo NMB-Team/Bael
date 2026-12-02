@@ -9,7 +9,7 @@
 #endif
 #include <vulkan/vulkan.h>
 
-#ifdef LIMEN_VMA
+#ifdef BAEL_VMA
 #include "memory_allocator.h"
 #endif
 
@@ -24,7 +24,7 @@
 #include <unistd.h>
 #endif
 
-#define HL_NAME(n) limen_vulkan_##n
+#define HL_NAME(n) bael_vulkan_##n
 #include <hl.h>
 #include "../../common/native/indexed_commands.h"
 #include "postprocess_types.h"
@@ -361,7 +361,7 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 
 	VkApplicationInfo appInfo = {
 		.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
-		.pApplicationName = "Limen Vulkan",
+		.pApplicationName = "Bael Vulkan",
 		.applicationVersion = VK_MAKE_VERSION(1, 0, 0),
 		.pEngineName = "Heaps.io",
 		.engineVersion = VK_MAKE_VERSION(1, 0, 0),
@@ -600,7 +600,7 @@ static void pipeline_cache_init(VkContext ctx) {
 	unsigned char* data = nullptr;
 	uint32_t metadata[4];
 	size_t size = 0;
-	if (limen_get_cache_directory(directory, sizeof(directory))) {
+	if (bael_get_cache_directory(directory, sizeof(directory))) {
 		int length = snprintf(ctx->pipeline_cache_path, sizeof(ctx->pipeline_cache_path),
 		                      "%svulkan-%08x-%08x-%08x.cache", directory, ctx->properties.vendorID,
 		                      ctx->properties.deviceID, ctx->properties.driverVersion);
@@ -1703,14 +1703,14 @@ missing_compat_command:
 	return nullptr;
 }
 
-#ifdef LIMEN_VMA
+#ifdef BAEL_VMA
 HL_PRIM void* HL_NAME(memory_create)(VkContext ctx, int* result) {
 	if (!ctx) {
 		*result = VK_ERROR_INITIALIZATION_FAILED;
 		return nullptr;
 	}
 
-	return limen_vma_create(instance, ctx->pdevice, ctx->device, instance_api_version < ctx->properties.apiVersion ? instance_api_version : ctx->properties.apiVersion, ctx->memory_budget, result);
+	return bael_vma_create(instance, ctx->pdevice, ctx->device, instance_api_version < ctx->properties.apiVersion ? instance_api_version : ctx->properties.apiVersion, ctx->memory_budget, result);
 }
 #endif
 
@@ -1721,8 +1721,8 @@ HL_PRIM bool HL_NAME(vk_destroy_context)(VkContext ctx) {
 		return true;
 
 	vk_clear_error();
-#ifdef LIMEN_VMA
-	if (limen_vma_has_allocators(ctx->device)) {
+#ifdef BAEL_VMA
+	if (bael_vma_has_allocators(ctx->device)) {
 		vk_set_error("Destroy VMA allocators before destroying the Vulkan context");
 
 		return false;
@@ -3706,7 +3706,7 @@ HL_PRIM void HL_NAME(vk_draw_indexed)(VkCommandBuffer out, int indexCount, int i
 
 HL_PRIM bool HL_NAME(vk_submit_indexed_words)(VkCommandBuffer out, varray* stream, int used, VkPipelineLayout layout,
 	int set_count, varray* sets, int offset_count, varray* offsets, VkBuffer index, int index_type) {
-	const int32_t* draw = limen_validate_indexed_commands(stream, used);
+	const int32_t* draw = bael_validate_indexed_commands(stream, used);
 	if (!draw || !out || set_count < 0 || offset_count < 0 ||
 		(set_count == 0 && offset_count != 0) ||
 		(set_count > 0 && (!layout || !sets || sets->at->kind != HABSTRACT || set_count > sets->size ||
@@ -3721,7 +3721,7 @@ HL_PRIM bool HL_NAME(vk_submit_indexed_words)(VkCommandBuffer out, varray* strea
 	if (index)
 		vkCmdBindIndexBuffer(out, index, 0, (VkIndexType)index_type);
 
-	for (int i = LIMEN_INDEXED_COMMANDS_HEADER; i < used; i += LIMEN_INDEXED_COMMANDS_STRIDE, draw += LIMEN_INDEXED_COMMANDS_STRIDE)
+	for (int i = BAEL_INDEXED_COMMANDS_HEADER; i < used; i += BAEL_INDEXED_COMMANDS_STRIDE, draw += BAEL_INDEXED_COMMANDS_STRIDE)
 		vkCmdDrawIndexed(out, draw[0], draw[1], draw[2], draw[3], draw[4]);
 
 	return true;
@@ -3732,11 +3732,11 @@ HL_PRIM void HL_NAME(vk_draw_indexed_indirect)(VkCommandBuffer out, VkBuffer buf
 }
 
 HL_PRIM bool HL_NAME(vk_draw_indexed_ranges)(VkCommandBuffer out, varray* words, int count, int index_limit) {
-	const int32_t* range = limen_validate_indexed_ranges(words, count, index_limit);
+	const int32_t* range = bael_validate_indexed_ranges(words, count, index_limit);
 	if (!out || !range)
 		return false;
 
-	for (int i = 0; i < count; i++, range += LIMEN_INDEXED_RANGES_STRIDE)
+	for (int i = 0; i < count; i++, range += BAEL_INDEXED_RANGES_STRIDE)
 		vkCmdDrawIndexed(out, range[1], 1, range[0], 0, 0);
 
 	return true;
@@ -3885,9 +3885,9 @@ typedef struct {
 	int dst_x1;
 	int dst_y1;
 	int dst_z1;
-} LimenImageBlitRegion;
+} BaelImageBlitRegion;
 
-HL_PRIM void HL_NAME(vk_blit_image2)(VkCommandBuffer command, VkImage source, int source_layout, VkImage destination, int destination_layout, int filter, int count, const LimenImageBlitRegion* regions) {
+HL_PRIM void HL_NAME(vk_blit_image2)(VkCommandBuffer command, VkImage source, int source_layout, VkImage destination, int destination_layout, int filter, int count, const BaelImageBlitRegion* regions) {
 	if (count <= 0 || !regions)
 		return;
 
@@ -3897,7 +3897,7 @@ HL_PRIM void HL_NAME(vk_blit_image2)(VkCommandBuffer command, VkImage source, in
 		hl_error("Vulkan temporary allocation failed");
 
 	for (int index = 0; index < count; index++) {
-		const LimenImageBlitRegion* region = &regions[index];
+		const BaelImageBlitRegion* region = &regions[index];
 		blits[index] = (VkImageBlit2) {
 			.sType = VK_STRUCTURE_TYPE_IMAGE_BLIT_2,
 			.srcSubresource = {

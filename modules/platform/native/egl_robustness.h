@@ -1,5 +1,5 @@
 // use registry values so older SDL EGL headers work too
-static bool limen_egl_robustness(int* attributes, int* count, int* flags,
+static bool bael_egl_robustness(int* attributes, int* count, int* flags,
 	bool core15, bool ext, bool khr, bool es, bool notify) {
 	bool robust = (*flags & SDL_GL_CONTEXT_ROBUST_ACCESS_FLAG) != 0;
 	if (!robust && !notify) return true;

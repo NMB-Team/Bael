@@ -41,7 +41,7 @@ HL_PRIM void HL_NAME(warp_mouse_in_window)(SDL_Window* window, int x, int y) {
 DEFINE_PRIM(_VOID, warp_mouse_in_window, TWIN _I32 _I32);
 
 HL_PRIM void HL_NAME(set_window_grab)(SDL_Window* window, bool grabbed) {
-	if (limen_hint_window_grab_keyboard)
+	if (bael_hint_window_grab_keyboard)
 		SDL_SetWindowKeyboardGrab(window, grabbed);
 
 	SDL_SetWindowMouseGrab(window, grabbed);

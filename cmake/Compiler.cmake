@@ -23,7 +23,7 @@ if(MSVC)
 	)
 endif()
 
-function(limen_enable_c23_nullptr target)
+function(bael_enable_c23_nullptr target)
 	if(MSVC)
 		target_compile_definitions("${target}" PRIVATE nullptr=0)
 	endif()

@@ -1,4 +1,4 @@
-#define HL_NAME(n) limen_d3d12_##n
+#define HL_NAME(n) bael_d3d12_##n
 #include <hl.h>
 #undef _GUID
 

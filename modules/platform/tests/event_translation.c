@@ -1,9 +1,9 @@
 #include "platform_internal.h"
 #include <assert.h>
 
-static limen_event translate(SDL_Event* source) {
-	limen_event destination = {};
-	assert(limen_translate_event(source, &destination));
+static bael_event translate(SDL_Event* source) {
+	bael_event destination = {};
+	assert(bael_translate_event(source, &destination));
 	assert(destination.timestamp == (int64_t)source->common.timestamp);
 
 	return destination;
@@ -11,7 +11,7 @@ static limen_event translate(SDL_Event* source) {
 
 static void test_touch_events(void) {
 	const SDL_EventType types[] = { SDL_EVENT_FINGER_DOWN, SDL_EVENT_FINGER_UP, SDL_EVENT_FINGER_MOTION, SDL_EVENT_FINGER_CANCELED };
-	const limen_event_type expected[] = { TouchDown, TouchUp, TouchMove, TouchCanceled };
+	const bael_event_type expected[] = { TouchDown, TouchUp, TouchMove, TouchCanceled };
 
 	for (int i = 0; i < 4; i++) {
 		SDL_Event source = {};
@@ -26,7 +26,7 @@ static void test_touch_events(void) {
 		source.tfinger.dy = 0.03125f;
 		source.tfinger.pressure = 0.5f;
 
-		limen_event destination = translate(&source);
+		bael_event destination = translate(&source);
 
 		assert(destination.type == expected[i]);
 		assert(destination.window == 7);
@@ -54,7 +54,7 @@ static void test_pen_events(void) {
 		source.pproximity.which = id;
 		source.pproximity.pen_state = i == 0 ? flags : 0;
 
-		limen_event destination = translate(&source);
+		bael_event destination = translate(&source);
 
 		assert(destination.type == (i == 0 ? PenProximityIn : PenProximityOut));
 		assert(destination.window == 8);
@@ -106,7 +106,7 @@ static void test_pen_events(void) {
 	source.pmotion.x = 0.25f;
 	source.pmotion.y = -0.5f;
 
-	limen_event destination = translate(&source);
+	bael_event destination = translate(&source);
 
 	assert(destination.type == PenMove);
 	assert(destination.window == 9);
@@ -151,7 +151,7 @@ int main(void) {
 	source.window.data1 = 1280;
 	source.window.data2 = 720;
 
-	limen_event destination = translate(&source);
+	bael_event destination = translate(&source);
 
 	assert(destination.type == WindowState);
 	assert(destination.state == Resize);

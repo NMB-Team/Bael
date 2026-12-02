@@ -3,7 +3,7 @@
 #include "world_culling.h"
 #include <cmath>
 
-namespace limen {
+namespace bael {
 
 template<typename V>
 void cull_world_blocks(const WorldCulling& input, size_t begin, size_t end) {

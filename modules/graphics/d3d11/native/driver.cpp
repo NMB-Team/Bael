@@ -1,4 +1,4 @@
-#define HL_NAME(n) limen_d3d11_##n
+#define HL_NAME(n) bael_d3d11_##n
 #include <hl.h>
 #undef _GUID
 
@@ -297,9 +297,9 @@ static dx_driver* create_driver(HWND window, int format, int flags, int minimumF
 }
 
 HL_PRIM dx_driver* HL_NAME(create_sdl)(void* window, int format, int flags, int minimumFeatureLevel) {
-	limen_native_window native;
+	bael_native_window native;
 
-	if (!limen_get_native_window(window, &native) || native.type != LIMEN_NATIVE_WIN32) {
+	if (!bael_get_native_window(window, &native) || native.type != BAEL_NATIVE_WIN32) {
 		hl_error("Failed to get Win32 window handle from SDL");
 	}
 
@@ -746,7 +746,7 @@ HL_PRIM void HL_NAME(dispatch)(int x, int y, int z) {
 #define _RESOURCE _ABSTRACT(dx_resource)
 
 DEFINE_PRIM(_VOID, set_error_handler, _FUN(_VOID, _I32 _I32 _I32));
-DEFINE_PRIM(_DRIVER, create_sdl, _ABSTRACT(limen_window) _I32 _I32 _I32);
+DEFINE_PRIM(_DRIVER, create_sdl, _ABSTRACT(bael_window) _I32 _I32 _I32);
 DEFINE_PRIM(_VOID, dispose_driver, _DRIVER);
 DEFINE_PRIM(_BOOL, resize, _I32 _I32 _I32);
 DEFINE_PRIM(_RESOURCE, get_back_buffer, _NO_ARG);

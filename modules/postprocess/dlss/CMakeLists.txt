@@ -1,19 +1,19 @@
 set(_sources native/dlss.cpp)
-limen_register_module(dlss ${_sources})
-if(NOT LIMEN_BUILD_DLSS)
+bael_register_module(dlss ${_sources})
+if(NOT BAEL_BUILD_DLSS)
 	return()
 endif()
 
-set(_LIMEN_STREAMLINE_ROOT_HINTS
+set(_BAEL_STREAMLINE_ROOT_HINTS
 	"${CMAKE_CURRENT_SOURCE_DIR}/native/streamline"
 )
-if(LIMEN_STREAMLINE_SDK_ROOT)
-	list(APPEND _LIMEN_STREAMLINE_ROOT_HINTS "${LIMEN_STREAMLINE_SDK_ROOT}")
+if(BAEL_STREAMLINE_SDK_ROOT)
+	list(APPEND _BAEL_STREAMLINE_ROOT_HINTS "${BAEL_STREAMLINE_SDK_ROOT}")
 endif()
 if(DEFINED ENV{STREAMLINE_SDK})
-	list(APPEND _LIMEN_STREAMLINE_ROOT_HINTS "$ENV{STREAMLINE_SDK}")
+	list(APPEND _BAEL_STREAMLINE_ROOT_HINTS "$ENV{STREAMLINE_SDK}")
 endif()
-set(_LIMEN_STREAMLINE_RUNTIME_FILES)
+set(_BAEL_STREAMLINE_RUNTIME_FILES)
 foreach(_runtime_name
 	sl.interposer.dll
 	sl.common.dll
@@ -27,32 +27,32 @@ foreach(_runtime_name
 	unset(_runtime_file)
 	find_file(_runtime_file
 		NAMES "${_runtime_name}"
-		HINTS ${_LIMEN_STREAMLINE_ROOT_HINTS}
+		HINTS ${_BAEL_STREAMLINE_ROOT_HINTS}
 		PATH_SUFFIXES bin/x64 x64
 		NO_CACHE
 	)
 	if(NOT _runtime_file)
-		message(FATAL_ERROR "DLSS requires ${_runtime_name}. Set LIMEN_STREAMLINE_SDK_ROOT or STREAMLINE_SDK to a Streamline SDK with the Windows x64 runtime files.")
+		message(FATAL_ERROR "DLSS requires ${_runtime_name}. Set BAEL_STREAMLINE_SDK_ROOT or STREAMLINE_SDK to a Streamline SDK with the Windows x64 runtime files.")
 	endif()
-	list(APPEND _LIMEN_STREAMLINE_RUNTIME_FILES "${_runtime_file}")
+	list(APPEND _BAEL_STREAMLINE_RUNTIME_FILES "${_runtime_file}")
 endforeach()
 
-limen_add_module(dlss ${_sources})
-target_include_directories(limen_dlss PRIVATE
+bael_add_module(dlss ${_sources})
+target_include_directories(bael_dlss PRIVATE
 	"${CMAKE_CURRENT_SOURCE_DIR}/native/streamline"
 )
-target_link_libraries(limen_dlss PRIVATE
-	libhl
+target_link_libraries(bael_dlss PRIVATE
+	libminta
 	dxgi
 	user32
-	limen_postprocess_common
+	bael_postprocess_common
 )
-if(LIMEN_BUILD_VULKAN)
-	target_compile_definitions(limen_dlss PRIVATE LIMEN_POSTPROCESS_VULKAN)
-	target_link_libraries(limen_dlss PRIVATE Vulkan::Headers)
+if(BAEL_BUILD_VULKAN)
+	target_compile_definitions(bael_dlss PRIVATE BAEL_POSTPROCESS_VULKAN)
+	target_link_libraries(bael_dlss PRIVATE Vulkan::Headers)
 endif()
-limen_stage_runtime(limen_dlss ${_LIMEN_STREAMLINE_RUNTIME_FILES})
+bael_stage_runtime(bael_dlss ${_BAEL_STREAMLINE_RUNTIME_FILES})
 install(
 	FILES "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE_STREAMLINE"
-	DESTINATION "${LIMEN_HDLL_DESTINATION}"
+	DESTINATION "${BAEL_HDLL_DESTINATION}"
 )

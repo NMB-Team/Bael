@@ -1,6 +1,6 @@
 # NVIDIA DLSS
 
-`limen.dlss.DLSS` integrates NVIDIA Streamline with Limen's
+`bael.dlss.DLSS` integrates NVIDIA Streamline with Bael's
 shared postprocess device, texture, and command types on D3D11, D3D12, and Vulkan.
 See [GPU postprocessing](../common/README.md) for the common contract and Vulkan setup.
 The bundled Streamline headers are version 2.14.1.
@@ -12,9 +12,9 @@ Reflex, and latency markers have their own `framegen`, `reflex`, and `pcl` packa
 
 ## Build
 
-Enable `LIMEN_BUILD_DLSS=ON` in a Windows x64 build with D3D11, D3D12, or Vulkan enabled.
-Set `LIMEN_STREAMLINE_SDK_ROOT` to a compatible NVIDIA Streamline SDK directory.
-CMake builds `dlss.limen` and copies these runtime files from the SDK's `bin/x64`
+Enable `BAEL_BUILD_DLSS=ON` in a Windows x64 build with D3D11, D3D12, or Vulkan enabled.
+Set `BAEL_STREAMLINE_SDK_ROOT` to a compatible NVIDIA Streamline SDK directory.
+CMake builds `dlss.bael` and copies these runtime files from the SDK's `bin/x64`
 or `x64` directory beside the module:
 
 - `sl.interposer.dll`
@@ -84,7 +84,7 @@ separate operations.
 
 [LICENSE_STREAMLINE](LICENSE_STREAMLINE) reproduces the upstream
 [Streamline 2.14.1 license](https://github.com/NVIDIAGameWorks/Streamline/blob/v2.14.1/license.txt)
-and is installed beside `dlss.limen`. The bundled source headers retain their
+and is installed beside `dlss.bael`. The bundled source headers retain their
 original NVIDIA copyright notices.
 
 The Streamline source license does not replace the terms supplied with NVIDIA's

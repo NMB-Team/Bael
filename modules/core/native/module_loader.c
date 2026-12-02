@@ -1,48 +1,48 @@
 #include "module_loader.h"
 #include <SDL3/SDL.h>
 
-typedef void* (*limen_primitive_resolver)(const char** signature);
+typedef void* (*bael_primitive_resolver)(const char** signature);
 
-typedef struct limen_module {
-	struct limen_module* next;
+typedef struct bael_module {
+	struct bael_module* next;
 	char* name;
 	void* handle;
 	bool load_attempted;
-} limen_module;
+} bael_module;
 
-typedef struct limen_primitive {
-	struct limen_primitive* next;
-	limen_module* module;
+typedef struct bael_primitive {
+	struct bael_primitive* next;
+	bael_module* module;
 	char* name;
 	void* function;
 	const char* signature;
-} limen_primitive;
+} bael_primitive;
 
-static limen_module* limen_modules;
-static limen_primitive* limen_primitives;
+static bael_module* bael_modules;
+static bael_primitive* bael_primitives;
 
-static void limen_primitive_not_loaded(void) {
-	hl_error("The LIMEN module primitive is not loaded");
+static void bael_primitive_not_loaded(void) {
+	hl_error("The BAEL module primitive is not loaded");
 }
 
-static limen_module* limen_module_get(const char* name) {
-	for (limen_module* module = limen_modules; module != nullptr; module = module->next) {
+static bael_module* bael_module_get(const char* name) {
+	for (bael_module* module = bael_modules; module != nullptr; module = module->next) {
 		if (SDL_strcmp(module->name, name) == 0)
 			return module;
 	}
 
-	limen_module* module = SDL_malloc(sizeof(*module));
-	module->next = limen_modules;
+	bael_module* module = SDL_malloc(sizeof(*module));
+	module->next = bael_modules;
 	module->name = SDL_strdup(name);
 	module->handle = nullptr;
 	module->load_attempted = false;
-	limen_modules = module;
+	bael_modules = module;
 
 	return module;
 }
 
-void* limen_module_load(const char* name) {
-	limen_module* module = limen_module_get(name);
+void* bael_module_load(const char* name) {
+	bael_module* module = bael_module_get(name);
 
 	if (!module->load_attempted) {
 		module->load_attempted = true;
@@ -52,32 +52,32 @@ void* limen_module_load(const char* name) {
 	return module->handle;
 }
 
-void* limen_module_resolve(const char* module_name, const char* primitive_name, const char** signature) {
-	limen_module* module = limen_module_get(module_name);
+void* bael_module_resolve(const char* module_name, const char* primitive_name, const char** signature) {
+	bael_module* module = bael_module_get(module_name);
 
-	for (limen_primitive* primitive = limen_primitives; primitive != nullptr; primitive = primitive->next) {
+	for (bael_primitive* primitive = bael_primitives; primitive != nullptr; primitive = primitive->next) {
 		if (primitive->module == module && SDL_strcmp(primitive->name, primitive_name) == 0) {
 			*signature = primitive->signature;
 			return primitive->function;
 		}
 	}
 
-	limen_primitive* primitive = SDL_malloc(sizeof(*primitive));
-	primitive->next = limen_primitives;
+	bael_primitive* primitive = SDL_malloc(sizeof(*primitive));
+	primitive->next = bael_primitives;
 	primitive->module = module;
 	primitive->name = SDL_strdup(primitive_name);
-	primitive->function = (void*)&limen_primitive_not_loaded;
+	primitive->function = (void*)&bael_primitive_not_loaded;
 	primitive->signature = nullptr;
-	limen_primitives = primitive;
+	bael_primitives = primitive;
 
-	void* handle = limen_module_load(module_name);
+	void* handle = bael_module_load(module_name);
 
 	if (handle != nullptr) {
 		size_t symbol_length = SDL_strlen(primitive_name) + sizeof("hlp_");
 		char* symbol = SDL_malloc(symbol_length);
 		SDL_snprintf(symbol, symbol_length, "hlp_%s", primitive_name);
 
-		limen_primitive_resolver resolver = (limen_primitive_resolver)SDL_LoadFunction(handle, symbol);
+		bael_primitive_resolver resolver = (bael_primitive_resolver)SDL_LoadFunction(handle, symbol);
 		SDL_free(symbol);
 
 		if (resolver != nullptr) {
@@ -93,17 +93,17 @@ void* limen_module_resolve(const char* module_name, const char* primitive_name, 
 	return primitive->function;
 }
 
-void limen_modules_unload(void) {
-	while (limen_primitives != nullptr) {
-		limen_primitive* primitive = limen_primitives;
-		limen_primitives = primitive->next;
+void bael_modules_unload(void) {
+	while (bael_primitives != nullptr) {
+		bael_primitive* primitive = bael_primitives;
+		bael_primitives = primitive->next;
 		SDL_free(primitive->name);
 		SDL_free(primitive);
 	}
 
-	while (limen_modules != nullptr) {
-		limen_module* module = limen_modules;
-		limen_modules = module->next;
+	while (bael_modules != nullptr) {
+		bael_module* module = bael_modules;
+		bael_modules = module->next;
 
 		if (module->handle != nullptr)
 			SDL_UnloadObject(module->handle);

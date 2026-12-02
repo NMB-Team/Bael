@@ -114,13 +114,13 @@ static void* test_resolve(const char* name) {
 #define glGetString test_get_string
 #define glGetIntegerv test_get_integer
 #define glGetError test_get_error
-#define limen_gl_get_proc_address test_resolve
-#define limen_gl_context_current test_context_current
-#define limen_gl_current_context test_current_context
-#define limen_gl_create_context test_create_context
-#define limen_gl_make_current test_make_current
-#define limen_gl_destroy_context test_destroy_context
-#define limen_gl_context_error test_context_error
+#define bael_gl_get_proc_address test_resolve
+#define bael_gl_context_current test_context_current
+#define bael_gl_current_context test_current_context
+#define bael_gl_create_context test_create_context
+#define bael_gl_make_current test_make_current
+#define bael_gl_destroy_context test_destroy_context
+#define bael_gl_context_error test_context_error
 #undef HL_NAME
 #include "../native/gl.c"
 
@@ -165,12 +165,12 @@ typedef struct thread_context_test {
 
 static DWORD WINAPI test_context_thread(void* argument) {
 	thread_context_test* test = argument;
-	if (gl_current || !limen_gl_activate_context(nullptr, test->context)) test->result = 1;
+	if (gl_current || !bael_gl_activate_context(nullptr, test->context)) test->result = 1;
 	else if (gl_capability(2) || gl_named_buffer_sub_data || HL_NAME(gl_is_context_lost)()) test->result = 2;
 
 	SetEvent(test->ready);
 	if (WaitForSingleObject(test->finish, 10000) != WAIT_OBJECT_0) test->result = 3;
-	if (!test->abandon && (!limen_gl_activate_context(nullptr, nullptr) || gl_current)) test->result = 4;
+	if (!test->abandon && (!bael_gl_activate_context(nullptr, nullptr) || gl_current)) test->result = 4;
 	return 0;
 }
 
@@ -183,7 +183,7 @@ static int test_context_switching(void) {
 	test_extensions = "";
 
 	next_context = &modern;
-	CHECK(limen_gl_new_context(nullptr) == &modern);
+	CHECK(bael_gl_new_context(nullptr) == &modern);
 	CHECK(HL_NAME(gl_init)());
 	CHECK(gl_capability(2) && gl_capability(5));
 	CHECK(gl_current->reset_notifications);
@@ -210,7 +210,7 @@ static int test_context_switching(void) {
 	CHECK(binds[0] == 1 && binds[1] == 0);
 
 	next_context = &legacy;
-	CHECK(limen_gl_new_context(nullptr) == &legacy);
+	CHECK(bael_gl_new_context(nullptr) == &legacy);
 	CHECK(HL_NAME(gl_init)());
 	CHECK(!gl_capability(2) && !gl_capability(5));
 	CHECK(!gl_current->supports_readback && gl_current->version == 201);
@@ -223,9 +223,9 @@ static int test_context_switching(void) {
 	CHECK(!HL_NAME(gl_start_buffer_readback)(&legacy, nullptr, 0, 16));
 	CHECK(version_queries == versions_before && extension_queries == extensions_before);
 
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 	int calls_before = activation_calls;
-	for (int i = 0; i < 1000; i++) CHECK(limen_gl_activate_context(nullptr, &modern));
+	for (int i = 0; i < 1000; i++) CHECK(bael_gl_activate_context(nullptr, &modern));
 	CHECK(activation_calls == calls_before);
 
 	glDeleteBuffers = test_delete_buffers;
@@ -233,29 +233,29 @@ static int test_context_switching(void) {
 	add_readback(&modern);
 	gl_current->readbacks->id = 0;
 	int released_before = deleted_buffers;
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 	CHECK(!gl_current->readbacks && deleted_buffers == released_before + 1);
 	CHECK(activation_calls == calls_before);
 
 	void* window = &calls_before;
-	CHECK(limen_gl_activate_context(window, &modern));
+	CHECK(bael_gl_activate_context(window, &modern));
 	CHECK(current_window == window && activation_calls == calls_before + 1);
-	CHECK(limen_gl_activate_context(window, &modern));
+	CHECK(bael_gl_activate_context(window, &modern));
 	CHECK(activation_calls == calls_before + 1);
 
 	activation_succeeds = false;
-	CHECK(!limen_gl_activate_context(nullptr, &modern));
+	CHECK(!bael_gl_activate_context(nullptr, &modern));
 	CHECK(gl_current && current_window == window);
 	activation_drops_current = true;
-	CHECK(!limen_gl_activate_context(nullptr, &modern));
+	CHECK(!bael_gl_activate_context(nullptr, &modern));
 	CHECK(!gl_current);
 	activation_succeeds = true;
 	activation_drops_current = false;
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 
 	current_context = &legacy;
 	calls_before = activation_calls;
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 	CHECK(current_context == &modern && activation_calls == calls_before + 1);
 	CHECK(gl_capability(2) && gl_named_buffer_sub_data);
 	CHECK(HL_NAME(gl_try_named_buffer_sub_data)(nullptr, 0, (vbyte*)"x", 0, 1));
@@ -270,24 +270,24 @@ static int test_context_switching(void) {
 	modern.reset = 0;
 	CHECK(HL_NAME(gl_init)() && HL_NAME(gl_is_context_lost)());
 
-	CHECK(limen_gl_activate_context(nullptr, &legacy));
+	CHECK(bael_gl_activate_context(nullptr, &legacy));
 	CHECK(!HL_NAME(gl_is_context_lost)());
 	CHECK(!HL_NAME(gl_try_named_buffer_sub_data)(nullptr, 0, (vbyte*)"x", 0, 1));
 	CHECK(!HL_NAME(gl_try_named_buffer_data_size)(&buffer, 256, GL_DYNAMIC_DRAW));
 	CHECK(!HL_NAME(gl_try_invalidate_buffer_data)(&buffer));
 	activation_succeeds = false;
-	CHECK(!limen_gl_activate_context(nullptr, &modern));
+	CHECK(!bael_gl_activate_context(nullptr, &modern));
 	CHECK(gl_current->context == &legacy && !gl_named_buffer_sub_data);
 	activation_drops_current = true;
-	CHECK(!limen_gl_activate_context(nullptr, &modern));
+	CHECK(!bael_gl_activate_context(nullptr, &modern));
 	CHECK(!gl_current);
 	activation_drops_current = false;
 	activation_succeeds = true;
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 	CHECK(HL_NAME(gl_is_context_lost)());
 
 	next_context = &es;
-	CHECK(limen_gl_new_context(nullptr) == &es);
+	CHECK(bael_gl_new_context(nullptr) == &es);
 	CHECK(HL_NAME(gl_init)());
 	CHECK(gl_capability(6) && !gl_capability(2) && !gl_named_buffer_sub_data);
 	CHECK(!HL_NAME(gl_try_named_buffer_data_size)(&buffer, 256, GL_DYNAMIC_DRAW));
@@ -302,16 +302,16 @@ static int test_context_switching(void) {
 	error_result = 0x0507;
 	CHECK(HL_NAME(gl_get_error)() == 0x0507 && HL_NAME(gl_is_context_lost)());
 	error_result = GL_NO_ERROR;
-	CHECK(limen_gl_delete_context(&modern));
+	CHECK(bael_gl_delete_context(&modern));
 	CHECK(gl_current->context == &es && HL_NAME(gl_is_context_lost)());
 
 	next_context = &modern;
-	CHECK(limen_gl_new_context(nullptr) == &modern);
+	CHECK(bael_gl_new_context(nullptr) == &modern);
 	CHECK(!gl_current->initialized);
 	CHECK(HL_NAME(gl_init)() && !HL_NAME(gl_is_context_lost)());
 	CHECK(gl_named_buffer_sub_data && gl_capability(2));
 	CHECK(gl_current->supports_readback && gl_current->version == 406 && !gl_current->is_es);
-	CHECK(limen_gl_activate_context(nullptr, nullptr));
+	CHECK(bael_gl_activate_context(nullptr, nullptr));
 	CHECK(!gl_current && !HL_NAME(gl_init)());
 	versions_before = version_queries;
 	extensions_before = extension_queries;
@@ -320,40 +320,40 @@ static int test_context_switching(void) {
 	CHECK(version_queries == versions_before && extension_queries == extensions_before);
 
 	next_context = &missing;
-	CHECK(limen_gl_new_context(nullptr) == &missing);
+	CHECK(bael_gl_new_context(nullptr) == &missing);
 	CHECK(HL_NAME(gl_init)() && !gl_capability(2));
 	CHECK(HL_NAME(gl_try_named_buffer_sub_data)(nullptr, 0, (vbyte*)"x", 0, 1));
 	CHECK(uploads[0] == 1 && uploads[1] == 1);
 	CHECK(HL_NAME(gl_try_named_buffer_data_size)(&buffer, 256, GL_DYNAMIC_DRAW));
 	CHECK(HL_NAME(gl_try_invalidate_buffer_data)(&buffer));
 	CHECK(orphans[1] == 1 && invalidations[1] == 1);
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 	CHECK(gl_capability(2));
 
 	mock_context invalidation_only = { "4.3", nullptr, 0, 1 };
 	next_context = &invalidation_only;
-	CHECK(limen_gl_new_context(nullptr) == &invalidation_only);
+	CHECK(bael_gl_new_context(nullptr) == &invalidation_only);
 	CHECK(HL_NAME(gl_init)());
 	CHECK(!HL_NAME(gl_try_named_buffer_data_size)(&buffer, 256, GL_DYNAMIC_DRAW));
 	CHECK(HL_NAME(gl_try_invalidate_buffer_data)(&buffer));
 	CHECK(invalidations[1] == 2);
-	CHECK(limen_gl_delete_context(&invalidation_only));
+	CHECK(bael_gl_delete_context(&invalidation_only));
 
 	mock_context no_mapping = { "4.6", "glMapBufferRange", 0, 1 };
 	next_context = &no_mapping;
-	CHECK(limen_gl_new_context(nullptr) == &no_mapping);
+	CHECK(bael_gl_new_context(nullptr) == &no_mapping);
 	CHECK(HL_NAME(gl_init)() && !gl_current->supports_readback);
 	versions_before = version_queries;
 	extensions_before = extension_queries;
 	CHECK(!HL_NAME(gl_start_buffer_readback)(&no_mapping, nullptr, 0, 16));
 	CHECK(version_queries == versions_before && extension_queries == extensions_before);
-	CHECK(limen_gl_delete_context(&no_mapping));
+	CHECK(bael_gl_delete_context(&no_mapping));
 
 	no_mapping.missing = nullptr;
-	CHECK(limen_gl_new_context(nullptr) == &no_mapping);
+	CHECK(bael_gl_new_context(nullptr) == &no_mapping);
 	CHECK(HL_NAME(gl_init)() && gl_current->supports_readback);
-	CHECK(limen_gl_delete_context(&no_mapping));
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_delete_context(&no_mapping));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 
 	thread_context_test thread_test = {
 		&legacy, CreateEventW(nullptr, TRUE, FALSE, nullptr), CreateEventW(nullptr, TRUE, FALSE, nullptr), 0
@@ -364,22 +364,22 @@ static int test_context_switching(void) {
 	CHECK(WaitForSingleObject(thread_test.ready, 10000) == WAIT_OBJECT_0);
 	CHECK(thread_test.result == 0);
 	CHECK(gl_current->context == &modern && gl_capability(2) && gl_named_buffer_sub_data);
-	CHECK(!limen_gl_activate_context(nullptr, &legacy));
-	CHECK(!limen_gl_delete_context(&legacy));
+	CHECK(!bael_gl_activate_context(nullptr, &legacy));
+	CHECK(!bael_gl_delete_context(&legacy));
 	CHECK(gl_current->context == &modern);
 	SetEvent(thread_test.finish);
 	CHECK(WaitForSingleObject(thread, 10000) == WAIT_OBJECT_0 && thread_test.result == 0);
 	CloseHandle(thread);
 	CloseHandle(thread_test.ready);
 	CloseHandle(thread_test.finish);
-	CHECK(limen_gl_activate_context(nullptr, &legacy));
+	CHECK(bael_gl_activate_context(nullptr, &legacy));
 	CHECK(!gl_capability(2) && !gl_named_buffer_sub_data);
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 
-	CHECK(limen_gl_activate_context(nullptr, &legacy));
+	CHECK(bael_gl_activate_context(nullptr, &legacy));
 	glDeleteBuffers = test_delete_buffers;
 	glDeleteSync = test_delete_sync;
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 	int deletions_before = deleted_buffers;
 	void* pending = add_readback(&legacy);
 	thread_test.result = 0;
@@ -401,8 +401,8 @@ static int test_context_switching(void) {
 	CloseHandle(thread);
 	CloseHandle(thread_test.ready);
 	CloseHandle(thread_test.finish);
-	CHECK(limen_gl_activate_context(nullptr, &legacy));
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_activate_context(nullptr, &legacy));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 
 	pending = add_readback(&legacy);
 	thread_test.result = 0;
@@ -421,27 +421,27 @@ static int test_context_switching(void) {
 
 	mock_context invalid = { "3.3", "glCreateShader", 0, 1 };
 	next_context = &invalid;
-	CHECK(limen_gl_new_context(nullptr) == &invalid);
+	CHECK(bael_gl_new_context(nullptr) == &invalid);
 	CHECK(!HL_NAME(gl_init)() && !gl_current->initialized && !gl_named_buffer_sub_data);
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 	CHECK(gl_capability(2) && gl_named_buffer_sub_data);
-	CHECK(limen_gl_delete_context(&invalid));
+	CHECK(bael_gl_delete_context(&invalid));
 	mock_context no_notifications = { "4.6", nullptr, 0x8253, 0, true };
 	next_context = &no_notifications;
-	CHECK(limen_gl_new_context(nullptr) == &no_notifications && HL_NAME(gl_init)());
+	CHECK(bael_gl_new_context(nullptr) == &no_notifications && HL_NAME(gl_init)());
 	CHECK(gl_reset_status && !gl_current->reset_notifications);
 	int reset_checks = reset_queries;
 	CHECK(!HL_NAME(gl_is_context_lost)() && reset_queries == reset_checks);
-	CHECK(limen_gl_delete_context(&no_notifications));
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(bael_gl_delete_context(&no_notifications));
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 	next_context = nullptr;
-	CHECK(!limen_gl_new_context(nullptr) && !gl_current);
-	CHECK(limen_gl_activate_context(nullptr, &modern));
+	CHECK(!bael_gl_new_context(nullptr) && !gl_current);
+	CHECK(bael_gl_activate_context(nullptr, &modern));
 	CHECK(gl_capability(2));
-	CHECK(limen_gl_delete_context(&missing));
-	CHECK(limen_gl_delete_context(&es));
-	CHECK(limen_gl_delete_context(&legacy));
-	CHECK(limen_gl_delete_context(&modern));
+	CHECK(bael_gl_delete_context(&missing));
+	CHECK(bael_gl_delete_context(&es));
+	CHECK(bael_gl_delete_context(&legacy));
+	CHECK(bael_gl_delete_context(&modern));
 	CHECK(!gl_current);
 	multi_context_mode = false;
 	return 0;
@@ -452,15 +452,15 @@ static int test_readback_lifecycle(void) {
 	void* other = (void*)2;
 	unsigned char destination[18] = { 0 };
 	next_context = owner;
-	CHECK(limen_gl_new_context(nullptr) == owner);
+	CHECK(bael_gl_new_context(nullptr) == owner);
 	gl_current->initialized = true;
 	gl_context_state* owner_state = gl_current;
 	next_context = other;
-	CHECK(limen_gl_new_context(nullptr) == other);
+	CHECK(bael_gl_new_context(nullptr) == other);
 	gl_current->initialized = true;
 	glDeleteBuffers = test_delete_buffers;
 	glDeleteSync = test_delete_sync;
-	CHECK(limen_gl_activate_context(nullptr, owner));
+	CHECK(bael_gl_activate_context(nullptr, owner));
 	glDeleteBuffers = test_delete_buffers;
 	glDeleteSync = test_delete_sync;
 	glClientWaitSync = test_wait;
@@ -469,7 +469,7 @@ static int test_readback_lifecycle(void) {
 	glUnmapBuffer = test_unmap;
 	gl_reset_status = nullptr;
 	gl_context_lost = false;
-	CHECK(limen_gl_activate_context(nullptr, owner));
+	CHECK(bael_gl_activate_context(nullptr, owner));
 
 	void* request = add_readback(owner);
 	wait_result = GL_TIMEOUT_EXPIRED;
@@ -502,37 +502,37 @@ static int test_readback_lifecycle(void) {
 	map_fails = unmap_fails = false;
 
 	request = add_readback(owner);
-	CHECK(limen_gl_activate_context(nullptr, other));
+	CHECK(bael_gl_activate_context(nullptr, other));
 	HL_NAME(gl_cancel_buffer_readback)(request);
 	HL_NAME(gl_cancel_buffer_readback)(request);
 	CHECK(owner_state->readbacks && owner_state->readbacks->id == 0 && deleted_buffers == 4);
 	CHECK(HL_NAME(gl_poll_buffer_readback)(request, destination, 0) == -1);
-	limen_gl_release_cancelled_readbacks(other);
+	bael_gl_release_cancelled_readbacks(other);
 	CHECK(owner_state->readbacks && deleted_buffers == 4);
-	CHECK(limen_gl_activate_context(nullptr, owner));
-	limen_gl_release_cancelled_readbacks(owner);
+	CHECK(bael_gl_activate_context(nullptr, owner));
+	bael_gl_release_cancelled_readbacks(owner);
 	CHECK(!current_readbacks && deleted_buffers == 5);
 
 	request = add_readback(owner);
-	CHECK(limen_gl_activate_context(nullptr, nullptr));
+	CHECK(bael_gl_activate_context(nullptr, nullptr));
 	CHECK(HL_NAME(gl_poll_buffer_readback)(request, destination, 0) == -1);
 	CHECK(owner_state->readbacks && owner_state->readbacks->id == 0 && deleted_buffers == 5);
 	void* second = add_readback(other);
-	limen_gl_delete_context(owner);
-	limen_gl_delete_context(owner);
+	bael_gl_delete_context(owner);
+	bael_gl_delete_context(owner);
 	CHECK(gl_find_context(other)->readbacks && !gl_find_context(other)->readbacks->next);
 	CHECK(HL_NAME(gl_poll_buffer_readback)(request, destination, 0) == -1);
-	CHECK(limen_gl_activate_context(nullptr, other));
+	CHECK(bael_gl_activate_context(nullptr, other));
 	HL_NAME(gl_cancel_buffer_readback)(second);
 	CHECK(!current_readbacks && deleted_buffers == 6 && deleted_fences == 6);
 
 	next_context = owner;
-	CHECK(limen_gl_new_context(nullptr) == owner);
+	CHECK(bael_gl_new_context(nullptr) == owner);
 	gl_current->initialized = true;
 	request = add_readback(owner);
 	gl_context_lost = true;
 	HL_NAME(gl_cancel_buffer_readback)(request);
-	limen_gl_delete_context(owner);
+	bael_gl_delete_context(owner);
 	CHECK(!gl_current && deleted_buffers == 6);
 	CHECK(HL_NAME(gl_poll_buffer_readback)(request, destination, 0) == -1);
 	return 0;
@@ -540,7 +540,7 @@ static int test_readback_lifecycle(void) {
 
 int main(void) {
 	next_context = (void*)3;
-	CHECK(limen_gl_new_context(nullptr) == next_context);
+	CHECK(bael_gl_new_context(nullptr) == next_context);
 	CHECK(GLLoadAPI() == 0);
 	CHECK(!gl_capability(0));
 	CHECK(!gl_capability(2));
@@ -641,12 +641,12 @@ int main(void) {
 	HL_NAME(gl_delete_framebuffer)(&framebuffer);
 	HL_NAME(gl_bind_framebuffer)(GL_FRAMEBUFFER, &framebuffer);
 	CHECK(framebuffer_binds == 4);
-	CHECK(limen_gl_activate_context(current_window, current_context));
+	CHECK(bael_gl_activate_context(current_window, current_context));
 	HL_NAME(gl_bind_framebuffer)(GL_FRAMEBUFFER, &framebuffer);
 	CHECK(framebuffer_binds == 5);
 	CHECK(test_readback_lifecycle() == 0);
 	CHECK(test_context_switching() == 0);
-	while (gl_contexts) CHECK(limen_gl_delete_context(gl_contexts->context));
+	while (gl_contexts) CHECK(bael_gl_delete_context(gl_contexts->context));
 	puts("OpenGL capability, failure, and readback lifecycle checks passed");
 	return 0;
 }

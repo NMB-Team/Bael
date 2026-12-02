@@ -1,14 +1,14 @@
 #ifndef METAL_H
 #define METAL_H
 
-#define HL_NAME(n) limen_metal_##n
+#define HL_NAME(n) bael_metal_##n
 
 #include <hl.h>
 #include "native_window.h"
 
 typedef void metal_handle;
-#define THANDLE _ABSTRACT(limen_metal_handle)
-#define TWIN _ABSTRACT(limen_window)
+#define THANDLE _ABSTRACT(bael_metal_handle)
+#define TWIN _ABSTRACT(bael_window)
 #include <Metal/Metal.h>
 #include <QuartzCore/CAMetalLayer.h>
 #include <simd/simd.h>
@@ -115,7 +115,7 @@ extern metal_context *ctx;
 // Logging levels (when METAL_DEBUG is defined):
 // 0 = errors only (default)
 // 1 = warnings + errors
-// 2 = info + warnings + errors  
+// 2 = info + warnings + errors
 // 3 = verbose (all debug output)
 
 // Error logging - ALWAYS available (errors indicate real problems)
@@ -129,7 +129,7 @@ void metal_log_error_impl(const char* message, ...);
     void metal_debug_log_impl(const char* message, ...);
     void metal_log_warning_impl(const char* message, ...);
     void metal_log_info_impl(const char* message, ...);
-    
+
     #define metal_debug_log(...) metal_debug_log_impl(__VA_ARGS__)
     #define metal_log_warning(...) metal_log_warning_impl(__VA_ARGS__)
     #define metal_log_info(...) metal_log_info_impl(__VA_ARGS__)
@@ -137,7 +137,7 @@ void metal_log_error_impl(const char* message, ...);
     // Release build: all non-error logging compiles to nothing (zero overhead)
     static inline void metal_set_log_level(int level) { (void)level; }
     static inline int metal_get_log_level(void) { return 0; }
-    
+
     #define metal_debug_log(...) ((void)0)
     #define metal_log_warning(...) ((void)0)
     #define metal_log_info(...) ((void)0)
