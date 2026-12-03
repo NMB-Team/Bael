@@ -1095,6 +1095,23 @@ HL_PRIM void HL_NAME(get_resource_allocation_info)(D3D12_RESOURCE_DESC* desc, D3
 	*info = static_driver->device->GetResourceAllocationInfo(0, 1, desc);
 }
 
+HL_PRIM ID3D12Resource* HL_NAME(create_reserved_resource)(D3D12_RESOURCE_DESC* desc, D3D12_RESOURCE_STATES initialState, D3D12_CLEAR_VALUE* clearValue) {
+	ID3D12Resource* res = nullptr;
+#ifdef HL_XBS
+	initialState = (D3D12_RESOURCE_STATES)(initialState & ~D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT);
+#endif
+	DXERR(static_driver->device->CreateReservedResource(desc, initialState, clearValue, IID_PPV_ARGS(&res)));
+
+	return res;
+}
+
+HL_PRIM void HL_NAME(get_resource_tiling)(ID3D12Resource* res, UINT* numTilesForEntireResource, D3D12_PACKED_MIP_INFO* packedMipDesc,
+	D3D12_TILE_SHAPE* standardTileShapeForNonPackedMips, UINT* numSubresourceTilings, int firstSubresourceTilingToGet,
+	D3D12_SUBRESOURCE_TILING* subresourceTilingsForNonPackedMips) {
+	static_driver->device->GetResourceTiling(res, numTilesForEntireResource, packedMipDesc, standardTileShapeForNonPackedMips,
+		numSubresourceTilings, firstSubresourceTilingToGet, subresourceTilingsForNonPackedMips);
+}
+
 HL_PRIM ID3D12Resource* HL_NAME(create_placed_resource)(ID3D12Heap* heap, int64 offset, D3D12_RESOURCE_DESC* desc, D3D12_RESOURCE_STATES initialState, D3D12_CLEAR_VALUE* clearValue) {
 	ID3D12Resource* res = nullptr;
 #ifdef HL_XBS
@@ -1192,6 +1209,8 @@ DEFINE_PRIM(_VOID, create_sampler, _STRUCT _I64);
 DEFINE_PRIM(_RES, create_committed_resource, _STRUCT _I32 _STRUCT _I32 _STRUCT);
 DEFINE_PRIM(_RES, create_heap, _STRUCT);
 DEFINE_PRIM(_VOID, get_resource_allocation_info, _STRUCT _STRUCT);
+DEFINE_PRIM(_RES, create_reserved_resource, _STRUCT _I32 _STRUCT);
+DEFINE_PRIM(_VOID, get_resource_tiling, _RES _REF(_I32) _STRUCT _STRUCT _REF(_I32) _I32 _ABSTRACT(hl_carray));
 DEFINE_PRIM(_RES, create_placed_resource, _RES _I64 _STRUCT _I32 _STRUCT);
 DEFINE_PRIM(_RES, get_back_buffer, _I32);
 DEFINE_PRIM(_VOID, resource_release, _RES);
@@ -1511,6 +1530,13 @@ HL_PRIM int64 HL_NAME(command_queue_get_timestamp_frequency)(ID3D12CommandQueue*
 	return (int64)f;
 }
 
+HL_PRIM void HL_NAME(command_queue_update_tile_mappings)(ID3D12CommandQueue* q, ID3D12Resource* res, int numResourceRegions,
+	D3D12_TILED_RESOURCE_COORDINATE* resourceRegionStartCoordinates, D3D12_TILE_REGION_SIZE* resourceRegionSizes, ID3D12Heap* heap,
+	int numRanges, D3D12_TILE_RANGE_FLAGS* rangeFlags, UINT* heapRangeStartOffsets, UINT* rangeTileCounts, D3D12_TILE_MAPPING_FLAGS flags) {
+	q->UpdateTileMappings(res, numResourceRegions, resourceRegionStartCoordinates, resourceRegionSizes, heap, numRanges,
+		rangeFlags, heapRangeStartOffsets, rangeTileCounts, flags);
+}
+
 HL_PRIM ID3D12CommandAllocator* HL_NAME(command_allocator_create)(D3D12_COMMAND_LIST_TYPE type) {
 	ID3D12CommandAllocator* a = nullptr;
 	DXERR(static_driver->device->CreateCommandAllocator(type, IID_PPV_ARGS(&a)));
@@ -1735,6 +1761,7 @@ DEFINE_PRIM(_VOID, command_queue_present, _RES _I32);
 DEFINE_PRIM(_VOID, command_queue_suspend, _RES);
 DEFINE_PRIM(_VOID, command_queue_resume, _RES);
 DEFINE_PRIM(_I64, command_queue_get_timestamp_frequency, _RES);
+DEFINE_PRIM(_VOID, command_queue_update_tile_mappings, _RES _RES _I32 _ABSTRACT(hl_carray) _ABSTRACT(hl_carray) _RES _I32 _BYTES _BYTES _BYTES _I32);
 DEFINE_PRIM(_RES, command_allocator_create, _I32);
 DEFINE_PRIM(_VOID, command_allocator_reset, _RES);
 DEFINE_PRIM(_RES, command_list_create, _I32 _RES _RES);

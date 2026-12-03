@@ -5,6 +5,7 @@ import bael.postprocess.NativeHandle;
 import bael.d3d12.Types.DxgiFormat;
 import bael.d3d12.Types.DxgiSampleDesc;
 import bael.d3d12.Types.Range;
+import bael.d3d12.Types.Bool32;
 
 import haxe.Int64;
 
@@ -86,6 +87,63 @@ abstract Heap(Dx12Resource) {
 	@:to inline function to():Dx12Resource {
 		return cast this;
 	}
+}
+
+@:keep @:struct class PackedMipInfo {
+	public var numStandardMips:hl.UI8;
+	public var numPackedMips:hl.UI8;
+	public var numTilesForPackedMips:Int;
+	public var startTileIndexInOverallResource:Int;
+
+	public function new() {}
+}
+
+@:keep @:struct class TileShape {
+	public var widthInTexels:Int;
+	public var heightInTexels:Int;
+	public var depthInTexels:Int;
+
+	public function new() {}
+}
+
+@:keep @:struct class SubresourceTiling {
+	public var widthInTiles:Int;
+	public var heightInTiles:hl.UI16;
+	public var depthInTiles:hl.UI16;
+	public var startTileIndexInOverallResource:Int;
+
+	public function new() {}
+}
+
+@:keep @:struct class TiledResourceCoordinate {
+	public var x:Int;
+	public var y:Int;
+	public var z:Int;
+	public var subresource:Int;
+
+	public function new() {}
+}
+
+@:keep @:struct class TileRegionSize {
+	public var numTiles:Int;
+	public var useBox:Bool32;
+	public var width:Int;
+	public var height:hl.UI16;
+	public var depth:hl.UI16;
+
+	public function new() {}
+}
+
+enum abstract TileRangeFlags(Int) {
+	final NONE = 0;
+	final NULL = 1;
+	final SKIP = 2;
+	final REUSE_SINGLE_TILE = 4;
+}
+
+enum abstract TileMappingFlags(Int) {
+	final NONE = 0;
+	final NO_HAZARD = 1;
 }
 
 @:keep @:struct class HeapDesc {

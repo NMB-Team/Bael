@@ -29,6 +29,9 @@ import bael.d3d12.resource.Resources.HeapType;
 import bael.d3d12.resource.Resources.PlacedSubresourceFootprint;
 import bael.d3d12.resource.Resources.ResourceDesc;
 import bael.d3d12.resource.Resources.ResourceState;
+import bael.d3d12.resource.Resources.PackedMipInfo;
+import bael.d3d12.resource.Resources.TileShape;
+import bael.d3d12.resource.Resources.SubresourceTiling;
 import bael.d3d12.resource.Resources.SubResourceData;
 import bael.d3d12.pipeline.Pipeline.ComputePipelineState;
 import bael.d3d12.pipeline.Pipeline.ComputePipelineStateDesc;
@@ -148,6 +151,14 @@ class D3D12Bindings {
 	}
 
 	public static function getResourceAllocationInfo(desc:ResourceDesc, info:ResourceAllocationInfo):Void {}
+
+	public static function createReservedResource(desc:ResourceDesc, initialState:ResourceState, clearValue:ClearValue):GpuResource {
+		return null;
+	}
+
+	public static function getResourceTiling(res:GpuResource, numTilesForEntireResource:hl.Ref<Int>, packedMipDesc:PackedMipInfo,
+		standardTileShapeForNonPackedMips:TileShape, numSubresourceTilings:hl.Ref<Int>, firstSubresourceTilingToGet:Int,
+		subresourceTilingsForNonPackedMips:hl.CArray<SubresourceTiling>):Void {}
 
 	public static function createPlacedResource(heap:Heap, offset:Int64, desc:ResourceDesc, initialState:ResourceState, clearValue:ClearValue):GpuResource {
 		return null;

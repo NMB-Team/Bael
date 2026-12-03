@@ -15,6 +15,11 @@ import bael.d3d12.descriptor.DescriptorHeap.DescriptorHeap;
 import bael.d3d12.internal.D3D12Bindings.Constant;
 import bael.d3d12.resource.Resources.Dx12Resource;
 import bael.d3d12.resource.Resources.GpuResource;
+import bael.d3d12.resource.Resources.Heap;
+import bael.d3d12.resource.Resources.TiledResourceCoordinate;
+import bael.d3d12.resource.Resources.TileRegionSize;
+import bael.d3d12.resource.Resources.TileRangeFlags;
+import bael.d3d12.resource.Resources.TileMappingFlags;
 import bael.d3d12.resource.Resources.ResourceBarrier;
 import bael.d3d12.resource.Resources.TextureCopyLocation;
 import bael.d3d12.pipeline.Pipeline.PipelineState;
@@ -196,6 +201,11 @@ abstract CommandQueue(Dx12Resource) {
 	public function getTimestampFrequency():Int64 {
 		return 0;
 	}
+
+	public function updateTileMappings(res:GpuResource, numResourceRegions:Int,
+		resourceRegionStartCoordinates:hl.CArray<TiledResourceCoordinate>, resourceRegionSizes:hl.CArray<TileRegionSize>, heap:Heap,
+		numRanges:Int, rangeFlags:hl.BytesAccess<TileRangeFlags>, heapRangeStartOffsets:hl.BytesAccess<Int>,
+		rangeTileCounts:hl.BytesAccess<Int>, flags:TileMappingFlags) {}
 
 	static function create(type:CommandListType):Dx12Resource {
 		return null;
