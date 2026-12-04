@@ -413,7 +413,14 @@ enum abstract LogicOp(Int) {
 	final OR_INVERTED;
 }
 
-abstract PipelineState(Dx12Resource) {}
+abstract PipelineState(Dx12Resource) {
+	public function getCachedBlob():haxe.io.Bytes {
+		var size = 0;
+		var bytes = bael.d3d12.internal.D3D12Bindings.pipelineStateGetCachedBlob(cast this, size);
+
+		return bytes == null ? null : @:privateAccess new haxe.io.Bytes(bytes, size);
+	}
+}
 
 enum abstract PipelineStateFlags(Int) {
 	final NONE = 0;

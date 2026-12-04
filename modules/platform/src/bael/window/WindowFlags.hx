@@ -17,6 +17,8 @@ import haxe.Int64;
 	after creation instead if you wish to create a window with a specific size.
 **/
 abstract WindowFlags(Int64) from Int64 to Int64 {
+	public static final BAEL_WINDOW_NO_ACTIVATE:WindowFlags = 0x08000000;
+
 	/**
 		Window is in fullscreen mode.
 	**/

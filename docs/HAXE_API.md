@@ -44,3 +44,17 @@ load ICO data and release the temporary surfaces. The file method expects ICO.
 With Heaps on MintaVM/Bael, `hxd.Window` exposes `setIconICO(bytes)` and
 `setIconFile(path)`. `-D windowIcon=path/to/icon.ico` embeds the ICO at compile
 time and applies it when the default window is created.
+
+## Background windows
+
+Set `background: true` in `Window.create()` options to show a window without
+activating it. This also applies when a hidden window is shown later. Windows
+maximization and restoration preserve the foreground window. Explicit `raise()`
+still activates the window.
+
+## D3D12 pipeline blobs
+
+`bael.d3d12.pipeline.Pipeline.PipelineState.getCachedBlob()` returns an owned
+`haxe.io.Bytes` copy of the driver cache, or `null` when unavailable. Set
+`cachedPSO.cachedBlob` and `cachedPSO.cachedBlobSizeInBytes` on a pipeline
+descriptor to reuse it. Blobs are specific to the GPU and driver version.

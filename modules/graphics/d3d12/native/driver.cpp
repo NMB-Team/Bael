@@ -98,15 +98,50 @@ class GpuCrashTracker {
 		if (shader.pShaderBytecode == nullptr)
 			return;
 
+		const auto* bytes = (const uint8_t*)shader.pShaderBytecode;
+		ShaderKey key = {{0, 0}, shader.BytecodeLength};
+		if (shader.BytecodeLength >= 20)
+			std::memcpy(key.digest, bytes + 4, 16);
+		if (key.digest[0] == 0 && key.digest[1] == 0)
+			key.digest[0] = hashBytes(bytes, shader.BytecodeLength);
+
 		std::lock_guard<std::mutex> lock(mutex);
+		auto& shaderData = shaders[key];
+		if (shaderData.bytes.empty())
+			shaderData.bytes.assign(bytes, bytes + shader.BytecodeLength);
+	}
 
-		GFSDK_Aftermath_ShaderBinaryHash hash;
-		GFSDK_Aftermath_GetShaderHash(GFSDK_Aftermath_Version_API, &shader, &hash);
-
-		if (shaders.find(hash.hash) == shaders.end()) {
-			const auto* bytes = (const uint8_t*)shader.pShaderBytecode;
-			shaders[hash.hash].assign(bytes, bytes + shader.BytecodeLength);
+	static uint64_t hashBytes(const uint8_t* bytes, size_t size) {
+		uint64_t hash = 14695981039346656037ULL;
+		for (size_t i = 0; i < size; i++) {
+			hash ^= bytes[i];
+			hash *= 1099511628211ULL;
 		}
+
+		return hash;
+	}
+
+	std::vector<uint8_t>* findShader(uint64_t hash) {
+		auto known = shadersByHash.find(hash);
+		if (known != shadersByHash.end())
+			return known->second;
+
+		for (auto& [key, shader] : shaders) {
+			if (shader.hashed)
+				continue;
+
+			shader.hashed = true;
+			D3D12_SHADER_BYTECODE code = {shader.bytes.data(), shader.bytes.size()};
+			GFSDK_Aftermath_ShaderBinaryHash shaderHash;
+			if (GFSDK_Aftermath_GetShaderHash(GFSDK_Aftermath_Version_API, &code, &shaderHash) != GFSDK_Aftermath_Result_Success)
+				continue;
+
+			shadersByHash[shaderHash.hash] = &shader.bytes;
+			if (shaderHash.hash == hash)
+				return &shader.bytes;
+		}
+
+		return nullptr;
 	}
 
 	void onCrashDump(const void* gpuCrashDump, uint32_t gpuCrashDumpSize) {
@@ -151,13 +186,13 @@ class GpuCrashTracker {
 			GFSDK_Aftermath_ShaderBinaryHash hash;
 			GFSDK_Aftermath_GetShaderHashForShaderInfo(decoder, &shaderInfo, &hash);
 
-			auto shader = shaders.find(hash.hash);
+			auto* shader = findShader(hash.hash);
 
-			if (shader != shaders.end()) {
+			if (shader != nullptr) {
 				std::ostringstream filename;
 				filename << "shader-" << std::hex << std::setfill('0') << std::setw(16) << hash.hash << ".bin";
 
-				const auto& bytecode = shader->second;
+				const auto& bytecode = *shader;
 				onCrashFile(filename.str().c_str(), bytecode.data(), (uint32_t)bytecode.size());
 			}
 
@@ -213,7 +248,24 @@ class GpuCrashTracker {
 	}
 
 	std::mutex mutex;
-	std::map<uint64_t, std::vector<uint8_t>> shaders;
+	struct ShaderKey {
+		uint64_t digest[2];
+		size_t size;
+
+		bool operator<(const ShaderKey& other) const {
+			if (digest[0] != other.digest[0]) return digest[0] < other.digest[0];
+			if (digest[1] != other.digest[1]) return digest[1] < other.digest[1];
+			return size < other.size;
+		}
+	};
+
+	struct ShaderData {
+		std::vector<uint8_t> bytes;
+		bool hashed = false;
+	};
+
+	std::map<ShaderKey, ShaderData> shaders;
+	std::map<uint64_t, std::vector<uint8_t>*> shadersByHash;
 	std::map<GFSDK_Aftermath_ShaderDebugInfoIdentifier, std::vector<uint8_t>> shaderDebugInfos;
 
 public:
@@ -1341,6 +1393,18 @@ HL_PRIM ID3D12PipelineState* HL_NAME(create_graphics_pipeline_state)(D3D12_GRAPH
 	return state;
 }
 
+HL_PRIM vbyte* HL_NAME(pipeline_state_get_cached_blob)(ID3D12PipelineState* state, int* size) {
+	ID3DBlob* blob = nullptr;
+	if (FAILED(state->GetCachedBlob(&blob)))
+		return nullptr;
+
+	*size = (int)blob->GetBufferSize();
+	vbyte* bytes = hl_copy_bytes((const vbyte*)blob->GetBufferPointer(), *size);
+	blob->Release();
+
+	return bytes;
+}
+
 HL_PRIM ID3D12PipelineState* HL_NAME(create_compute_pipeline_state)(D3D12_COMPUTE_PIPELINE_STATE_DESC* desc) {
 	if (static_driver->gpuCrashTracker)
 		static_driver->gpuCrashTracker->onCreateComputePipeline(desc);
@@ -1373,6 +1437,7 @@ DEFINE_PRIM(_BYTES, compiler_compile, _COMPILER _BYTES _BYTES _ARR _REF(_I32));
 DEFINE_PRIM(_BYTES, serialize_root_signature, _STRUCT _I32 _REF(_I32));
 DEFINE_PRIM(_RES, rootsignature_create, _BYTES _I32);
 DEFINE_PRIM(_RES, create_graphics_pipeline_state, _STRUCT);
+DEFINE_PRIM(_BYTES, pipeline_state_get_cached_blob, _RES _REF(_I32));
 DEFINE_PRIM(_RES, create_compute_pipeline_state, _STRUCT);
 DEFINE_PRIM(_RES, create_command_signature, _STRUCT _RES);
 

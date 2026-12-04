@@ -8,5 +8,6 @@ typedef WindowOptions = {
 	?y:Int,
 	?flags:WindowFlags,
 	?resizable:Bool,
-	?visible:Bool
+	?visible:Bool,
+	?background:Bool
 }

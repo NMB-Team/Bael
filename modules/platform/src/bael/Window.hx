@@ -48,6 +48,8 @@ class Window {
 		var flags:WindowFlags = options.flags ?? 0;
 		if (options.resizable != false)
 			flags |= SDL_WINDOW_RESIZABLE;
+		if (options.background == true)
+			flags |= BAEL_WINDOW_NO_ACTIVATE;
 		if (options.visible == false)
 			flags |= SDL_WINDOW_HIDDEN;
 		return new Window(options.title, options.width, options.height, options.x ?? SDL_WINDOWPOS_CENTERED, options.y ?? SDL_WINDOWPOS_CENTERED, flags);
@@ -63,7 +65,7 @@ class Window {
 		if (win == null)
 			throw "Failed to create window (" + getNativeError() + ")";
 		this.title = title;
-		visible = !flags.has(SDL_WINDOW_HIDDEN);
+		visible = !actualFlags.has(SDL_WINDOW_HIDDEN);
 		windows.push(this);
 	}
 

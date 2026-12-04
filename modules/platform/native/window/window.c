@@ -42,8 +42,40 @@ HL_PRIM int64_t HL_NAME(test_last_window_flags)(void) {
 DEFINE_PRIM(_I64, test_last_window_flags, _NO_ARG);
 #endif
 
+#define BAEL_WINDOW_NO_ACTIVATE INT64_C(0x08000000)
+#define BAEL_WINDOW_BACKGROUND "bael.background"
+
+static void show_background_window(SDL_Window* window) {
+#ifdef HL_WIN_DESKTOP
+	HWND wnd = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+	HWND foreground = GetForegroundWindow();
+	LONG_PTR style = GetWindowLongPtr(wnd, GWL_EXSTYLE);
+	SetWindowLongPtr(wnd, GWL_EXSTYLE, style | WS_EX_NOACTIVATE);
+#endif
+	const char* activate = SDL_GetHint(SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN);
+	char* previous = activate ? SDL_strdup(activate) : nullptr;
+	SDL_SetHint(SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN, "0");
+	SDL_ShowWindow(window);
+
+	if (previous) {
+		SDL_SetHint(SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN, previous);
+		SDL_free(previous);
+	} else {
+		SDL_ResetHint(SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN);
+	}
+
+#ifdef HL_WIN_DESKTOP
+	SetWindowLongPtr(wnd, GWL_EXSTYLE, style);
+	SetWindowPos(wnd, foreground ? foreground : HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+#endif
+}
+
 HL_PRIM SDL_Window* HL_NAME(win_create_ex)(int x, int y, int width, int height, int64_t flags) {
-	SDL_WindowFlags window_flags = (SDL_WindowFlags)flags;
+	bool background = (flags & BAEL_WINDOW_NO_ACTIVATE) != 0;
+	SDL_WindowFlags window_flags = (SDL_WindowFlags)(flags & ~BAEL_WINDOW_NO_ACTIVATE);
+	bool hidden = (window_flags & SDL_WINDOW_HIDDEN) != 0;
+	if (background)
+		window_flags |= SDL_WINDOW_HIDDEN;
 #ifdef BAEL_BUILD_TESTS
 	last_window_flags = flags;
 #endif
@@ -68,13 +100,18 @@ HL_PRIM SDL_Window* HL_NAME(win_create_ex)(int x, int y, int width, int height, 
 	if (window == nullptr)
 		return nullptr;
 
+	SDL_SetBooleanProperty(SDL_GetWindowProperties(window), BAEL_WINDOW_BACKGROUND, background);
+	if (background && !hidden)
+		show_background_window(window);
+
 #ifdef HL_WIN
-	if (!(window_flags & SDL_WINDOW_HIDDEN) && !(SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS)) {
+	if (!background && !hidden && !(SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS)) {
 		SDL_HideWindow(window);
 		SDL_ShowWindow(window);
 	}
 
-	SDL_RaiseWindow(window);
+	if (!background && !hidden)
+		SDL_RaiseWindow(window);
 #endif
 
 #ifndef HL_ANDROID
@@ -260,10 +297,27 @@ HL_PRIM bool HL_NAME(win_maximized)(SDL_Window* win) {
 DEFINE_PRIM(_BOOL, win_maximized, TWIN);
 
 HL_PRIM void HL_NAME(win_set_maximized)(SDL_Window* win, bool maximize) {
+#ifdef HL_WIN_DESKTOP
+	HWND wnd = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(win), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+	HWND foreground = GetForegroundWindow();
+	bool inactive = SDL_GetBooleanProperty(SDL_GetWindowProperties(win), BAEL_WINDOW_BACKGROUND, false) && foreground && foreground != wnd;
+	LONG_PTR style = GetWindowLongPtr(wnd, GWL_EXSTYLE);
+	if (inactive)
+		SetWindowLongPtr(wnd, GWL_EXSTYLE, style | WS_EX_NOACTIVATE);
+#endif
 	if (maximize)
 		SDL_MaximizeWindow(win);
 	else
 		SDL_RestoreWindow(win);
+
+#ifdef HL_WIN_DESKTOP
+	if (inactive) {
+		SetWindowLongPtr(wnd, GWL_EXSTYLE, style);
+		if (GetForegroundWindow() == wnd)
+			SetForegroundWindow(foreground);
+		SetWindowPos(wnd, foreground, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+	}
+#endif
 }
 DEFINE_PRIM(_VOID, win_set_maximized, TWIN _BOOL);
 
@@ -326,7 +380,10 @@ HL_PRIM void HL_NAME(win_resize)(SDL_Window* window, int mode) {
 			SDL_RestoreWindow(window);
 			break;
 		case 3:
-			SDL_ShowWindow(window);
+			if (SDL_GetBooleanProperty(SDL_GetWindowProperties(window), BAEL_WINDOW_BACKGROUND, false))
+				show_background_window(window);
+			else
+				SDL_ShowWindow(window);
 			break;
 		case 4:
 			SDL_HideWindow(window);

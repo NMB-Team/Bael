@@ -107,6 +107,10 @@ class D3D12Bindings {
 		return null;
 	}
 
+	public static function pipelineStateGetCachedBlob(state:bael.d3d12.pipeline.Pipeline.PipelineState, size:hl.Ref<Int>):hl.Bytes {
+		return null;
+	}
+
 	public static function createComputePipelineState(desc:ComputePipelineStateDesc):ComputePipelineState {
 		return null;
 	}
