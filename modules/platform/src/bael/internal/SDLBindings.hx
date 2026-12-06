@@ -316,6 +316,10 @@ class SDLBindings {
 
 	public static function winSetSize(win:WinPtr, width:Int, height:Int):Void {}
 
+	public static function winSetAspectRatio(win:WinPtr, minAspect:Float, maxAspect:Float):Bool {
+		return false;
+	}
+
 	public static function winResize(win:WinPtr, mode:Int):Void {}
 
 	public static function winSetMinSize(win:WinPtr, width:Int, height:Int):Void {}

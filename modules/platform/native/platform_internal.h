@@ -112,6 +112,8 @@ typedef struct {
 
 extern bool bael_hint_window_grab_keyboard;
 
+enum { EVENT_READY = 1, EVENT_DEFERRED = 2 };
+
 void bael_set_event_watch(vclosure* callback, bael_event* event, bool queued);
 bool bael_in_event_watch(void);
 bool bael_translate_event(const SDL_Event* source, bael_event* destination);
@@ -119,5 +121,8 @@ int bael_take_queued_event(bael_event* target, bael_event* deferred, bool (*shou
 SDL_DisplayID bael_display_id_from_index(int index);
 SDL_DisplayID bael_display_for_window(SDL_Window* window);
 int bael_display_index_from_id(SDL_DisplayID display);
+#ifdef HL_WIN_DESKTOP
+void bael_apply_restored_aspect_ratio(SDL_Window* window);
+#endif
 void bael_tray_clear_callbacks(void);
 bool bael_tray_has_callbacks(void);

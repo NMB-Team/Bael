@@ -20,7 +20,15 @@ HL_PRIM void HL_NAME(mark_event_watch_error)() {
 DEFINE_PRIM(_VOID, mark_event_watch_error, _NO_ARG);
 
 HL_PRIM int HL_NAME(next_event)(bael_event* target, bael_event* deferred) {
-	return bael_take_queued_event(target, deferred, defer_event_delivery);
+	int result = bael_take_queued_event(target, deferred, defer_event_delivery);
+#ifdef HL_WIN_DESKTOP
+	if (result & EVENT_READY) {
+		const bael_event* event = (result & EVENT_DEFERRED) ? deferred : target;
+		if (event->type == WindowState && event->state == Restore)
+			bael_apply_restored_aspect_ratio(SDL_GetWindowFromID(event->window));
+	}
+#endif
+	return result;
 }
 DEFINE_PRIM(_I32, next_event, _DYN _DYN);
 

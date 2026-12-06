@@ -8,6 +8,9 @@
 typedef struct {
 	WINDOWPLACEMENT placement;
 	LONG style;
+	bool aspect_ratio_pending;
+	float min_aspect;
+	float max_aspect;
 } bael_saved_window;
 
 static HWND get_native_window(SDL_Window* window) {
@@ -35,9 +38,25 @@ bool bael_windows_prepare_fullscreen(SDL_Window* window, int mode) {
 
 	SetWindowPos(native, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
 
-	free(saved);
 	SDL_SetPointerProperty(properties, BAEL_BORDERLESS_SAVE_PROPERTY, nullptr);
+	if (saved->aspect_ratio_pending)
+		SDL_SetWindowAspectRatio(window, saved->min_aspect, saved->max_aspect);
 
+	free(saved);
+
+	return true;
+}
+
+bool bael_windows_defer_aspect_ratio(SDL_Window* window, float min_aspect, float max_aspect) {
+	SDL_PropertiesID properties = SDL_GetWindowProperties(window);
+	bael_saved_window* saved = (bael_saved_window*)SDL_GetPointerProperty(properties, BAEL_BORDERLESS_SAVE_PROPERTY, nullptr);
+	if (saved == nullptr)
+		return false;
+
+	// sdl sees this fullscreen mode as windowed and would resize it immediately
+	saved->aspect_ratio_pending = true;
+	saved->min_aspect = min_aspect;
+	saved->max_aspect = max_aspect;
 	return true;
 }
 
@@ -70,6 +89,7 @@ bool bael_windows_set_borderless_fixed(SDL_Window* window) {
 		}
 
 		saved->style = GetWindowLong(native, GWL_STYLE);
+		saved->aspect_ratio_pending = false;
 		SDL_SetPointerProperty(properties, BAEL_BORDERLESS_SAVE_PROPERTY, saved);
 	}
 

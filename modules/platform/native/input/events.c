@@ -27,8 +27,6 @@ typedef struct {
 } queued_event;
 
 enum { INITIAL_EVENT_CAPACITY = 256, EVENT_BATCH_SIZE = 64 };
-enum { EVENT_READY = 1, EVENT_DEFERRED = 2 };
-
 static SDL_SpinLock event_queue_lock;
 static queued_event initial_events[INITIAL_EVENT_CAPACITY];
 static queued_event* event_queue = initial_events;

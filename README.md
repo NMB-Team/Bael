@@ -57,6 +57,20 @@ window.destroy();
 Platform.quit();
 ```
 
+Window aspect ratio limits are optional. Call these methods on the main thread.
+
+```haxe
+window.lockAspectRatio();             // use the current logical client size
+window.lockAspectRatio(16 / 9);       // lock to a specific ratio
+window.setAspectRatio(4 / 3, 16 / 9); // allow a range
+window.unlockAspectRatio();          // equivalent to setAspectRatio(0, 0)
+```
+
+Each method returns whether the request succeeded. Zero leaves the corresponding
+bound open. SDL applies the limits to windowed client dimensions when supported
+by the window system. Fullscreen and maximized windows can defer the size change
+until restoration. The window system and size limits can affect the final size.
+
 `Platform.addEventWatchListener(listener)` receives every supported event directly
 on its SDL producer thread. Use `removeEventWatchListener(listener)` to unsubscribe.
 Listeners may run outside the main thread and should synchronize shared state.

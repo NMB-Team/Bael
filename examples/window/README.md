@@ -22,9 +22,11 @@ exwindow.hl
 minta exwindow.hl
 ```
 
-MintaVM must be able to find BAEL's native module (`bael.hdll`) and the graphics driver selected by `Platform.init(GraphicsDriver.None)`.
-
 The window example does not use a graphics backend. MintaVM only needs to find `bael.hdll`.
+
+Pass `current` to lock the starting client ratio, `fixed` to lock to 16:9,
+or `range` to allow ratios from 4:3 to 16:9. For example, run
+`minta exwindow.hl range` and drag a window edge or corner.
 
 ## Relevant API
 

@@ -30,6 +30,15 @@ class ExampleWindow {
 
 		window.setMinSize(320, 240);
 
+		final aspectApplied = switch (Sys.args()[0]) {
+			case "current": window.lockAspectRatio();
+			case "fixed": window.lockAspectRatio(16 / 9);
+			case "range": window.setAspectRatio(4 / 3, 16 / 9);
+			default: true;
+		};
+		if (!aspectApplied)
+			Sys.println("Could not set the window aspect ratio");
+
 		// supported platforms may use a native dark title bar, but sdl adapt it by system prefer
 		window.setDarkMode(true);
 

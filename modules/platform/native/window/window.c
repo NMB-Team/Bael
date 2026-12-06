@@ -1,5 +1,6 @@
 #include "platform_internal.h"
 #include "native_window.h"
+#include <float.h>
 
 #ifdef HL_WIN_DESKTOP
 #include "windows/borderless.h"
@@ -138,6 +139,9 @@ HL_PRIM bool HL_NAME(win_set_fullscreen)(SDL_Window* window, int mode) {
 		if (result) {
 			sync_window_state(window);
 			SDL_SetWindowFullscreenMode(window, nullptr);
+#ifdef HL_WIN_DESKTOP
+			bael_apply_restored_aspect_ratio(window);
+#endif
 		}
 
 		return result;
@@ -278,6 +282,46 @@ HL_PRIM void HL_NAME(win_set_size)(SDL_Window* window, int width, int height) {
 	SDL_SetWindowSize(window, width, height);
 }
 DEFINE_PRIM(_VOID, win_set_size, TWIN _I32 _I32);
+
+HL_PRIM bool HL_NAME(win_set_aspect_ratio)(SDL_Window* window, double min_aspect, double max_aspect) {
+	if (!(min_aspect >= 0.0 && min_aspect <= FLT_MAX && max_aspect >= 0.0 && max_aspect <= FLT_MAX))
+		return SDL_SetError("Aspect ratio limits must be finite and nonnegative");
+
+	if (max_aspect > 0.0 && min_aspect > max_aspect)
+		return SDL_SetError("Minimum aspect ratio exceeds maximum aspect ratio");
+
+	float min_ratio = (float)min_aspect;
+	float max_ratio = (float)max_aspect;
+	if ((min_aspect > 0.0 && min_ratio == 0.0f) || (max_aspect > 0.0 && max_ratio == 0.0f))
+		return SDL_SetError("Aspect ratio limit is too small");
+
+#ifdef HL_WIN_DESKTOP
+	if (window != nullptr && bael_windows_defer_aspect_ratio(window, min_ratio, max_ratio))
+		return true;
+#endif
+
+	return SDL_SetWindowAspectRatio(window, min_ratio, max_ratio);
+}
+DEFINE_PRIM(_BOOL, win_set_aspect_ratio, TWIN _F64 _F64);
+
+#ifdef HL_WIN_DESKTOP
+void bael_apply_restored_aspect_ratio(SDL_Window* window) {
+	if (window == nullptr || (SDL_GetWindowFlags(window) & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_MAXIMIZED | SDL_WINDOW_MINIMIZED)))
+		return;
+
+	float min_aspect, max_aspect;
+	if (!SDL_GetWindowAspectRatio(window, &min_aspect, &max_aspect) || (min_aspect == 0.0f && max_aspect == 0.0f))
+		return;
+
+	int width, height;
+	if (SDL_GetWindowSize(window, &width, &height) &&
+	    ((min_aspect > 0.0f && width + 1.0f < height * min_aspect) ||
+	     (max_aspect > 0.0f && width - 1.0f > height * max_aspect))) {
+		// windows sdl keeps the limits but discards the deferred resize
+		SDL_SetWindowAspectRatio(window, min_aspect, max_aspect);
+	}
+}
+#endif
 
 HL_PRIM void HL_NAME(win_set_min_size)(SDL_Window* window, int width, int height) {
 	SDL_SetWindowMinimumSize(window, width, height);

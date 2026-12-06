@@ -87,6 +87,35 @@ class Window {
 		SDLBindings.winSetSize(win, width, height);
 	}
 
+	/**
+		Requests native client-area aspect ratio limits on the main thread.
+		Use zero for an unbounded side. Fullscreen and maximized windows defer
+		the size change until restoration. Returns whether the request succeeded.
+	**/
+	public inline function setAspectRatio(minAspect:Float, maxAspect:Float):Bool {
+		return SDLBindings.winSetAspectRatio(win, minAspect, maxAspect);
+	}
+
+	/** Locks to a positive ratio, or to the current logical client size when omitted. **/
+	public function lockAspectRatio(?aspect:Float):Bool {
+		if (aspect == null) {
+			var w = 0;
+			var h = 0;
+			SDLBindings.winGetSize(win, w, h);
+			if (w <= 0 || h <= 0)
+				return false;
+
+			aspect = w / h;
+		}
+
+		return aspect > 0 && setAspectRatio(aspect, aspect);
+	}
+
+	/** Removes both native aspect ratio limits. **/
+	public inline function unlockAspectRatio():Bool {
+		return setAspectRatio(0.0, 0.0);
+	}
+
 	public inline function setMinSize(width:Int, height:Int):Void {
 		SDLBindings.winSetMinSize(win, width, height);
 	}
