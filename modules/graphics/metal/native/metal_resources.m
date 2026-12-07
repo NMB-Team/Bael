@@ -32,7 +32,7 @@ static NSUInteger metal_pixel_size(MTLPixelFormat format);
 
 static void metal_initialize_recycled_texture(id<MTLTexture> texture, BaelMetalTextureUse *use) {
     if (use == nil || !use->fresh) return;
-    // Normally Heaps clears a new target in its first render pass. Preserve
+    // Normally Nipa clears a new target in its first render pass. Preserve
     // fresh-allocation contents for the rarer read/partial-upload-first path.
     // Only CPU-accessible, completion-safe allocations enter this pool.
     NSUInteger stride = texture.width * metal_pixel_size(texture.pixelFormat);

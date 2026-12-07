@@ -41,7 +41,7 @@ returns an owned surface containing every resolution. Free it after calling
 `Window.setIcon(surface)`. `Window.setIconICO(bytes)` and `Window.setIconFile(path)`
 load ICO data and release the temporary surfaces. The file method expects ICO.
 
-With Heaps on MintaVM/Bael, `hxd.Window` exposes `setIconICO(bytes)` and
+With Nipa on MintaVM/Bael, `hxd.Window` exposes `setIconICO(bytes)` and
 `setIconFile(path)`. `-D windowIcon=path/to/icon.ico` embeds the ICO at compile
 time and applies it when the default window is created.
 

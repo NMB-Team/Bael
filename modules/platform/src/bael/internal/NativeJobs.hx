@@ -10,7 +10,7 @@ class NativeJobs {
 	static final workers = readWorkers();
 
 	static function readWorkers():Int {
-		final setting = Sys.getEnv("NMB_JOB_WORKERS");
+		final setting = Sys.getEnv("BAEL_JOB_WORKERS");
 		final value = setting == null ? null : Std.parseInt(setting);
 		return value != null && value >= 0 && value <= 63 ? value : -1;
 	}

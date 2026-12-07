@@ -134,14 +134,32 @@ static void clearCoreFuncs() {
 
 static PostProcessBackend activeBackend;
 
+static bool hasNvidiaAdapter() {
+	IDXGIFactory1* factory = nullptr;
+	if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))))
+		return false;
+	bool found = false;
+	IDXGIAdapter1* adapter = nullptr;
+	for (UINT i = 0; !found && factory->EnumAdapters1(i, &adapter) != DXGI_ERROR_NOT_FOUND; i++) {
+		DXGI_ADAPTER_DESC1 desc;
+		if (SUCCEEDED(adapter->GetDesc1(&desc)) && !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) && desc.VendorId == 0x10DE)
+			found = true;
+		adapter->Release();
+	}
+	factory->Release();
+	return found;
+}
+
 HL_PRIM int HL_NAME(init)(bool showConsole, varray* features, bool checkSignature, PostProcessBackend backend) {
+	if (!hasNvidiaAdapter())
+		return static_cast<int>(sl::Result::eErrorNoSupportedAdapterFound);
 	if (streamlineInitialized)
 		return static_cast<int>(sl::Result::eErrorInvalidIntegration);
 	if (features == nullptr)
 		return static_cast<int>(sl::Result::eErrorInvalidParameter);
 	if (backend != PostProcessBackend::D3D11 && backend != PostProcessBackend::D3D12
 #ifdef BAEL_POSTPROCESS_VULKAN
-	    && backend != PostProcessBackend::Vulkan
+		&& backend != PostProcessBackend::Vulkan
 #endif
 	)
 		return static_cast<int>(sl::Result::eErrorInvalidParameter);
@@ -187,9 +205,9 @@ HL_PRIM int HL_NAME(init)(bool showConsole, varray* features, bool checkSignatur
 #endif
 
 	if (slFuncs::slInit == nullptr || slFuncs::slShutdown == nullptr || slFuncs::slGetFeatureFunction == nullptr || slFuncs::slIsFeatureSupported == nullptr || slFuncs::slSetConstants == nullptr || slFuncs::slSetTagForFrame == nullptr ||
-	    slFuncs::slEvaluateFeature == nullptr || slFuncs::slGetNewFrameToken == nullptr || slFuncs::slGetFeatureRequirements == nullptr || (backend != PostProcessBackend::Vulkan && slFuncs::slSetD3DDevice == nullptr)
+		slFuncs::slEvaluateFeature == nullptr || slFuncs::slGetNewFrameToken == nullptr || slFuncs::slGetFeatureRequirements == nullptr || (backend != PostProcessBackend::Vulkan && slFuncs::slSetD3DDevice == nullptr)
 #ifdef BAEL_POSTPROCESS_VULKAN
-	    || (backend == PostProcessBackend::Vulkan && slFuncs::slSetVulkanInfo == nullptr)
+		|| (backend == PostProcessBackend::Vulkan && slFuncs::slSetVulkanInfo == nullptr)
 #endif
 	) {
 		clearCoreFuncs();
@@ -203,7 +221,7 @@ HL_PRIM int HL_NAME(init)(bool showConsole, varray* features, bool checkSignatur
 	pref.logLevel = showConsole ? sl::LogLevel::eVerbose : sl::LogLevel::eOff;
 	pref.engine = sl::EngineType::eCustom;
 	pref.projectId = "5346cce9-f379-43da-b490-74f1194b1e8f";
-	pref.engineVersion = "2.1.1";
+	pref.engineVersion = "1.0.0";
 
 	std::vector<sl::Feature> featureList;
 

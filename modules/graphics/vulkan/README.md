@@ -7,8 +7,8 @@ compilation targets Vulkan 1.2/SPIR-V 1.5 on fallback devices and Vulkan
 
 It exposes
 instance, device, WSI, resource, descriptor, pipeline, query, command, and
-synchronization primitives. Heaps rendering semantics, caches, resource-state
-tracking, and deferred destruction remain in `heaps-nmb`.
+synchronization primitives. Nipa rendering semantics, caches, resource-state
+tracking, and deferred destruction remain in `nipa`.
 
 Runtime code depends on the Vulkan loader and the shader compiler libraries
 packaged with Bael. Validation layers and Vulkan SDK environment variables are

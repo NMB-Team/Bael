@@ -2,7 +2,7 @@
 
 VMA 3.5.0 is archive-hash pinned; its MIT license installs as LICENSE_VMA.txt.
 `BAEL_BUILD_VMA` defaults to the Vulkan build option. Explicit OFF supports raw
-API consumers, but current heaps-nmb requires ON. Cached OFF settings persist.
+API consumers, but current Nipa requires ON. Cached OFF settings persist.
 
 ```powershell
 cmake -S . -B build/windows-x64 -DBAEL_BUILD_VMA=ON

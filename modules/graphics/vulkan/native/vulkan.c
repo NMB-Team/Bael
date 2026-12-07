@@ -363,7 +363,7 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 		.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
 		.pApplicationName = "Bael Vulkan",
 		.applicationVersion = VK_MAKE_VERSION(1, 0, 0),
-		.pEngineName = "Heaps.io",
+		.pEngineName = "Bael",
 		.engineVersion = VK_MAKE_VERSION(1, 0, 0),
 		.apiVersion = instance_api_version,
 	};

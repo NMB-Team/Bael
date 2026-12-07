@@ -40,13 +40,13 @@ endif()
 if(BAEL_BUILD_OPENGL)
 	find_program(BAEL_HAXELIB_EXECUTABLE NAMES haxelib)
 	if(BAEL_HAXE_EXECUTABLE AND BAEL_HAXELIB_EXECUTABLE)
-		execute_process(COMMAND "${BAEL_HAXELIB_EXECUTABLE}" path heaps
-			RESULT_VARIABLE _BAEL_HEAPS_RESULT OUTPUT_QUIET ERROR_QUIET
+		execute_process(COMMAND "${BAEL_HAXELIB_EXECUTABLE}" path nipa
+			RESULT_VARIABLE _BAEL_NIPA_RESULT OUTPUT_QUIET ERROR_QUIET
 		)
-		if(_BAEL_HEAPS_RESULT EQUAL 0)
+		if(_BAEL_NIPA_RESULT EQUAL 0)
 			add_test(NAME bael_opengl_readback_lifecycle
 				COMMAND "${BAEL_HAXE_EXECUTABLE}" --cwd "${BAEL_SOURCE_DIR}" workspace.hxml
-					-lib heaps -cp "${CMAKE_CURRENT_SOURCE_DIR}"
+					-lib nipa -cp "${CMAKE_CURRENT_SOURCE_DIR}"
 					--run OpenGLReadbackTest
 			)
 			set_tests_properties(bael_opengl_readback_lifecycle PROPERTIES

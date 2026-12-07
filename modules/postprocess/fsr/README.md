@@ -82,7 +82,7 @@ Unregister UI resources before disposing their textures. Destroy the
 frame-generation context, destroy the swapchain context, detach the renderer's
 swapchain, release its proxy with `releaseSwapChain()`, then shut down FSR.
 
-Heaps exposes these features through `engine.driver.upscaling` and the types in
+Nipa exposes these features through `engine.driver.upscaling` and the types in
 `h3d.impl.Upscaling`. Configure `Upscaling.UPSCALER` and
 `Upscaling.FRAME_GEN_PROVIDER` before creating the engine; the providers can be
 selected independently. Choose `BackBuffer`, `HudLess`, or `UITexture` with

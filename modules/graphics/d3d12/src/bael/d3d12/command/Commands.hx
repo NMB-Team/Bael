@@ -132,7 +132,7 @@ abstract CommandList(Dx12Resource) {
 
 	public function rsSetScissorRects(count:Int, rects:Rect) {}
 
-	#if heaps_debug_events
+	#if nipa_debug_events
 	@:hlNative("bael", "d3d12_command_list_pix_begin_event")
 	public function pixBeginEvent(color:haxe.Int64, formatString:hl.Bytes) {}
 

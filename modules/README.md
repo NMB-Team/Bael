@@ -62,13 +62,13 @@ be polled by kernels already running. The scheduler drains and joins at
 shutdown. Worker code can borrow pinned pointer-free bytes for a synchronous
 call. MintaVM objects and SDL events stay on their owning threads.
 
-Heaps builds can opt into DXT asset conversion with `-D heaps_native_jobs`.
-`NMB_JOB_WORKERS` controls the pool size. Bael limits it to the available
+Nipa builds can opt into DXT asset conversion with `-D nipa_native_jobs`.
+`BAEL_JOB_WORKERS` controls the pool size. Bael limits it to the available
 logical CPUs minus the caller. The experimental rotated sprite kernel has
-a separate `-D heaps_native_sprite_jobs` build define.
-Large Heaps Worlds can opt into native frustum culling with
-`-D heaps_native_world_culling`. The same worker setting is shared
-with the other native workloads. Heaps owns the culling snapshot and
+a separate `-D nipa_native_sprite_jobs` build define.
+Large Nipa Worlds can opt into native frustum culling with
+`-D nipa_native_world_culling`. The same worker setting is shared
+with the other native workloads. Nipa owns the culling snapshot and
 applies visibility after the workers join.
 
 In Haxe, platform-only code uses `platform/src` and `graphics/common/src`.

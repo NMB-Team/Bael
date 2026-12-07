@@ -81,7 +81,7 @@ after initialization to merge consecutive pending motions for the same window, m
 and button state. Event Watch continues to receive every supported event.
 Call `Platform.quit()` on the SDL main thread after Event Watch callbacks and
 native event producers have returned.
-In heaps-nmb, `hxd.Window.addEventWatchListener()` exposes native BAEL events for
+In Nipa, `hxd.Window.addEventWatchListener()` exposes native BAEL events for
 that window, while existing event targets retain synchronous delivery.
 
 `Platform`, `Window`, `Event`, `EventType`, and `GraphicsDriver` are in
