@@ -310,6 +310,9 @@ binaries and SDK runtime files together. Optional allocator tests follow
 
 ## Standalone build
 
+`BAEL_MINTA_ROOT` points to the MintaVM checkout. Public headers are read from
+its `include/` directory.
+
 ```sh
 cmake --preset "SEE CMakePresets.json" --fresh \
   -DBAEL_MINTA_ROOT=/path/to/minta \

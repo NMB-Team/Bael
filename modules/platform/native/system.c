@@ -1,6 +1,7 @@
 #include "platform_internal.h"
 
 #if defined(SDL_PLATFORM_WIN32)
+#undef _GUID
 #include <windows.h>
 #elif defined(__APPLE__)
 #include <sys/sysctl.h>

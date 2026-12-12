@@ -1,6 +1,7 @@
 #include "platform_internal.h"
 
 #ifdef HL_WIN_DESKTOP
+#undef _GUID
 #include <windows.h>
 #endif
 

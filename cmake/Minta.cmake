@@ -10,13 +10,14 @@ function(bael_resolve_minta)
 		message(FATAL_ERROR "BAEL_MINTA_ROOT is required for a standalone build.")
 	endif()
 
+	unset(BAEL_MINTA_INCLUDE_DIR CACHE)
 	find_path(BAEL_MINTA_INCLUDE_DIR
 		NAMES hl.h
-		HINTS "${BAEL_MINTA_ROOT}/src"
+		HINTS "${BAEL_MINTA_ROOT}/include"
 		NO_DEFAULT_PATH
 	)
 	if(NOT BAEL_MINTA_INCLUDE_DIR)
-		message(FATAL_ERROR "MintaVM headers were not found. Set BAEL_MINTA_ROOT to a MintaVM checkout containing src/hl.h.")
+		message(FATAL_ERROR "MintaVM headers were not found. Set BAEL_MINTA_ROOT to a MintaVM checkout containing include/hl.h.")
 	endif()
 
 	if(NOT BAEL_MINTA_LIBRARY)

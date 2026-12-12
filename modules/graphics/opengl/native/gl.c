@@ -1,5 +1,4 @@
 #define HL_NAME(n) bael_opengl_##n
-#include "hlsystem.h"
 #include <hl.h>
 #include "native_window.h"
 
@@ -12,6 +11,8 @@
 #define glDispatchCompute(...) hl_error("Not supported on OSX")
 #define glMemoryBarrier(...) hl_error("Not supported on OSX")
 #elif defined(_WIN32)
+#undef _GUID
+#include <windows.h>
 #include <GL/gl.h>
 #include <GL/glext.h>
 #elif defined(HL_CONSOLE)

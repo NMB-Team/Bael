@@ -1,7 +1,8 @@
-#include "hlsystem.h"
+#include <hl.h>
+#undef _GUID
+#include <windows.h>
 #include <GL/gl.h>
 #include <GL/glext.h>
-#include <windows.h>
 #include "native_window.h"
 #include <string.h>
 #include <stdio.h>

@@ -3,6 +3,8 @@
 #include <float.h>
 
 #ifdef HL_WIN_DESKTOP
+#undef _GUID
+#include <windows.h>
 #include "windows/borderless.h"
 #include "windows/icon.h"
 #include "windows/theme.h"
