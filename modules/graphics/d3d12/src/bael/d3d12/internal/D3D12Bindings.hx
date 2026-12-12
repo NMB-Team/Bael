@@ -95,6 +95,10 @@ class D3D12Bindings {
 
 	public static function setSwapChain(swapChain:SwapChain) {}
 
+	public static function releaseSwapChain():Int {
+		return 0;
+	}
+
 	public static function flushMessages() {}
 
 	public static function suppressDebugMessages(filter:InfoQueueFilter):Void {}
