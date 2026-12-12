@@ -883,8 +883,9 @@ HL_PRIM void HL_NAME(resize)(ID3D12CommandQueue* directQueue, int width, int hei
 		if (!swapchain)
 			CHKERR(E_INVALIDARG);
 
-		swapchain->QueryInterface(IID_PPV_ARGS(&drv->swapchain));
-		drv->swapchain->SetMaximumFrameLatency(1);
+		HRESULT result = swapchain->QueryInterface(IID_PPV_ARGS(&drv->swapchain));
+		swapchain->Release();
+		CHKERR(result);
 		drv->factory->MakeWindowAssociation(drv->wnd, DXGI_MWA_NO_ALT_ENTER);
 	}
 #else
@@ -1499,7 +1500,7 @@ HL_PRIM int64 HL_NAME(fence_get_completed_value)(ID3D12Fence* fence) {
 }
 
 HL_PRIM void HL_NAME(fence_set_event)(ID3D12Fence* fence, int64 value, HANDLE event) {
-	fence->SetEventOnCompletion(value, event);
+	CHKERR(fence->SetEventOnCompletion(value, event));
 }
 
 HL_PRIM HANDLE HL_NAME(waitevent_create)(bool initState) {
@@ -1548,11 +1549,11 @@ HL_PRIM void HL_NAME(command_queue_execute_command_lists)(ID3D12CommandQueue* q,
 }
 
 HL_PRIM void HL_NAME(command_queue_signal)(ID3D12CommandQueue* q, ID3D12Fence* fence, int64 value) {
-	q->Signal(fence, value);
+	CHKERR(q->Signal(fence, value));
 }
 
 HL_PRIM void HL_NAME(command_queue_wait)(ID3D12CommandQueue* q, ID3D12Fence* fence, int64 value) {
-	q->Wait(fence, value);
+	CHKERR(q->Wait(fence, value));
 }
 
 HL_PRIM void HL_NAME(command_queue_present)(ID3D12CommandQueue* q, int interval) {
