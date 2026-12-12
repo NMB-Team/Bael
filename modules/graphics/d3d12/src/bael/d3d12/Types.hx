@@ -1,6 +1,7 @@
 package bael.d3d12;
 
 import haxe.Int64;
+
 import bael.internal.NativeCast;
 import bael.postprocess.NativeHandle;
 

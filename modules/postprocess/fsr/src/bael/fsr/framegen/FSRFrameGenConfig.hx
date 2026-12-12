@@ -18,6 +18,6 @@ class FSRFrameGenConfig {
 	public var enabled:Bool;
 	public var allowAsyncWorkloads:Bool;
 	public var onlyPresentGenerated:Bool;
-	public function new() {
-	}
+
+	public function new() {}
 }

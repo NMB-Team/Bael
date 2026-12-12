@@ -57,8 +57,7 @@ abstract Surface(SurfacePtr) {
 					redMask = 0xFF0000;
 					blueMask = 0xFF;
 				} else {
-					if (size < 40 || frame.getInt32(0) != 40 || frame.getInt32(4) != width
-						|| frame.getInt32(8) != height * 2 || frame.getUInt16(12) != 1 || frame.getInt32(16) != 0)
+					if (size < 40 || frame.getInt32(0) != 40 || frame.getInt32(4) != width || frame.getInt32(8) != height * 2 || frame.getUInt16(12) != 1 || frame.getInt32(16) != 0)
 						throw "Unsupported ICO bitmap header";
 
 					final bits = frame.getUInt16(14);

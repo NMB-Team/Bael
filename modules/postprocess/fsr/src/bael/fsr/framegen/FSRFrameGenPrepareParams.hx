@@ -35,6 +35,6 @@ class FSRFrameGenPrepareParams {
 	public var frameID:Int;
 	public var flags:Int;
 	public var reset:Bool;
-	public function new() {
-	}
+
+	public function new() {}
 }

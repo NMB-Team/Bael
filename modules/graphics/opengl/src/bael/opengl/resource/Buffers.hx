@@ -37,10 +37,14 @@ class Buffers {
 	public static function getBufferSubData(target:Int, offset:Int, data:hl.Bytes, srcOffset:Int, srcLength:Int) {}
 
 	@:noCompletion
-	public static function startBufferReadback(context:bael.opengl.internal.OpenGLBindings.ContextHandle, source:Buffer, offset:Int, size:Int):Readback { return null; }
+	public static function startBufferReadback(context:bael.opengl.internal.OpenGLBindings.ContextHandle, source:Buffer, offset:Int, size:Int):Readback {
+		return null;
+	}
 
 	@:noCompletion
-	public static function pollBufferReadback(request:Readback, data:hl.Bytes, offset:Int):Int { return 0; }
+	public static function pollBufferReadback(request:Readback, data:hl.Bytes, offset:Int):Int {
+		return 0;
+	}
 
 	@:noCompletion
 	public static function cancelBufferReadback(request:Readback):Void {}

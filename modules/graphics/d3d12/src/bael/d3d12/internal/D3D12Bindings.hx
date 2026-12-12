@@ -164,8 +164,7 @@ class D3D12Bindings {
 		return null;
 	}
 
-	public static function getResourceTiling(res:GpuResource, numTilesForEntireResource:hl.Ref<Int>, packedMipDesc:PackedMipInfo,
-		standardTileShapeForNonPackedMips:TileShape, numSubresourceTilings:hl.Ref<Int>, firstSubresourceTilingToGet:Int,
+	public static function getResourceTiling(res:GpuResource, numTilesForEntireResource:hl.Ref<Int>, packedMipDesc:PackedMipInfo, standardTileShapeForNonPackedMips:TileShape, numSubresourceTilings:hl.Ref<Int>, firstSubresourceTilingToGet:Int,
 		subresourceTilingsForNonPackedMips:hl.CArray<SubresourceTiling>):Void {}
 
 	public static function createPlacedResource(heap:Heap, offset:Int64, desc:ResourceDesc, initialState:ResourceState, clearValue:ClearValue):GpuResource {

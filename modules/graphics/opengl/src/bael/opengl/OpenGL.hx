@@ -17,10 +17,11 @@ class OpenGL {
 	public static inline final ES_PROFILE = 1 << 3;
 
 	var failed:Bool = false;
-	var readbackCancels:Array<Void->Void> = [];
+	var readbackCancels:Array<Void -> Void> = [];
 
 	function cancelReadbacks():Void {
-		while (readbackCancels.length > 0) readbackCancels.pop()();
+		while (readbackCancels.length > 0)
+			readbackCancels.pop()();
 	}
 
 	public var presentMode(default, null):Null<PresentMode>;
@@ -136,7 +137,8 @@ class OpenGL {
 	}
 
 	public function makeCurrent():Void {
-		if (failed) throw "OpenGL context previously failed; recovery is not implemented";
+		if (failed)
+			throw "OpenGL context previously failed; recovery is not implemented";
 		if (handle == null || !OpenGLBindings.makeCurrent(window.nativeHandle, handle)) {
 			failed = true;
 			cancelReadbacks();
@@ -148,7 +150,8 @@ class OpenGL {
 		if (handle == null)
 			throw "OpenGL context has been destroyed";
 
-		if (failed) throw "OpenGL context previously failed; recovery is not implemented";
+		if (failed)
+			throw "OpenGL context previously failed; recovery is not implemented";
 		if (!OpenGLBindings.swapWindow(window.nativeHandle)) {
 			failed = true;
 			cancelReadbacks();

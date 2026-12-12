@@ -1,6 +1,7 @@
 package bael;
 
 import haxe.Int64;
+
 import bael.input.PenAxis;
 import bael.input.PenInputFlags;
 import bael.window.WindowStateChange;
@@ -37,20 +38,27 @@ class Event {
 
 	public var touchId:Int64;
 	public var fingerId:Int64;
+
 	/** Normalized touch coordinates, movement and pressure. **/
 	public var touchX:Float;
+
 	public var touchY:Float;
 	public var touchDX:Float;
 	public var touchDY:Float;
 	public var pressure:Float;
 	public var penId:Int;
 	public var penState:PenInputFlags;
+
 	/** Pen coordinates in window units; valid for motion, tip, button and axis events. **/
 	public var penX:Float;
+
 	public var penY:Float;
+
 	/** The changed axis and its value, valid only for PenAxis events. **/
 	public var penAxis:PenAxis;
+
 	public var penValue:Float;
+
 	/** Whether the eraser tip is used, valid only for PenDown and PenUp. **/
 	public var penEraser:Bool;
 

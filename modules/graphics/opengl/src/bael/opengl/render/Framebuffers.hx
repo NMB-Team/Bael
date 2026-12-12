@@ -13,7 +13,9 @@ class Framebuffers {
 		return null;
 	}
 
-	public static function checkFramebufferStatus(target:Int):Int { return 0; }
+	public static function checkFramebufferStatus(target:Int):Int {
+		return 0;
+	}
 
 	public static function bindFramebuffer(target:Int, f:Framebuffer) {}
 

@@ -1,5 +1,6 @@
 import haxe.Int64;
 import haxe.atomic.AtomicInt;
+
 import bael.Platform;
 import bael.Event;
 import bael.EventType;
@@ -10,6 +11,7 @@ import bael.input.Pen;
 import bael.input.PenDeviceType;
 import bael.input.PenAxis as Axis;
 import bael.input.PenInputFlags;
+
 import sys.thread.Thread;
 
 @:hlNative("bael")
@@ -74,15 +76,26 @@ class InputEventsTest {
 			throw "Pen axis event was not delivered";
 		if (event.windowId != 8 || event.penId != 0xf1234567 || event.penX != 12.25 || event.penY != 34.5 || event.penAxis != Axis.TiltX || event.penValue != -45.5)
 			throw "Pen fields do not match the native layout";
-		if (!event.penState.has(PenInputFlags.Down | PenInputFlags.EraserTip | PenInputFlags.InProximity) || event.penState.has(PenInputFlags.Button1))
+		if (!event.penState.has(PenInputFlags.Down | PenInputFlags.EraserTip | PenInputFlags.InProximity)
+			|| event.penState.has(PenInputFlags.Button1))
 			throw "Pen input flags lost bits across the native boundary";
 
 		checkQueue(event);
 	}
 
 	static function checkQueue(event:Event):Void {
-		final first = Window.create({title: "First event test window", width: 64, height: 64, visible: false});
-		final second = Window.create({title: "Second event test window", width: 64, height: 64, visible: false});
+		final first = Window.create({
+			title: "First event test window",
+			width: 64,
+			height: 64,
+			visible: false
+		});
+		final second = Window.create({
+			title: "Second event test window",
+			width: 64,
+			height: 64,
+			visible: false
+		});
 		final firstId = first.id;
 		final secondId = second.id;
 		while (Platform.pollEvent(event)) {}
@@ -130,14 +143,18 @@ class InputEventsTest {
 			}
 		}
 		hl.Gc.major();
-		if (input == null || drop == null || (@:privateAccess String.fromUCS2(input)) != "café" ||
-			(@:privateAccess String.fromUTF8(drop)) != "café")
+		if (input == null
+			|| drop == null
+			|| (@:privateAccess String.fromUCS2(input)) != "café" || (@:privateAccess String.fromUTF8(drop)) != "café")
 			throw "Polling did not preserve text and drop payload lifetimes";
-		if (watched[0].inputChar == input || watched[1].dropFile == drop ||
-			textTimestamp == 0 || dropTimestamp < textTimestamp ||
-			watched[0].timestamp != textTimestamp || watched[1].timestamp != dropTimestamp ||
-			(@:privateAccess String.fromUCS2(watched[0].inputChar)) != "café" ||
-			(@:privateAccess String.fromUTF8(watched[1].dropFile)) != "café")
+		if (watched[0].inputChar == input
+			|| watched[1].dropFile == drop
+			|| textTimestamp == 0
+			|| dropTimestamp < textTimestamp
+			|| watched[0].timestamp != textTimestamp
+			|| watched[1].timestamp != dropTimestamp
+			|| (@:privateAccess String.fromUCS2(watched[0].inputChar)) != "café"
+				|| (@:privateAccess String.fromUTF8(watched[1].dropFile)) != "café")
 			throw "Event Watch did not retain independent text and drop payloads";
 
 		final controller = InputEventsTestBindings.testHotplug();
@@ -148,8 +165,10 @@ class InputEventsTest {
 			if (event.reference == controller)
 				hotplug.push(event.type);
 		}
-		if (hotplug.indexOf(JoystickAdded) < 0 || hotplug.indexOf(JoystickAdded) >= hotplug.indexOf(JoystickRemoved) ||
-			hotplug.indexOf(GamepadAdded) < 0 || hotplug.indexOf(GamepadAdded) >= hotplug.indexOf(GamepadRemoved))
+		if (hotplug.indexOf(JoystickAdded) < 0
+			|| hotplug.indexOf(JoystickAdded) >= hotplug.indexOf(JoystickRemoved)
+			|| hotplug.indexOf(GamepadAdded) < 0
+			|| hotplug.indexOf(GamepadAdded) >= hotplug.indexOf(GamepadRemoved))
 			throw "Controller hotplug was lost or reordered";
 
 		checkConcurrent(event, firstId, secondId);
@@ -157,11 +176,13 @@ class InputEventsTest {
 		checkReentrancy(event, firstId);
 
 		Platform.setMouseMotionCoalescing(true);
-		if (InputEventsTestBindings.testPushMotion(firstId, 2, 10) != 2 ||
-			InputEventsTestBindings.testPushMotion(secondId, 2, 20) != 2)
+		if (InputEventsTestBindings.testPushMotion(firstId, 2, 10) != 2 || InputEventsTestBindings.testPushMotion(secondId, 2, 20) != 2)
 			throw "Could not queue coalescing workload";
-		if (!Platform.pollEvent(event) || event.windowId != firstId || event.mouseX != 11 ||
-			event.mouseXRel != -2 || event.mouseYRel != 4)
+		if (!Platform.pollEvent(event)
+			|| event.windowId != firstId
+			|| event.mouseX != 11
+			|| event.mouseXRel != -2
+			|| event.mouseYRel != 4)
 			throw "Coalescing changed first window motion";
 		if (!Platform.pollEvent(event) || event.windowId != secondId || event.mouseX != 21)
 			throw "Coalescing crossed a window boundary";
@@ -261,8 +282,7 @@ class InputEventsTest {
 				throw error;
 			rejected = true;
 		}
-		if (!rejected || !Platform.pollEvent(event) || event.windowId != window ||
-			event.mouseX != 31 || event.timestamp < nested.timestamp)
+		if (!rejected || !Platform.pollEvent(event) || event.windowId != window || event.mouseX != 31 || event.timestamp < nested.timestamp)
 			throw new haxe.Exception("Reentrant shutdown damaged the pending queue");
 		while (Platform.pollEvent(event)) {}
 	}

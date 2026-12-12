@@ -1,6 +1,7 @@
 import bael.Window;
 import bael.window.WindowFlags;
 import bael.window.WindowFlags.*;
+
 import haxe.Int64;
 
 @:hlNative("bael")

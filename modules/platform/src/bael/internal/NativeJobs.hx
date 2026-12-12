@@ -24,11 +24,12 @@ class NativeJobs {
 	}
 
 	@:hlNative("bael", "world_cull_kernels")
-	static function worldCullKernels():Int { return 1; }
+	static function worldCullKernels():Int {
+		return 1;
+	}
 
 	@:hlNative("bael", "cull_world_boxes_soa")
-	static function cullWorldBoxesSoa(bytes:hl.Bytes, length:Int, count:Int, checkNearFar:Bool,
-		workers:Int, implementation:Int):Bool {
+	static function cullWorldBoxesSoa(bytes:hl.Bytes, length:Int, count:Int, checkNearFar:Bool, workers:Int, implementation:Int):Bool {
 		return false;
 	}
 
@@ -38,8 +39,7 @@ class NativeJobs {
 	}
 
 	@:hlNative("bael", "decode_dxt_jobs")
-	static function decodeDxt(input:hl.Bytes, length:Int, offset:Int, output:hl.Bytes, outputLength:Int,
-		width:Int, height:Int, format:Int, workers:Int):Bool {
+	static function decodeDxt(input:hl.Bytes, length:Int, offset:Int, output:hl.Bytes, outputLength:Int, width:Int, height:Int, format:Int, workers:Int):Bool {
 		return false;
 	}
 }

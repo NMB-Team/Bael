@@ -93,7 +93,8 @@ class SpirvBlockVariable {
 		typeName = Reflect.field(value, "typeName");
 		numeric = new SpirvNumericTraits(value);
 		members = [
-			for (member in (Reflect.field(value, "members") : Array<Dynamic>)) new SpirvBlockVariable(member)
+			for (member in (Reflect.field(value, "members") : Array<Dynamic>))
+				new SpirvBlockVariable(member)
 		];
 	}
 
@@ -138,7 +139,8 @@ class SpirvDescriptorBinding {
 		imageSampled = integer(value, "imageSampled");
 		imageFormat = integer(value, "imageFormat");
 		arrayDimensions = [
-			for (dimension in (Reflect.field(value, "arrayDimensions") : Array<Dynamic>)) Std.int(dimension)
+			for (dimension in (Reflect.field(value, "arrayDimensions") : Array<Dynamic>))
+				Std.int(dimension)
 		];
 		block = new SpirvBlockVariable(Reflect.field(value, "block"));
 	}
@@ -155,7 +157,8 @@ class SpirvDescriptorSet {
 	public function new(value:Dynamic) {
 		set = Std.int(Reflect.field(value, "set"));
 		bindings = [
-			for (binding in (Reflect.field(value, "bindings") : Array<Dynamic>)) new SpirvDescriptorBinding(binding)
+			for (binding in (Reflect.field(value, "bindings") : Array<Dynamic>))
+				new SpirvDescriptorBinding(binding)
 		];
 	}
 }
@@ -207,16 +210,20 @@ class SpirvReflection {
 		shaderStage = Std.int(Reflect.field(value, "shaderStage"));
 		localSize = new SpirvLocalSize(Reflect.field(value, "localSize"));
 		descriptorSets = [
-			for (set in (Reflect.field(value, "descriptorSets") : Array<Dynamic>)) new SpirvDescriptorSet(set)
+			for (set in (Reflect.field(value, "descriptorSets") : Array<Dynamic>))
+				new SpirvDescriptorSet(set)
 		];
 		pushConstantBlocks = [
-			for (block in (Reflect.field(value, "pushConstantBlocks") : Array<Dynamic>)) new SpirvBlockVariable(block)
+			for (block in (Reflect.field(value, "pushConstantBlocks") : Array<Dynamic>))
+				new SpirvBlockVariable(block)
 		];
 		inputs = [
-			for (input in (Reflect.field(value, "inputs") : Array<Dynamic>)) new SpirvInterfaceVariable(input)
+			for (input in (Reflect.field(value, "inputs") : Array<Dynamic>))
+				new SpirvInterfaceVariable(input)
 		];
 		outputs = [
-			for (output in (Reflect.field(value, "outputs") : Array<Dynamic>)) new SpirvInterfaceVariable(output)
+			for (output in (Reflect.field(value, "outputs") : Array<Dynamic>))
+				new SpirvInterfaceVariable(output)
 		];
 	}
 

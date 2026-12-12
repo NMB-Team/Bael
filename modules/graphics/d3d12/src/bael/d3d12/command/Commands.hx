@@ -106,21 +106,22 @@ abstract CommandList(Dx12Resource) {
 
 	public function drawIndexedInstanced(indexCountPerInstance:Int, instanceCount:Int, startIndexLocation:Int, baseVertexLocation:Int, startInstanceLocation:Int) {}
 
-	public function drawIndexedRanges(words:hl.NativeArray<Int>, count:Int, indexLimit:Int):Bool return false;
+	public function drawIndexedRanges(words:hl.NativeArray<Int>, count:Int, indexLimit:Int):Bool
+		return false;
 
-	public inline function submitIndexed(stream:bael.IndexedCommandStream, pipeline:PipelineState, index:IndexBufferView,
-		barriers:hl.CArray<ResourceBarrier>, barrierCount:Int) {
+	public inline function submitIndexed(stream:bael.IndexedCommandStream, pipeline:PipelineState, index:IndexBufferView, barriers:hl.CArray<ResourceBarrier>, barrierCount:Int) {
 		if (barrierCount < 0 || (barrierCount > 0 && (barriers == null || barrierCount > indexedBarrierLength(barriers))))
 			throw "Invalid D3D12 indexed command barrier count";
 		if (!submitIndexedWords(@:privateAccess stream.words, @:privateAccess stream.used, pipeline, index, barriers, barrierCount))
 			throw "Invalid D3D12 indexed command stream";
 	}
 
-	function submitIndexedWords(words:hl.NativeArray<Int>, used:Int, pipeline:PipelineState, index:IndexBufferView,
-		barriers:hl.CArray<ResourceBarrier>, barrierCount:Int):Bool return false;
+	function submitIndexedWords(words:hl.NativeArray<Int>, used:Int, pipeline:PipelineState, index:IndexBufferView, barriers:hl.CArray<ResourceBarrier>, barrierCount:Int):Bool
+		return false;
 
 	@:hlNative("?std", "carray_length")
-	static function indexedBarrierLength(barriers:hl.CArray<ResourceBarrier>):Int return 0;
+	static function indexedBarrierLength(barriers:hl.CArray<ResourceBarrier>):Int
+		return 0;
 
 	public function executeIndirect(sign:CommandSignature, maxCommandCount:Int, args:Dx12Resource, argsOffset:Int64, count:Dx12Resource, countOffset:Int64) {}
 
@@ -202,10 +203,8 @@ abstract CommandQueue(Dx12Resource) {
 		return 0;
 	}
 
-	public function updateTileMappings(res:GpuResource, numResourceRegions:Int,
-		resourceRegionStartCoordinates:hl.CArray<TiledResourceCoordinate>, resourceRegionSizes:hl.CArray<TileRegionSize>, heap:Heap,
-		numRanges:Int, rangeFlags:hl.BytesAccess<TileRangeFlags>, heapRangeStartOffsets:hl.BytesAccess<Int>,
-		rangeTileCounts:hl.BytesAccess<Int>, flags:TileMappingFlags) {}
+	public function updateTileMappings(res:GpuResource, numResourceRegions:Int, resourceRegionStartCoordinates:hl.CArray<TiledResourceCoordinate>, resourceRegionSizes:hl.CArray<TileRegionSize>, heap:Heap, numRanges:Int,
+		rangeFlags:hl.BytesAccess<TileRangeFlags>, heapRangeStartOffsets:hl.BytesAccess<Int>, rangeTileCounts:hl.BytesAccess<Int>, flags:TileMappingFlags) {}
 
 	static function create(type:CommandListType):Dx12Resource {
 		return null;
