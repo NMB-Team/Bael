@@ -1263,6 +1263,15 @@ HL_PRIM bool HL_NAME(query_feature_support)(D3D12_FEATURE feature, void* data, i
 	return SUCCEEDED(static_driver->device->CheckFeatureSupport(feature, data, dataSize));
 }
 
+HL_PRIM bool HL_NAME(supports_direct_descriptor_indexing)() {
+	D3D12_FEATURE_DATA_SHADER_MODEL shader_model = {D3D_SHADER_MODEL_6_6};
+	D3D12_FEATURE_DATA_D3D12_OPTIONS options = {};
+	return SUCCEEDED(static_driver->device->CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL, &shader_model, sizeof(shader_model)))
+		&& shader_model.HighestShaderModel >= D3D_SHADER_MODEL_6_6
+		&& SUCCEEDED(static_driver->device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS, &options, sizeof(options)))
+		&& options.ResourceBindingTier >= D3D12_RESOURCE_BINDING_TIER_3;
+}
+
 HL_PRIM void HL_NAME(check_feature_support)(D3D12_FEATURE feature, void* data, int dataSize) {
 	HL_NAME(query_feature_support)(feature, data, dataSize);
 }
@@ -1290,6 +1299,7 @@ DEFINE_PRIM(_BOOL, update_sub_resource, _RES _RES _RES _I64 _I32 _I32 _STRUCT);
 DEFINE_PRIM(_VOID, get_copyable_footprints, _STRUCT _I32 _I32 _I64 _STRUCT _BYTES _BYTES _BYTES);
 DEFINE_PRIM(_VOID, copy_descriptors_simple, _I32 _I64 _I64 _I32);
 DEFINE_PRIM(_VOID, check_feature_support, _I32 _BYTES _I32);
+DEFINE_PRIM(_BOOL, supports_direct_descriptor_indexing, _NO_ARG);
 DEFINE_PRIM(_BOOL, query_feature_support, _I32 _BYTES _I32);
 
 // ---- SHADERS

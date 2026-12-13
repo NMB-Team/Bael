@@ -83,6 +83,15 @@ class MetalNative {
 
 	public static function dispose_texture(texture:MetalHandle):Void {}
 
+	public static function supports_texture_arguments():Bool return false;
+
+	public static function acquire_texture_arguments(command:MetalHandle):MetalHandle return null;
+
+	public static function bind_texture_arguments(encoder:MetalHandle, table:MetalHandle):Void {}
+
+	public static function use_texture_argument(encoder:MetalHandle, table:MetalHandle, texture:MetalHandle, sampler:MetalHandle,
+		imageIndex:Int, samplerIndex:Int, version:hl.I64):Void {}
+
 	// Sampler state management
 	public static function create_sampler_state(minFilter:Int, magFilter:Int, mipFilter:Int, wrapS:Int, wrapT:Int):MetalHandle {
 		return null;

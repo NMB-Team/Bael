@@ -187,6 +187,10 @@ abstract VkCommandBuffer(hl.Abstract<"vk_command_buffer">) {
 
 	public function copyBuffer2(src:VkBuffer, dst:VkBuffer, srcOffset:hl.I64, dstOffset:hl.I64, size:hl.I64) {}
 
+	// up to 128 disjoint destination ranges as int32 byte offset and length pairs
+	// source spans are consecutive starting at srcOffset
+	public function copyBufferRanges(src:VkBuffer, dst:VkBuffer, srcOffset:hl.I64, count:Int, ranges:hl.Bytes) {}
+
 	public function bufferBarrier2(buffer:VkBuffer, offset:hl.I64, size:hl.I64, srcStageMask:hl.I64, srcAccessMask:hl.I64, dstStageMask:hl.I64, dstAccessMask:hl.I64) {}
 
 	public function imageBarrier2(image:VkImage, aspectMask:haxe.EnumFlags<VkImageAspectFlag>, baseMipLevel:Int, levelCount:Int, baseArrayLayer:Int, layerCount:Int, oldLayout:VkImageLayout, newLayout:VkImageLayout, srcStageMask:hl.I64,

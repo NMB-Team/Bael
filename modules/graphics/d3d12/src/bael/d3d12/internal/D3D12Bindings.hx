@@ -194,6 +194,10 @@ class D3D12Bindings {
 		return false;
 	}
 
+	public static function supportsDirectDescriptorIndexing():Bool {
+		return false;
+	}
+
 	public static function getDeviceName() {
 		return @:privateAccess String.fromUCS2(dxGetDeviceName());
 	}

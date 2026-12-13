@@ -135,6 +135,11 @@
 #define glMultiDrawElementsIndirect (gl_state()->glMultiDrawElementsIndirect)
 #define glMultiDrawElementsIndirectCountARB (gl_state()->glMultiDrawElementsIndirectCountARB)
 #define glCopyImageSubData (gl_state()->glCopyImageSubData)
+#define glTextureView (gl_state()->glTextureView)
+#define glGetTextureHandleARB (gl_state()->glGetTextureHandleARB)
+#define glMakeTextureHandleResidentARB (gl_state()->glMakeTextureHandleResidentARB)
+#define glMakeTextureHandleNonResidentARB (gl_state()->glMakeTextureHandleNonResidentARB)
+#define glIsTextureHandleResidentARB (gl_state()->glIsTextureHandleResidentARB)
 #define glColorMaski (gl_state()->glColorMaski)
 
 #define glTexStorage2D (gl_state()->glTexStorage2D)

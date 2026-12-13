@@ -100,6 +100,8 @@ struct metal_context {
 
     // Depth-stencil state cache
     void *depthStencilStateCache;     // NSMutableDictionary*
+    void *textureArgumentEncoder;
+    void *textureArgumentPool;
 };
 
 // Global context

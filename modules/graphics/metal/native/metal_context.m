@@ -324,6 +324,8 @@ void metal_shutdown_context(void) {
                 ctx->metalView = NULL;
             }
 
+            if (ctx->textureArgumentEncoder != NULL) CFRelease(ctx->textureArgumentEncoder);
+            if (ctx->textureArgumentPool != NULL) CFRelease(ctx->textureArgumentPool);
             for (NSUInteger i = 0; i < ctx->bufferPoolCount; i++)
                 CFRelease(ctx->bufferPool[i]);
             for (NSUInteger i = 0; i < ctx->texturePoolCount; i++)

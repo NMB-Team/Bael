@@ -700,6 +700,64 @@ HL_PRIM vdynamic* HL_NAME(gl_create_texture)() {
 	return alloc_i32(t);
 }
 
+HL_PRIM bool HL_NAME(gl_supports_bindless_textures)() {
+#ifdef HL_GL_DYNAMIC_IMPORTS
+	return gl_version_at_least(403, 0) && !gl_state()->is_es
+		&& glTextureView && glTexStorage2D && glGetTextureHandleARB && glMakeTextureHandleResidentARB
+		&& glMakeTextureHandleNonResidentARB && glIsTextureHandleResidentARB && glFenceSync && glClientWaitSync && glDeleteSync
+		&& gl_extension("GL_ARB_bindless_texture") && gl_extension("GL_NV_gpu_shader5");
+#else
+	return false;
+#endif
+}
+
+HL_PRIM vdynamic* HL_NAME(gl_create_texture_view_2d)(vdynamic* src, int format, int first_mip, int levels) {
+#ifdef HL_GL_DYNAMIC_IMPORTS
+	GLuint view = 0;
+	glGenTextures(1, &view);
+	glTextureView(view, GL_TEXTURE_2D, ZIDX(src), format, first_mip, levels, 0, 1);
+	return alloc_i32(view);
+#else
+	return NULL;
+#endif
+}
+
+HL_PRIM int64 HL_NAME(gl_make_texture_resident)(vdynamic* view) {
+#ifdef HL_GL_DYNAMIC_IMPORTS
+	GLuint64 handle = glGetTextureHandleARB(ZIDX(view));
+	if (handle == 0) return 0;
+	glMakeTextureHandleResidentARB(handle);
+	return glIsTextureHandleResidentARB(handle) ? (int64)handle : 0;
+#else
+	return 0;
+#endif
+}
+
+HL_PRIM void HL_NAME(gl_make_texture_non_resident)(int64 handle) {
+#ifdef HL_GL_DYNAMIC_IMPORTS
+	glMakeTextureHandleNonResidentARB((GLuint64)handle);
+#endif
+}
+
+HL_PRIM void* HL_NAME(gl_create_texture_retirement_fence)() {
+#ifdef HL_GL_DYNAMIC_IMPORTS
+	return glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+#else
+	return NULL;
+#endif
+}
+
+HL_PRIM bool HL_NAME(gl_complete_texture_retirement_fence)(void* fence, bool wait) {
+#ifdef HL_GL_DYNAMIC_IMPORTS
+	GLenum result = glClientWaitSync(fence, wait ? GL_SYNC_FLUSH_COMMANDS_BIT : 0, wait ? GL_TIMEOUT_IGNORED : 0);
+	if (result != GL_ALREADY_SIGNALED && result != GL_CONDITION_SATISFIED) return false;
+	glDeleteSync(fence);
+	return true;
+#else
+	return false;
+#endif
+}
+
 HL_PRIM void HL_NAME(gl_active_texture)(int t) {
 	glActiveTexture(t);
 }
@@ -1581,6 +1639,12 @@ DEFINE_PRIM(_BYTES, gl_get_shader_info_bytes, _NULL(_I32));
 DEFINE_PRIM(_DYN, gl_get_shader_parameter, _NULL(_I32) _I32);
 DEFINE_PRIM(_VOID, gl_delete_shader, _NULL(_I32));
 DEFINE_PRIM(_NULL(_I32), gl_create_texture, _NO_ARG);
+DEFINE_PRIM(_BOOL, gl_supports_bindless_textures, _NO_ARG);
+DEFINE_PRIM(_NULL(_I32), gl_create_texture_view_2d, _NULL(_I32) _I32 _I32 _I32);
+DEFINE_PRIM(_I64, gl_make_texture_resident, _NULL(_I32));
+DEFINE_PRIM(_VOID, gl_make_texture_non_resident, _I64);
+DEFINE_PRIM(_ABSTRACT(gl_texture_fence), gl_create_texture_retirement_fence, _NO_ARG);
+DEFINE_PRIM(_BOOL, gl_complete_texture_retirement_fence, _ABSTRACT(gl_texture_fence) _BOOL);
 DEFINE_PRIM(_VOID, gl_active_texture, _I32);
 DEFINE_PRIM(_VOID, gl_bind_texture, _I32 _NULL(_I32));
 DEFINE_PRIM(_VOID, gl_tex_parameteri, _I32 _I32 _I32);

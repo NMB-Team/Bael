@@ -3956,6 +3956,35 @@ HL_PRIM void HL_NAME(vk_copy_buffer2)(VkCommandBuffer command, VkBuffer source, 
 	compat_vkCmdCopyBuffer2(command, &info);
 }
 
+HL_PRIM void HL_NAME(vk_copy_buffer_ranges)(VkCommandBuffer command, VkBuffer source, VkBuffer destination, int64_t source_offset, int count, vbyte *ranges) {
+	VkBufferCopy2 regions[128];
+	if (source_offset < 0 || count <= 0 || count > 128 || ranges == NULL)
+		hl_error("Invalid Vulkan buffer copy ranges");
+
+	for (int i = 0; i < count; ++i) {
+		int32_t pair[2];
+		memcpy(pair, ranges + i * sizeof(pair), sizeof(pair));
+		if (pair[0] < 0 || pair[1] <= 0)
+			hl_error("Invalid Vulkan buffer copy range");
+		regions[i] = (VkBufferCopy2) {
+			.sType = VK_STRUCTURE_TYPE_BUFFER_COPY_2,
+			.srcOffset = (VkDeviceSize)source_offset,
+			.dstOffset = (VkDeviceSize)pair[0],
+			.size = (VkDeviceSize)pair[1],
+		};
+		source_offset += pair[1];
+	}
+
+	VkCopyBufferInfo2 info = {
+		.sType = VK_STRUCTURE_TYPE_COPY_BUFFER_INFO_2,
+		.srcBuffer = source,
+		.dstBuffer = destination,
+		.regionCount = (uint32_t)count,
+		.pRegions = regions,
+	};
+	compat_vkCmdCopyBuffer2(command, &info);
+}
+
 HL_PRIM void HL_NAME(vk_buffer_barrier2)(VkCommandBuffer command, VkBuffer buffer, int64_t offset, int64_t size, int64_t source_stage, int64_t source_access, int64_t destination_stage, int64_t destination_access) {
 	VkBufferMemoryBarrier2 barrier = {
 		.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2,
@@ -4092,6 +4121,7 @@ DEFINE_PRIM(_VOID, vk_copy_buffer_to_image2, _CMD _BUFFER _IMAGE _I32 _I32 _BYTE
 DEFINE_PRIM(_VOID, vk_copy_image_to_buffer2, _CMD _IMAGE _I32 _BUFFER _I32 _BYTES);
 DEFINE_PRIM(_VOID, vk_blit_image2, _CMD _IMAGE _I32 _IMAGE _I32 _I32 _I32 _BYTES);
 DEFINE_PRIM(_VOID, vk_copy_buffer2, _CMD _BUFFER _BUFFER _I64 _I64 _I64);
+DEFINE_PRIM(_VOID, vk_copy_buffer_ranges, _CMD _BUFFER _BUFFER _I64 _I32 _BYTES);
 DEFINE_PRIM(_VOID, vk_buffer_barrier2, _CMD _BUFFER _I64 _I64 _I64 _I64 _I64 _I64);
 DEFINE_PRIM(_VOID, vk_image_barrier2, _CMD _IMAGE _I32 _I32 _I32 _I32 _I32 _I32 _I32 _I64 _I64 _I64 _I64);
 DEFINE_PRIM(_VOID, vk_memory_barrier2, _CMD _I64 _I64 _I64 _I64);

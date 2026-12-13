@@ -38,6 +38,18 @@ class NativeJobs {
 		throw "Bael was built without native sprite geometry";
 	}
 
+	@:hlNative("bael", "pack_sprite_instances")
+	static function packSpriteInstances(source:hl.Bytes, sourceFloats:Int, selection:hl.Bytes, count:Int,
+			output:hl.Bytes, stride:Int):Bool {
+		return false;
+	}
+
+	@:hlNative("bael", "select_sprite_instances")
+	static function selectSpriteInstances(order:hl.Bytes, start:Int, end:Int, textures:hl.Bytes, bounds:hl.Bytes,
+			selected:hl.Bytes, blocks:hl.Bytes, left:Float, right:Float, top:Float, bottom:Float):Int {
+		return -1;
+	}
+
 	@:hlNative("bael", "decode_dxt_jobs")
 	static function decodeDxt(input:hl.Bytes, length:Int, offset:Int, output:hl.Bytes, outputLength:Int, width:Int, height:Int, format:Int, workers:Int):Bool {
 		return false;

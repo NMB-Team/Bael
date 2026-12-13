@@ -1,4 +1,107 @@
 #include "metal.h"
+#include <stdatomic.h>
+
+enum { METAL_2D_IMAGES = 4096, METAL_2D_SAMPLERS = 32, METAL_2D_ARGUMENT_SLOT = 30 };
+
+@interface BaelMetalTextureArguments : NSObject {
+@public
+    atomic_bool available;
+    uint64_t imageVersions[METAL_2D_IMAGES];
+    uint32_t writtenSamplers;
+}
+@property(nonatomic, strong) id<MTLBuffer> buffer;
+@property(nonatomic, strong) NSMutableArray<id<MTLSamplerState>> *retainedSamplers;
+@end
+
+@implementation BaelMetalTextureArguments
+@end
+
+HL_PRIM bool HL_NAME(supports_texture_arguments)(void) {
+    id<MTLDevice> device = (__bridge id<MTLDevice>)ctx->device;
+    return device.argumentBuffersSupport == MTLArgumentBuffersTier2;
+}
+
+HL_PRIM metal_handle* HL_NAME(acquire_texture_arguments)(metal_handle *commandHandle) {
+    @autoreleasepool {
+        id<MTLDevice> device = (__bridge id<MTLDevice>)ctx->device;
+        id<MTLArgumentEncoder> encoder = (__bridge id<MTLArgumentEncoder>)ctx->textureArgumentEncoder;
+        NSMutableArray<BaelMetalTextureArguments*> *pool = (__bridge NSMutableArray*)ctx->textureArgumentPool;
+        if (encoder == nil) {
+            MTLArgumentDescriptor *images = [MTLArgumentDescriptor argumentDescriptor];
+            images.index = 0;
+            images.dataType = MTLDataTypeTexture;
+            images.textureType = MTLTextureType2D;
+            images.access = MTLArgumentAccessReadOnly;
+            images.arrayLength = METAL_2D_IMAGES;
+
+            MTLArgumentDescriptor *samplers = [MTLArgumentDescriptor argumentDescriptor];
+            samplers.index = METAL_2D_IMAGES;
+            samplers.dataType = MTLDataTypeSampler;
+            samplers.arrayLength = METAL_2D_SAMPLERS;
+
+            encoder = [device newArgumentEncoderWithArguments:@[images, samplers]];
+            if (encoder == nil) return NULL;
+            pool = [[NSMutableArray alloc] init];
+            ctx->textureArgumentEncoder = (__bridge_retained void*)encoder;
+            ctx->textureArgumentPool = (__bridge_retained void*)pool;
+        }
+
+        BaelMetalTextureArguments *table = nil;
+        for (BaelMetalTextureArguments *candidate in pool) {
+            if (atomic_exchange_explicit(&candidate->available, false, memory_order_acquire)) {
+                table = candidate;
+                break;
+            }
+        }
+        if (table == nil) {
+            if (pool.count >= 16) return NULL;
+            table = [[BaelMetalTextureArguments alloc] init];
+            table.retainedSamplers = [[NSMutableArray alloc] initWithCapacity:METAL_2D_SAMPLERS];
+            atomic_init(&table->available, false);
+            table.buffer = [device newBufferWithLength:encoder.encodedLength options:MTLResourceStorageModeShared];
+            if (table.buffer == nil) return NULL;
+            [pool addObject:table];
+        }
+
+        [encoder setArgumentBuffer:table.buffer offset:0];
+        id<MTLCommandBuffer> command = (__bridge id<MTLCommandBuffer>)commandHandle;
+        BaelMetalTextureArguments *submitted = table;
+        [command addCompletedHandler:^(id<MTLCommandBuffer> _) {
+            atomic_store_explicit(&submitted->available, true, memory_order_release);
+        }];
+
+        return (__bridge void*)table;
+    }
+}
+
+HL_PRIM void HL_NAME(bind_texture_arguments)(metal_handle *encoderHandle, metal_handle *tableHandle) {
+    BaelMetalTextureArguments *table = (__bridge BaelMetalTextureArguments*)tableHandle;
+    id<MTLRenderCommandEncoder> render = (__bridge id<MTLRenderCommandEncoder>)encoderHandle;
+    [render setFragmentBuffer:table.buffer offset:0 atIndex:METAL_2D_ARGUMENT_SLOT];
+}
+
+HL_PRIM void HL_NAME(use_texture_argument)(metal_handle *encoderHandle, metal_handle *tableHandle,
+                                           metal_handle *textureHandle, metal_handle *samplerHandle,
+                                           int image, int sampler, int64 version) {
+    BaelMetalTextureArguments *table = (__bridge BaelMetalTextureArguments*)tableHandle;
+    id<MTLArgumentEncoder> encoder = (__bridge id<MTLArgumentEncoder>)ctx->textureArgumentEncoder;
+    id<MTLRenderCommandEncoder> render = (__bridge id<MTLRenderCommandEncoder>)encoderHandle;
+    id<MTLTexture> texture = (__bridge id<MTLTexture>)textureHandle;
+    if (table->imageVersions[image] != (uint64_t)version) {
+        [encoder setTexture:texture atIndex:image];
+        table->imageVersions[image] = (uint64_t)version;
+    }
+    const uint32_t samplerMask = (uint32_t)1 << sampler;
+    if (!(table->writtenSamplers & samplerMask)) {
+        id<MTLSamplerState> state = (__bridge id<MTLSamplerState>)samplerHandle;
+        [table.retainedSamplers addObject:state];
+        [encoder setSamplerState:state atIndex:METAL_2D_IMAGES + sampler];
+        table->writtenSamplers |= samplerMask;
+    }
+
+    [render useResource:texture usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
+    metal_mark_texture_used(texture, (__bridge id<MTLCommandBuffer>)ctx->currentCommandBuffer, false);
+}
 
 // ============================================================================
 // MintaVM exports: DEFINE_PRIM registrations, thin wrappers, and
@@ -521,6 +624,10 @@ DEFINE_PRIM(_BOOL, capture_texture_pixels, THANDLE _BYTES _I32 _I32 _I32 _I32 _I
 DEFINE_PRIM(_VOID, generate_mipmaps, THANDLE);
 DEFINE_PRIM(_VOID, dispose_buffer, THANDLE);
 DEFINE_PRIM(_VOID, dispose_texture, THANDLE);
+DEFINE_PRIM(_BOOL, supports_texture_arguments, _NO_ARG);
+DEFINE_PRIM(THANDLE, acquire_texture_arguments, THANDLE);
+DEFINE_PRIM(_VOID, bind_texture_arguments, THANDLE THANDLE);
+DEFINE_PRIM(_VOID, use_texture_argument, THANDLE THANDLE THANDLE THANDLE _I32 _I32 _I64);
 DEFINE_PRIM(THANDLE, create_sampler_state, _I32 _I32 _I32 _I32 _I32);
 DEFINE_PRIM(_VOID, dispose_sampler, THANDLE);
 DEFINE_PRIM(_VOID, set_fragment_samplers, THANDLE _ARR);

@@ -1,6 +1,7 @@
 #include "jobs_bridge.h"
 #include "bael_native.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
@@ -69,3 +70,97 @@ HL_PRIM void HL_NAME(build_sprite_geometry)(vbyte* buffer, int size, int count, 
 	build_quads(geometry, 0, static_cast<size_t>(count));
 }
 DEFINE_PRIM(_VOID, build_sprite_geometry, _BYTES _I32 _I32 _I32);
+
+namespace {
+
+template <size_t Stride>
+bool pack_instances(const vbyte* source, size_t source_count, const int32_t* slots, int count, vbyte* output) {
+	constexpr auto record_bytes = Stride * sizeof(float);
+	for (int first = 0; first < count;) {
+		const auto slot = static_cast<size_t>(slots[first]);
+		if (slot >= source_count)
+			return false;
+
+		int end = first + 1;
+		while (end < count && static_cast<size_t>(slots[end]) == slot + static_cast<size_t>(end - first))
+			++end;
+
+		const auto run = static_cast<size_t>(end - first);
+		if (run > source_count - slot)
+			return false;
+
+		std::memcpy(output + static_cast<size_t>(first) * record_bytes, source + slot * record_bytes, run * record_bytes);
+		first = end;
+	}
+	return true;
+}
+
+constexpr int SpriteBlockSize = 64;
+
+bool outside(double left, double right, double top, double bottom, double x_min, double x_max, double y_min, double y_max) {
+	return right < x_min || left > x_max || bottom < y_min || top > y_max;
+}
+
+}
+
+HL_PRIM bool HL_NAME(pack_sprite_instances)(vbyte* source, int source_floats, vbyte* selection, int count,
+	vbyte* output, int stride) {
+	if (!source || !selection || !output || count < 0 || (stride != 12 && stride != 15) ||
+		source_floats < 0 || count > source_floats / stride)
+		return false;
+
+	auto* slots = reinterpret_cast<const int32_t*>(selection);
+	const auto source_count = static_cast<size_t>(source_floats / stride);
+	if (stride == 12)
+		return pack_instances<12>(source, source_count, slots, count, output);
+
+	return pack_instances<15>(source, source_count, slots, count, output);
+}
+DEFINE_PRIM(_BOOL, pack_sprite_instances, _BYTES _I32 _BYTES _I32 _BYTES _I32);
+
+HL_PRIM int HL_NAME(select_sprite_instances)(vbyte* order_bytes, int start, int end, vbyte* texture_bytes,
+	vbyte* bounds_bytes, vbyte* selected_bytes, vbyte* block_bytes, double left, double right, double top, double bottom) {
+	if (!order_bytes || !texture_bytes || !bounds_bytes || !selected_bytes || start < 0 || end < start)
+		return -1;
+
+	const auto* order = reinterpret_cast<const int32_t*>(order_bytes);
+	const auto* textures = reinterpret_cast<const int32_t*>(texture_bytes);
+	const auto* bounds = reinterpret_cast<const double*>(bounds_bytes);
+	auto* selected = reinterpret_cast<int32_t*>(selected_bytes);
+	int count = 0;
+
+	if (block_bytes) {
+		const auto* blocks = reinterpret_cast<const double*>(block_bytes);
+		for (int first = start; first < end;) {
+			const auto block = first / SpriteBlockSize;
+			const auto* extent = blocks + static_cast<size_t>(block) * 4;
+			const auto next = std::min(end, (block + 1) * SpriteBlockSize);
+			if (!outside(extent[0], extent[1], extent[2], extent[3], left, right, top, bottom)) {
+				const bool inside = extent[0] >= left && extent[1] <= right && extent[2] >= top && extent[3] <= bottom;
+				const auto* box = bounds + static_cast<size_t>(block) * SpriteBlockSize * 4;
+				for (int slot = first; slot < next; ++slot) {
+					const auto i = slot % SpriteBlockSize;
+					if (textures[slot] > 0 && (inside || !outside(box[i], box[i + SpriteBlockSize],
+						box[i + SpriteBlockSize * 2], box[i + SpriteBlockSize * 3], left, right, top, bottom)))
+						selected[count++] = slot;
+				}
+			}
+			first = next;
+		}
+		return count;
+	}
+
+	for (int i = start; i < end; ++i) {
+		const auto slot = order[i];
+		if (slot < 0 || textures[slot] <= 0)
+			continue;
+
+		const auto index = static_cast<size_t>(slot);
+		const auto b = index / SpriteBlockSize * SpriteBlockSize * 4 + index % SpriteBlockSize;
+		if (!outside(bounds[b], bounds[b + SpriteBlockSize], bounds[b + SpriteBlockSize * 2],
+			bounds[b + SpriteBlockSize * 3], left, right, top, bottom))
+			selected[count++] = slot;
+	}
+	return count;
+}
+DEFINE_PRIM(_I32, select_sprite_instances, _BYTES _I32 _I32 _BYTES _BYTES _BYTES _BYTES _F64 _F64 _F64 _F64);

@@ -542,6 +542,7 @@ metal_handle* metal_create_sampler_state_impl(int minFilter, int magFilter, int 
         id<MTLDevice> device = (__bridge id<MTLDevice>)ctx->device;
 
         MTLSamplerDescriptor *samplerDesc = [[MTLSamplerDescriptor alloc] init];
+        samplerDesc.supportArgumentBuffers = device.argumentBuffersSupport == MTLArgumentBuffersTier2;
 
         // Min/Mag filter
         samplerDesc.minFilter = (minFilter == 0) ? MTLSamplerMinMagFilterNearest : MTLSamplerMinMagFilterLinear;
