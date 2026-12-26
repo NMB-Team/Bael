@@ -1,4 +1,5 @@
 -cp modules/audio/src
+-cp modules/video/src
 -cp modules/platform/src
 -cp modules/graphics/common/src
 -cp modules/graphics/opengl/src

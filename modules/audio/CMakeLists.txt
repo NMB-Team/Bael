@@ -8,6 +8,7 @@ set(_sources
     native/sound_api.c
     native/stream_api.c
     native/pcm_sink_api.c
+    native/pcm_stream_sink_api.c
     native/queue_api.c
     native/dsp.c
     native/hrtf.c

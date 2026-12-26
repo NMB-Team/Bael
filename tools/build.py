@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MODULES = ("audio", "opengl", "vulkan", "d3d11", "d3d12", "fsr", "dlss")
+MODULES = ("audio", "video", "opengl", "vulkan", "d3d11", "d3d12", "fsr", "dlss")
 
 
 def resolve_modules(selection):
@@ -20,6 +20,8 @@ def resolve_modules(selection):
 
 	requested.discard("platform")
 	resolved = requested.copy()
+	if "video" in resolved:
+		resolved.add("audio")
 	if "fsr" in resolved and resolved.isdisjoint(("d3d12", "vulkan")):
 		resolved.add("vulkan")
 	if "dlss" in resolved and resolved.isdisjoint(("d3d11", "d3d12", "vulkan")):

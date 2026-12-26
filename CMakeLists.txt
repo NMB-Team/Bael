@@ -34,6 +34,7 @@ endif()
 add_subdirectory(modules/core)
 add_subdirectory(modules/platform)
 add_subdirectory(modules/audio)
+add_subdirectory(modules/video)
 add_subdirectory(modules/graphics/common)
 add_subdirectory(modules/postprocess/common)
 

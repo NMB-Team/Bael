@@ -136,6 +136,7 @@ jobs:
             libsndio-dev \
             libudev-dev \
             liburing-dev \
+            libva-dev \
             libvulkan-dev \
             mesa-vulkan-drivers \
             vulkan-tools \
@@ -196,6 +197,88 @@ jobs:
             -DWITH_UV=OFF \
             -DWITH_VIDEO=OFF
           cmake --build minta-build --config Release --target libminta --parallel
+
+      - name: Configure video SDK cache
+        id: video-sdk
+        if: matrix.platform == 'windows-x64' || startsWith(matrix.platform, 'linux-')
+        run: |
+          cmake --preset "${{ matrix.preset }}" -B "build/launcher/${{ matrix.preset }}-audio-video" \
+            ${{ matrix.cmake_arch }} -DHDLL_DESTINATION=. \
+            "-DBAEL_MINTA_ROOT=$GITHUB_WORKSPACE/minta" \
+            "-DBAEL_MINTA_LIBRARY=$GITHUB_WORKSPACE/minta-build/${{ matrix.minta_library }}" \
+            -DBAEL_BUILD_TESTS=ON -DBAEL_BUILD_AUDIO=ON -DBAEL_BUILD_VIDEO=ON \
+            -DBAEL_BUILD_OPENGL=OFF -DBAEL_BUILD_VULKAN=OFF \
+            -DBAEL_BUILD_VMA=OFF -DBAEL_BUILD_D3D11=OFF -DBAEL_BUILD_D3D12=OFF \
+            -DBAEL_BUILD_FSR=OFF -DBAEL_BUILD_DLSS=OFF | tee "$RUNNER_TEMP/video-config.log"
+          SDK_KEY=$(sed -n 's/^-- Video SDK cache: .*\///p' "$RUNNER_TEMP/video-config.log" | tr -d '\r' | tail -1)
+          [[ "$SDK_KEY" =~ ^[0-9a-f]{64}$ ]]
+          echo "key=$SDK_KEY" >> "$GITHUB_OUTPUT"
+          VIDEO_CODECS=$(sed -n 's/^-- Video codecs: //p' "$RUNNER_TEMP/video-config.log" | tr -d '\r' | tail -1)
+          test -n "$VIDEO_CODECS"
+          echo "codecs=$VIDEO_CODECS" >> "$GITHUB_OUTPUT"
+
+      - name: Restore static video SDK
+        id: video-cache
+        if: steps.video-sdk.outputs.key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: build/deps/video/${{ steps.video-sdk.outputs.key }}
+          key: bael-video-${{ steps.video-sdk.outputs.key }}
+
+      - name: Install MSYS2 for the video SDK
+        id: video-msys
+        if: matrix.platform == 'windows-x64' && steps.video-cache.outputs.cache-hit != 'true'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: make pkgconf mingw-w64-ucrt-x86_64-nasm
+
+      - name: Install video SDK build tools
+        if: steps.video-sdk.outputs.key != '' && steps.video-cache.outputs.cache-hit != 'true'
+        run: |
+          if [[ ",${{ steps.video-sdk.outputs.codecs }}," == *,av1,* ]]; then
+            python -m pip install meson==1.13.1 ninja
+          fi
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get install --no-install-recommends -y nasm pkg-config
+          fi
+
+      - name: Build and verify optional video profile
+        if: steps.video-sdk.outputs.key != ''
+        env:
+          VIDEO_MSYS2_ROOT: ${{ steps.video-msys.outputs.msys2-location }}
+        run: |
+          if [[ -n "$VIDEO_MSYS2_ROOT" ]]; then
+            export BAEL_MSYS2_ROOT="$VIDEO_MSYS2_ROOT"
+          fi
+          python tools/build.py --preset "${{ matrix.preset }}" --modules video --test all --no-open \
+            --jobs "${{ matrix.build_jobs }}" --minta-root "$GITHUB_WORKSPACE/minta" \
+            --minta-library "$GITHUB_WORKSPACE/minta-build/${{ matrix.minta_library }}" -- ${{ matrix.cmake_arch }}
+          cmake --install "build/launcher/${{ matrix.preset }}-audio-video" --config Release \
+            --component video_sources --prefix "build/video-source-package"
+
+      - name: Save static video SDK
+        if: steps.video-sdk.outputs.key != '' && steps.video-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: build/deps/video/${{ steps.video-sdk.outputs.key }}
+          key: bael-video-${{ steps.video-sdk.outputs.key }}
+
+      - name: Upload optional video package
+        if: steps.video-sdk.outputs.key != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: video-profile-${{ matrix.platform }}
+          path: build/bin/${{ matrix.preset }}-audio-video/
+          if-no-files-found: error
+
+      - name: Upload corresponding video sources
+        if: steps.video-sdk.outputs.key != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: video-sources-${{ matrix.platform }}
+          path: build/video-source-package/
+          if-no-files-found: error
 
       - name: Build, test, and package BAEL
         run: |

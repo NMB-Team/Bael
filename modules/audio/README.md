@@ -57,6 +57,28 @@ Direct Miniaudio/BufferedStream bindings are native-only; the common QueueDriver
 is the browser playback path. No Emscripten audio module is required.
 
 
+## PCM streams
+
+On native targets, `bael.audio.PcmStreamSink` accepts interleaved Float32 PCM
+from a decoder or procedural audio producer and mixes it through the same
+engine as QueueDriver and Miniaudio.Sound. It does not open a second playback
+device. The optional constructor argument sets the maximum buffered input
+frames; the default is two seconds at the input sample rate.
+
+```haxe
+final sink = new bael.audio.PcmStreamSink();
+sink.start(48000, 2);
+final pcm = haxe.io.Bytes.alloc(480 * 2 * 4);
+final accepted = sink.writeFloat32Interleaved(pcm, 480);
+```
+
+Retry only unaccepted frames. While paused, writes return zero and queued PCM
+and its clock are retained. For seeking, call `flush()` to discard queued PCM
+and reset the stream position. The sink reports input-rate frames mixed since
+start or flush, not physical output latency. Underrun silence does not advance
+that position. `stop()` releases the stream's engine lease. All control and
+write methods belong to one application thread.
+
 ## DSP and headphone spatialization
 
 Each source has one instance of each effect type. The portable source chain is

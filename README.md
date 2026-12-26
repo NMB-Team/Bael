@@ -3,12 +3,12 @@
 <img src=".github/img/bael-logo.svg" width=300 />
 
 # BAEL
-#### Low-level platform, graphics and audio API for MintaVM and web applications.
+#### Low-level platform, graphics, audio and video API for MintaVM and web applications.
 
 BAEL provides windows, displays, fullscreen state, input, cursors, clipboard,
 drag-and-drop and native event delivery through `SDL3`.
 
-Independent [audio playback](modules/audio/README.md) uses miniaudio on MintaVM and WebAudio in browsers.
+Independent [audio playback](modules/audio/README.md) uses miniaudio on MintaVM and WebAudio in browsers. [Video playback](modules/video/README.md) uses the same audio mixer and provides decoded frames without requiring a graphics backend.
 
 GPU rendering is provided separately by the `OpenGL`, `Vulkan`, `Direct3D 11` and `Direct3D 12` backends.
 
@@ -119,6 +119,7 @@ The native build produces:
 ```text
 bael.hdll   - Core platform, window, input and system module
 audio.bael  - Optional native audio module (no window or graphics backend required)
+video.bael  - Optional video decoder with a statically linked codec subset
 opengl.bael - OpenGL graphics driver
 vulkan.bael - Vulkan graphics driver
 d3d11.bael  - Direct3D 11 graphics driver (Windows)
@@ -131,7 +132,8 @@ fsr.bael    - Optional statically linked FSR upscaler for D3D12 (Windows x64)
 
 Graphics modules are only required when the application selects a graphics
 backend. Native audio applications also require `audio.bael`, but do not need to
-initialize Platform or select a graphics backend. A platform-only application initialized with `GraphicsDriver.None`
+initialize Platform or select a graphics backend. Native video additionally requires
+`video.bael` (the decoder libraries are linked into that module). A platform-only application initialized with `GraphicsDriver.None`
 only requires `bael.hdll`.
 
 MintaVM loads only `bael.hdll`. BAEL loads backend modules itself and
@@ -284,6 +286,7 @@ Binaries are collected in `build/bin/<platform>-<configuration>`.
 ```sh
 python tools/build.py --modules platform
 python tools/build.py --modules audio
+python tools/build.py --modules video
 python tools/build.py --test audio --no-open
 python tools/build.py --modules opengl
 python tools/build.py --modules opengl,vulkan,fsr
@@ -292,8 +295,8 @@ python tools/build.py --test all --no-open
 ```
 
 Every native build includes `bael.hdll`. Use `platform` for a build with only
-that binary. Add `audio`, `opengl`, `vulkan`, `d3d11`, `d3d12`, `fsr`, or `dlss` to
-select optional binaries. FSR uses an enabled D3D12 or Vulkan backend. DLSS
+that binary. Add `audio`, `video`, `opengl`, `vulkan`, `d3d11`, `d3d12`, `fsr`, or `dlss` to
+select optional binaries. Video is disabled by default; selecting it also enables audio. FSR uses an enabled D3D12 or Vulkan backend. DLSS
 also supports D3D11. The launcher adds Vulkan when a selected postprocessor
 needs a backend and the selection has none it supports.
 
@@ -302,6 +305,15 @@ D3D12 and DLSS require Windows x64, and FSR also requires MSVC. Pass SDK paths
 and optional settings after `--`. For example, select D3D11 with DLSS and
 provide the Streamline SDK path using
 `--modules d3d11,dlss -- -DBAEL_STREAMLINE_SDK_ROOT=/path/to/streamline`.
+
+The video build defaults to H.264 and AAC for MP4 playback. Choose more
+codecs with `--modules video -- -DBAEL_VIDEO_CODECS=h264,aac,vp9,opus`.
+AV1 optionally builds the pinned dav1d software decoder. All selected codecs
+are linked into one `video.bael`. Compiled static libraries are cached under
+`build/deps/video`, keyed by the normalized codec selection and toolchain.
+A clean Bael build does not rebuild the SDK. Set `BAEL_FFMPEG_CACHE_DIR`
+to reuse the cache across checkouts.
+See the [video setup and distribution notes](modules/video/FFMPEG.md).
 
 Explicit selections append the resolved module set to the preset name in
 both `build/launcher/` and `build/bin/`. Builds without a selection keep

@@ -15,7 +15,7 @@ list(REMOVE_DUPLICATES RUNTIMES)
 list(SORT RUNTIMES)
 
 file(GLOB _binaries RELATIVE "${_package}" "${_package}/*.hdll" "${_package}/*.bael")
-file(GLOB _runtimes RELATIVE "${_package}" "${_package}/*.dll" "${_package}/*.so" "${_package}/*.dylib")
+file(GLOB _runtimes RELATIVE "${_package}" "${_package}/*.dll" "${_package}/*.so" "${_package}/*.so.*" "${_package}/*.dylib")
 if(NOT _binaries STREQUAL _expected_binaries)
 	message(FATAL_ERROR "Expected native binaries [${_expected_binaries}], found [${_binaries}] in ${_package}")
 endif()

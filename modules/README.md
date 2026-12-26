@@ -18,6 +18,7 @@ graphics/opengl/
 | `core` | MintaVM primitives, dynamic module loading, and native CPU jobs | `bael.hdll` |
 | `platform` | SDL3 initialization, windows, input, events, displays, and system utilities | `bael.hdll` |
 | `audio` | Independent PCM queues, miniaudio decoding/playback, and WebAudio | `audio.bael` (native only) |
+| `video` | Media decoding, frame delivery, and playback timing | `video.bael` (native only) |
 | `graphics/common` | Graphics driver selection, native handles, and the Vulkan requirements contract | `bael.hdll` |
 | `graphics/opengl` | OpenGL contexts and rendering | `opengl.bael` |
 | `graphics/vulkan` | Vulkan surfaces, rendering, shader compilation, and optional VMA | `vulkan.bael` |
@@ -35,6 +36,8 @@ Arrows point from consumers to dependencies. The native loader discovers
 
 ```mermaid
 flowchart TD
+    Video --> Audio
+    Video --> Base
     Audio --> Base["bael.hdll (core, platform, graphics/common)"]
     OpenGL --> Base["bael.hdll (core, platform, graphics/common)"]
     Vulkan --> Base
@@ -50,8 +53,9 @@ flowchart TD
 
 Core uses MintaVM and SDL's dynamic loader. Platform owns SDL initialization
 and calls Core to unload graphics modules on shutdown. Audio owns its own
-device and stays loaded for GC finalizers, independently of Platform.quit(). Its SDL window bridge uses Vulkan
-SDK headers when Vulkan is enabled. FSR builds its D3D12 and Vulkan adapters
+device. Audio and video stay loaded for GC finalizers independently of
+`Platform.quit()`. Video submits decoded PCM to the audio mixer. The platform
+SDL window bridge uses Vulkan SDK headers when Vulkan is enabled. FSR builds its D3D12 and Vulkan adapters
 with the corresponding FidelityFX SDKs. DLSS uses Streamline and only needs
 Vulkan SDK headers when its Vulkan support is enabled. Renderer binaries link
 independently, and a build with all optional modules disabled ships only
