@@ -27,8 +27,13 @@ if(BAEL_BUILD_VULKAN)
 	bael_resolve_vulkan()
 endif()
 
+if(BAEL_BUILD_TESTS)
+	enable_testing()
+endif()
+
 add_subdirectory(modules/core)
 add_subdirectory(modules/platform)
+add_subdirectory(modules/audio)
 add_subdirectory(modules/graphics/common)
 add_subdirectory(modules/postprocess/common)
 
@@ -44,6 +49,5 @@ add_subdirectory(modules/postprocess/fsr)
 bael_finalize_native_modules()
 
 if(BAEL_BUILD_TESTS)
-	enable_testing()
 	add_subdirectory(tests)
 endif()

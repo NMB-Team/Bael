@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MODULES = ("opengl", "vulkan", "d3d11", "d3d12", "fsr", "dlss")
+MODULES = ("audio", "opengl", "vulkan", "d3d11", "d3d12", "fsr", "dlss")
 
 
 def resolve_modules(selection):

@@ -21,41 +21,69 @@ typedef struct bael_primitive {
 static bael_module* bael_modules;
 static bael_primitive* bael_primitives;
 
+static bael_module* bael_audio_modules;
+static bael_primitive* bael_audio_primitives;
+static void* bael_audio_mutex;
+
+static SDL_Mutex* bael_audio_lock(void) {
+	SDL_Mutex* mutex = SDL_GetAtomicPointer(&bael_audio_mutex);
+	if (mutex == nullptr) {
+		mutex = SDL_CreateMutex();
+		if (mutex == nullptr)
+			return nullptr;
+		if (!SDL_CompareAndSwapAtomicPointer(&bael_audio_mutex, nullptr, mutex)) {
+			SDL_DestroyMutex(mutex);
+			mutex = SDL_GetAtomicPointer(&bael_audio_mutex);
+		}
+	}
+	SDL_LockMutex(mutex);
+	return mutex;
+}
+
 static void bael_primitive_not_loaded(void) {
 	hl_error("The BAEL module primitive is not loaded");
 }
 
-static bael_module* bael_module_get(const char* name) {
-	for (bael_module* module = bael_modules; module != nullptr; module = module->next) {
+static bael_module* bael_module_get(bael_module** modules, const char* name) {
+	for (bael_module* module = *modules; module != nullptr; module = module->next) {
 		if (SDL_strcmp(module->name, name) == 0)
 			return module;
 	}
 
 	bael_module* module = SDL_malloc(sizeof(*module));
-	module->next = bael_modules;
+	module->next = *modules;
 	module->name = SDL_strdup(name);
 	module->handle = nullptr;
 	module->load_attempted = false;
-	bael_modules = module;
+	*modules = module;
 
 	return module;
 }
 
-void* bael_module_load(const char* name) {
-	bael_module* module = bael_module_get(name);
+static void* bael_module_load_entry(bael_module* module) {
 
 	if (!module->load_attempted) {
 		module->load_attempted = true;
-		module->handle = SDL_LoadObject(name);
+		module->handle = SDL_LoadObject(module->name);
 	}
 
 	return module->handle;
 }
 
-void* bael_module_resolve(const char* module_name, const char* primitive_name, const char** signature) {
-	bael_module* module = bael_module_get(module_name);
+void* bael_module_load(const char* name) {
+	if (SDL_strcmp(name, "audio.bael") != 0)
+		return bael_module_load_entry(bael_module_get(&bael_modules, name));
+	SDL_Mutex* mutex = bael_audio_lock();
+	if (mutex == nullptr)
+		return nullptr;
+	void* handle = bael_module_load_entry(bael_module_get(&bael_audio_modules, name));
+	SDL_UnlockMutex(mutex);
+	return handle;
+}
 
-	for (bael_primitive* primitive = bael_primitives; primitive != nullptr; primitive = primitive->next) {
+static void* bael_module_resolve_entry(bael_module* module, bael_primitive** primitives, const char* primitive_name, const char** signature) {
+
+	for (bael_primitive* primitive = *primitives; primitive != nullptr; primitive = primitive->next) {
 		if (primitive->module == module && SDL_strcmp(primitive->name, primitive_name) == 0) {
 			*signature = primitive->signature;
 			return primitive->function;
@@ -63,14 +91,14 @@ void* bael_module_resolve(const char* module_name, const char* primitive_name, c
 	}
 
 	bael_primitive* primitive = SDL_malloc(sizeof(*primitive));
-	primitive->next = bael_primitives;
+	primitive->next = *primitives;
 	primitive->module = module;
 	primitive->name = SDL_strdup(primitive_name);
 	primitive->function = (void*)&bael_primitive_not_loaded;
 	primitive->signature = nullptr;
-	bael_primitives = primitive;
+	*primitives = primitive;
 
-	void* handle = bael_module_load(module_name);
+	void* handle = bael_module_load_entry(module);
 
 	if (handle != nullptr) {
 		size_t symbol_length = SDL_strlen(primitive_name) + sizeof("hlp_");
@@ -93,7 +121,23 @@ void* bael_module_resolve(const char* module_name, const char* primitive_name, c
 	return primitive->function;
 }
 
+void* bael_module_resolve(const char* module_name, const char* primitive_name, const char** signature) {
+	if (SDL_strcmp(module_name, "audio.bael") != 0)
+		return bael_module_resolve_entry(bael_module_get(&bael_modules, module_name), &bael_primitives, primitive_name, signature);
+
+	SDL_Mutex* mutex = bael_audio_lock();
+	if (mutex == nullptr) {
+		*signature = nullptr;
+		return (void*)&bael_primitive_not_loaded;
+	}
+	void* function = bael_module_resolve_entry(bael_module_get(&bael_audio_modules, module_name), &bael_audio_primitives, primitive_name, signature);
+	SDL_UnlockMutex(mutex);
+	return function;
+}
+
 void bael_modules_unload(void) {
+	// Audio handles own independent devices and may outlive Platform.quit().
+	// Its dedicated cache and mutex remain valid for process lifetime.
 	while (bael_primitives != nullptr) {
 		bael_primitive* primitive = bael_primitives;
 		bael_primitives = primitive->next;

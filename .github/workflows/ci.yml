@@ -188,7 +188,6 @@ jobs:
             -DWITH_VM=OFF \
             -DWITH_FMT=OFF \
             -DWITH_NIPA=OFF \
-            -DWITH_OPENAL=OFF \
             -DWITH_SDL=OFF \
             -DWITH_BAEL=OFF \
             -DWITH_SQLITE=OFF \
@@ -220,8 +219,8 @@ jobs:
 
           profiles=()
           case "${{ matrix.platform }}" in
-            windows-x64) profiles=(platform opengl vulkan d3d11 d3d12) ;;
-            linux-x64) profiles=(platform opengl vulkan) ;;
+            windows-x64) profiles=(platform audio opengl vulkan d3d11 d3d12) ;;
+            linux-x64) profiles=(platform audio opengl vulkan) ;;
           esac
           for module in "${profiles[@]}"; do
             module_options=()
@@ -231,6 +230,15 @@ jobs:
             "${launcher[@]}" "${build_args[@]}" --modules "$module" -- \
               ${{ matrix.cmake_arch }} "${module_options[@]}"
           done
+
+          # Validate the optional path without enabling Steam Audio in the
+          # normal release package. The SDK has desktop x64 binaries here.
+          case "${{ matrix.platform }}" in
+            windows-x64|linux-x64)
+              "${launcher[@]}" "${build_args[@]}" --modules audio -- \
+                ${{ matrix.cmake_arch }} -DBAEL_BUILD_STEAMAUDIO=ON
+              ;;
+          esac
 
       - name: Upload BAEL package
         uses: actions/upload-artifact@v7
@@ -255,6 +263,12 @@ jobs:
         run: |
           haxelib install format 3.8.0 --always
           haxe display.hxml
+          mkdir -p build
+          haxe -cp modules/audio/src -cp modules/audio/tests -main AudioSmokeTest -D hl-ver=1.15.0 -hl build/audio-smoke.hl
+          haxe -cp modules/audio/src -cp modules/audio/tests -main QueueSmokeTest -D hl-ver=1.15.0 -hl build/audio-queue-smoke.hl
+          haxe -cp modules/audio/src -cp modules/audio/tests -main WebQueueTest -js build/audio-web-test.js
+          haxe -cp modules/audio/src -cp modules/audio/tests -main WebDspTest -js build/audio-web-dsp.js
+          haxe -cp modules/audio/src -cp modules/audio/tests -main EffectsSmokeTest -D hl-ver=1.15.0 -hl build/audio-effects-smoke.hl
           for hxml in examples/*/*.hxml; do
             (cd "${hxml%/*}" && haxe "${hxml##*/}")
           done

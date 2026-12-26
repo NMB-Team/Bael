@@ -7,6 +7,9 @@ if(WIN32
 	set(BAEL_WINDOWS_X64 ON)
 endif()
 
+option(BAEL_BUILD_STEAMAUDIO "Enable optional Steam Audio HRTF in audio.bael." OFF)
+set(BAEL_STEAMAUDIO_ROOT "" CACHE PATH "Optional extracted Steam Audio 4.8.1 SDK root.")
+option(BAEL_BUILD_AUDIO "Build audio.bael." ON)
 option(BAEL_BUILD_METAL "Build metal.bael." OFF)
 option(BAEL_BUILD_OPENGL "Build opengl.bael." ON)
 option(BAEL_BUILD_VULKAN "Build vulkan.bael." ON)
@@ -36,6 +39,10 @@ set(BAEL_AFTERMATH_RUNTIME_DLL "" CACHE FILEPATH "Path to the NVIDIA Nsight Afte
 set(BAEL_FIDELITYFX_VULKAN_SOURCE_DIR "" CACHE PATH "Optional FidelityFX SDK 1.1.4 source tree for its Vulkan API and runtime.")
 
 function(bael_validate_options)
+	if(BAEL_BUILD_STEAMAUDIO AND NOT BAEL_BUILD_AUDIO)
+		message(FATAL_ERROR "BAEL_BUILD_STEAMAUDIO requires BAEL_BUILD_AUDIO.")
+	endif()
+
 	if(BAEL_BUILD_METAL AND NOT APPLE)
 		message(FATAL_ERROR "BAEL_BUILD_METAL requires an Apple target.")
 	endif()

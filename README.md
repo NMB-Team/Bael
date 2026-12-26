@@ -3,10 +3,12 @@
 <img src=".github/img/bael-logo.svg" width=300 />
 
 # BAEL
-#### SDL3 platform and graphics integration for MintaVM.
+#### Low-level platform, graphics and audio API for MintaVM and web applications.
 
 BAEL provides windows, displays, fullscreen state, input, cursors, clipboard,
 drag-and-drop and native event delivery through `SDL3`.
+
+Independent [audio playback](modules/audio/README.md) uses miniaudio on MintaVM and WebAudio in browsers.
 
 GPU rendering is provided separately by the `OpenGL`, `Vulkan`, `Direct3D 11` and `Direct3D 12` backends.
 
@@ -116,6 +118,7 @@ The native build produces:
 
 ```text
 bael.hdll   - Core platform, window, input and system module
+audio.bael  - Optional native audio module (no window or graphics backend required)
 opengl.bael - OpenGL graphics driver
 vulkan.bael - Vulkan graphics driver
 d3d11.bael  - Direct3D 11 graphics driver (Windows)
@@ -127,7 +130,8 @@ fsr.bael    - Optional statically linked FSR upscaler for D3D12 (Windows x64)
 ##### `bael.hdll` is always required.
 
 Graphics modules are only required when the application selects a graphics
-backend. A platform-only application initialized with `GraphicsDriver.None`
+backend. Native audio applications also require `audio.bael`, but do not need to
+initialize Platform or select a graphics backend. A platform-only application initialized with `GraphicsDriver.None`
 only requires `bael.hdll`.
 
 MintaVM loads only `bael.hdll`. BAEL loads backend modules itself and
@@ -279,6 +283,8 @@ Binaries are collected in `build/bin/<platform>-<configuration>`.
 
 ```sh
 python tools/build.py --modules platform
+python tools/build.py --modules audio
+python tools/build.py --test audio --no-open
 python tools/build.py --modules opengl
 python tools/build.py --modules opengl,vulkan,fsr
 python tools/build.py --test opengl --no-open
@@ -286,7 +292,7 @@ python tools/build.py --test all --no-open
 ```
 
 Every native build includes `bael.hdll`. Use `platform` for a build with only
-that binary. Add `opengl`, `vulkan`, `d3d11`, `d3d12`, `fsr`, or `dlss` to
+that binary. Add `audio`, `opengl`, `vulkan`, `d3d11`, `d3d12`, `fsr`, or `dlss` to
 select optional binaries. FSR uses an enabled D3D12 or Vulkan backend. DLSS
 also supports D3D11. The launcher adds Vulkan when a selected postprocessor
 needs a backend and the selection has none it supports.
