@@ -14,3 +14,5 @@
 -lib format
 -D bael
 -D hl-ver=1.15.0
+
+-cp modules/graphics/webgpu/src

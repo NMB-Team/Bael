@@ -14,6 +14,8 @@ set(BAEL_VIDEO_CODECS "h264,aac" CACHE STRING "Comma-separated video SDK codecs 
 set(BAEL_FFMPEG_CACHE_DIR "${BAEL_SOURCE_DIR}/build/deps/video" CACHE PATH "Shared cache for pinned static video SDKs.")
 option(BAEL_BUILD_AUDIO "Build audio.bael." ON)
 option(BAEL_BUILD_METAL "Build metal.bael." OFF)
+option(BAEL_BUILD_WEBGPU "Build webgpu.bael." OFF)
+set(BAEL_WGPU_ROOT "" CACHE PATH "Optional extracted pinned wgpu-native SDK.")
 option(BAEL_BUILD_OPENGL "Build opengl.bael." ON)
 option(BAEL_BUILD_VULKAN "Build vulkan.bael." ON)
 option(BAEL_BUILD_VMA "Build Vulkan Memory Allocator support." ${BAEL_BUILD_VULKAN})

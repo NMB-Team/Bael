@@ -57,7 +57,7 @@ jobs:
             cmake_arch: -A x64
             minta_library: bin/libminta.lib
             build_jobs: 1
-            graphics_options: -DBAEL_BUILD_OPENGL=ON -DBAEL_BUILD_VULKAN=ON -DBAEL_BUILD_SHADERC=ON -DBAEL_BUILD_D3D11=ON -DBAEL_BUILD_D3D12=ON
+            graphics_options: -DBAEL_BUILD_OPENGL=ON -DBAEL_BUILD_VULKAN=ON -DBAEL_BUILD_SHADERC=ON -DBAEL_BUILD_D3D11=ON -DBAEL_BUILD_D3D12=ON -DBAEL_BUILD_WEBGPU=ON
           # - name: Windows x64 MinGW
           #   if: false
           #   runner: windows-latest
@@ -74,7 +74,7 @@ jobs:
             cmake_arch: ""
             minta_library: bin/libminta.so
             build_jobs: 2
-            graphics_options: -DBAEL_BUILD_OPENGL=ON -DBAEL_BUILD_VULKAN=ON -DBAEL_BUILD_D3D11=OFF -DBAEL_BUILD_D3D12=OFF
+            graphics_options: -DBAEL_BUILD_OPENGL=ON -DBAEL_BUILD_VULKAN=ON -DBAEL_BUILD_D3D11=OFF -DBAEL_BUILD_D3D12=OFF -DBAEL_BUILD_WEBGPU=ON
           - name: Linux ARM64
             runner: ubuntu-26.04-arm
             platform: linux-arm64
@@ -82,7 +82,7 @@ jobs:
             cmake_arch: ""
             minta_library: bin/libminta.so
             build_jobs: 2
-            graphics_options: -DBAEL_BUILD_OPENGL=ON -DBAEL_BUILD_VULKAN=ON -DBAEL_BUILD_D3D11=OFF -DBAEL_BUILD_D3D12=OFF
+            graphics_options: -DBAEL_BUILD_OPENGL=ON -DBAEL_BUILD_VULKAN=ON -DBAEL_BUILD_D3D11=OFF -DBAEL_BUILD_D3D12=OFF -DBAEL_BUILD_WEBGPU=ON
           # - name: macOS x64
           #   runner: macos-15-intel
           #   platform: macos-x64

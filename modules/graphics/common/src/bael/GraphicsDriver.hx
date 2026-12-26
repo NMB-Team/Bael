@@ -64,6 +64,18 @@ enum abstract GraphicsDriver(Int) from Int to Int {
 	final Metal = 5;
 
 	/**
+		WebGPU graphics backend.
+
+		Uses the WebGPU API for modern GPU rendering and compute workloads,
+		providing explicit resource management, pipeline configuration,
+		and command submission.
+
+		Available in supported web browsers and native environments through
+		compatible WebGPU implementations.
+	**/
+	final WebGPU = 6;
+
+	/**
 		Returns a human-readable name for this graphics driver.
 		Unknown numeric values are returned in the form `Unknown(value)`.
 	**/
@@ -81,6 +93,9 @@ enum abstract GraphicsDriver(Int) from Int to Int {
 
 			// apple
 			case Metal: "Metal";
+
+			// web
+			case WebGPU: "WebGPU";
 
 			default: 'Unknown($this)';
 		}
