@@ -138,7 +138,7 @@ else()
 endif()
 
 set(_license_dir "${BAEL_HDLL_DESTINATION}/licenses/video")
-install(FILES LICENSE_HLMEDIA LICENSE_FFMPEG FFMPEG.md DESTINATION "${_license_dir}")
+install(FILES LICENSE_FFMPEG FFMPEG.md DESTINATION "${_license_dir}")
 install(FILES "${_stamp}" "${_sdk}/build-info/LICENSE_FFMPEG_COMPONENTS.md" DESTINATION "${_license_dir}")
 if("av1" IN_LIST _codecs)
 	install(FILES "${_sdk}/build-info/LICENSE_DAV1D" DESTINATION "${_license_dir}")
@@ -148,6 +148,6 @@ install(DIRECTORY "${_cache}/sources/" DESTINATION video-sources
 	COMPONENT video_sources EXCLUDE_FROM_ALL FILES_MATCHING PATTERN "*.tar.gz")
 install(DIRECTORY "${_sdk}/build-info/" DESTINATION video-sources/build-info
 	COMPONENT video_sources EXCLUDE_FROM_ALL)
-install(FILES build_ffmpeg.py BuildFFmpeg.cmake CMakeLists.txt FFMPEG.md LICENSE_HLMEDIA LICENSE_FFMPEG
+install(FILES build_ffmpeg.py BuildFFmpeg.cmake CMakeLists.txt FFMPEG.md LICENSE_FFMPEG
 	DESTINATION video-sources/bael-video COMPONENT video_sources EXCLUDE_FROM_ALL)
 install(DIRECTORY native/ DESTINATION video-sources/bael-video/native COMPONENT video_sources EXCLUDE_FROM_ALL)

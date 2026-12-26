@@ -160,7 +160,7 @@ if(BAEL_BUILD_STEAMAUDIO)
     install(FILES "${_phonon_root}/THIRDPARTY.md" DESTINATION "${BAEL_HDLL_DESTINATION}/licenses/audio" RENAME STEAMAUDIO_THIRDPARTY.md)
 endif()
 
-install(FILES LICENSE_HLMINIAUDIO LICENSE_MINIAUDIO DESTINATION "${BAEL_HDLL_DESTINATION}/licenses/audio")
+install(FILES LICENSE_MINIAUDIO DESTINATION "${BAEL_HDLL_DESTINATION}/licenses/audio")
 foreach(_codec IN ITEMS ogg vorbis opus opusfile_source)
     if(DEFINED ${_codec}_SOURCE_DIR AND EXISTS "${${_codec}_SOURCE_DIR}/COPYING")
         install(FILES "${${_codec}_SOURCE_DIR}/COPYING" DESTINATION "${BAEL_HDLL_DESTINATION}/licenses/audio" RENAME LICENSE_${_codec})
