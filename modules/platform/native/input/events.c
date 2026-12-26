@@ -393,14 +393,27 @@ static const char* event_text(const SDL_Event* source) {
 	}
 }
 
+static inline void event_write_barrier(void* slot) {
+#ifdef hl_gc_write_barrier
+	hl_gc_write_barrier(slot);
+#else
+	(void)slot;
+#endif
+}
+
 static void copy_event_text(bael_event* destination, const char* text) {
 	if (text == nullptr)
 		return;
 
-	if (destination->type == TextInput)
-		destination->inputChar = hl_to_utf16(text);
-	else
-		destination->dropFile = hl_copy_bytes(text, (int)strlen(text) + 1);
+	if (destination->type == TextInput) {
+		uchar* input = hl_to_utf16(text);
+		event_write_barrier(&destination->inputChar);
+		destination->inputChar = input;
+	} else {
+		vbyte* drop = hl_copy_bytes(text, (int)strlen(text) + 1);
+		event_write_barrier(&destination->dropFile);
+		destination->dropFile = drop;
+	}
 }
 
 bool bael_translate_event(const SDL_Event* source, bael_event* destination) {
@@ -412,6 +425,8 @@ bool bael_translate_event(const SDL_Event* source, bael_event* destination) {
 }
 
 static void copy_event_fields(const bael_event* source, bael_event* destination) {
+	event_write_barrier(&destination->dropFile);
+	event_write_barrier(&destination->inputChar);
 	memcpy((char*)destination + sizeof(hl_type*), (const char*)source + sizeof(hl_type*), sizeof(bael_event) - sizeof(hl_type*));
 }
 
