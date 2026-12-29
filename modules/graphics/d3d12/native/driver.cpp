@@ -851,17 +851,20 @@ HL_PRIM int HL_NAME(get_feature_level)() {
 		D3D_FEATURE_LEVEL_11_0,
 	};
 
-	for (const auto& level : levels) {
-		D3D12_FEATURE_DATA_FEATURE_LEVELS data = {1, &level, D3D_FEATURE_LEVEL()};
-		HRESULT result = static_driver->device->CheckFeatureSupport(D3D12_FEATURE_FEATURE_LEVELS, &data, sizeof(data));
+	D3D12_FEATURE_DATA_FEATURE_LEVELS data = {_countof(levels), levels, D3D_FEATURE_LEVEL()};
+	HRESULT result = static_driver->device->CheckFeatureSupport(D3D12_FEATURE_FEATURE_LEVELS, &data, sizeof(data));
 
-		if (SUCCEEDED(result))
-			return data.MaxSupportedFeatureLevel;
-
-		if (result != E_INVALIDARG)
-			ReportDxError(result, __LINE__);
+	// older runtimes may reject the 12_2 enum
+	if (result == E_INVALIDARG) {
+		data.NumFeatureLevels--;
+		data.pFeatureLevelsRequested++;
+		result = static_driver->device->CheckFeatureSupport(D3D12_FEATURE_FEATURE_LEVELS, &data, sizeof(data));
 	}
 
+	if (SUCCEEDED(result))
+		return data.MaxSupportedFeatureLevel;
+
+	ReportDxError(result, __LINE__);
 	return 0;
 }
 
