@@ -24,6 +24,25 @@
 			"displayName": "Windows x64 Release"
 		},
 		{
+			"name": "windows-legacy-x64-release",
+			"displayName": "Windows 7 SP1 x64 Release",
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/build/${presetName}",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Release",
+				"BAEL_WINDOWS_LEGACY": true,
+				"BAEL_BUILD_AUDIO": true,
+				"BAEL_BUILD_OPENGL": true,
+				"BAEL_BUILD_D3D11": true,
+				"BAEL_BUILD_D3D12": false,
+				"BAEL_BUILD_VULKAN": false,
+				"BAEL_BUILD_VMA": false,
+				"BAEL_BUILD_SHADERC": false,
+				"BAEL_BUILD_WEBGPU": false,
+				"BAEL_BUILD_VIDEO": false
+			}
+		},
+		{
 			"name": "windows-mingw",
 			"hidden": true,
 			"generator": "Ninja",
@@ -172,6 +191,11 @@
 		{
 			"name": "windows-x64-release",
 			"configurePreset": "windows-x64-release",
+			"configuration": "Release"
+		},
+		{
+			"name": "windows-legacy-x64-release",
+			"configurePreset": "windows-legacy-x64-release",
 			"configuration": "Release"
 		},
 		{

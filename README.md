@@ -281,6 +281,20 @@ Pass additional CMake options after `--`, for example `-- -DBAEL_BUILD_DLSS=OFF`
 Use `--no-open` for a terminal or CI run. On headless Linux the output path is printed.
 Binaries are collected in `build/bin/<platform>-<configuration>`.
 
+### Windows 7 SP1 x64 (legacy)
+
+The separate Windows 7 profile supports platform, OpenGL, Direct3D 11 and miniaudio. Successful legacy CI builds publish `bael-windows-legacy-x64.zip` in the [latest release](https://github.com/NMB-Team/Bael/releases/tag/latest). Use a matching MintaVM legacy installation and check the recorded source revisions in `BUILD-INFO.txt`. Windowing and input, native sound, and Nipa's 2D and 3D samples have been tested on a physical Windows 7 SP1 x64 machine. Graphics features still depend on the installed GPU driver.
+
+Build on a supported Windows development host with Ninja and the MSVC v143 14.44 x64 toolset installed, as described in the [MintaVM legacy build instructions](https://github.com/NMB-Team/MintaVM#windows-7-sp1-x64-legacy). Build MintaVM first and pass its matching legacy import library:
+
+```bat
+python tools/build.py --preset windows-legacy-x64-release --minta-root C:/path/to/MintaVM --minta-library C:/path/to/MintaVM/build/bin/windows-legacy-x64-release/libminta.lib --test all --no-open
+```
+
+Run the command from a normal Command Prompt. The launcher discovers Visual Studio with `vswhere`, activates its MSVC 14.44 x64 environment, resolves CMake and Ninja, and refreshes an incompatible legacy configure cache automatically. The result is installed in `build/bin/windows-legacy-x64-release`. Copy the contents to the separate MintaVM legacy installation, preserving the native modules and license files. Install the matching v143 x64 runtime redistributable, Windows 7 Platform Update and graphics/audio drivers on the target machine. Direct3D 11 also requires `D3DCompiler_47.dll`.
+
+The profile excludes Vulkan, Direct3D 12, WebGPU, video, Steam Audio and optional upscaling/crash diagnostic modules. SDL3 is unchanged. The ordinary Windows presets and release channel are unaffected. Do not use the standard Bael updater for this installation.
+
 ### Build and test selected modules
 
 ```sh

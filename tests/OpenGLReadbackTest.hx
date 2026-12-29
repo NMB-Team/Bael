@@ -55,7 +55,10 @@ private class TestDriver extends TestBase {
 	public var gl = new TestGL();
 	public var readbackCancels:Array<Void->Void> = [];
 	public var supportsIndirectCount = false;
+	public var pendingIndexedViews:Array<Dynamic> = [];
+	public var retiredIndexedViews:Array<Dynamic> = [];
 	public function new() {}
+	public function collectIndexedViews(wait:Bool):Void throw "Unexpected indexed view retirement";
 	public function readBufferBytes(b:Dynamic, start:Int, count:Int, bytes:haxe.io.Bytes, offset:Int):Void {}
 }
 

@@ -7,6 +7,8 @@ if(WIN32
 	set(BAEL_WINDOWS_X64 ON)
 endif()
 
+option(BAEL_WINDOWS_LEGACY "Build the experimental Windows 7 SP1 x64 profile." OFF)
+
 option(BAEL_BUILD_STEAMAUDIO "Enable optional Steam Audio HRTF in audio.bael." OFF)
 set(BAEL_STEAMAUDIO_ROOT "" CACHE PATH "Optional extracted Steam Audio 4.8.1 SDK root.")
 option(BAEL_BUILD_VIDEO "Build video.bael." OFF)
@@ -44,6 +46,14 @@ set(BAEL_AFTERMATH_RUNTIME_DLL "" CACHE FILEPATH "Path to the NVIDIA Nsight Afte
 set(BAEL_FIDELITYFX_VULKAN_SOURCE_DIR "" CACHE PATH "Optional FidelityFX SDK 1.1.4 source tree for its Vulkan API and runtime.")
 
 function(bael_validate_options)
+	if(BAEL_WINDOWS_LEGACY)
+		if(NOT BAEL_WINDOWS_X64 OR NOT MSVC OR NOT MSVC_TOOLSET_VERSION EQUAL 143)
+			message(FATAL_ERROR "BAEL_WINDOWS_LEGACY requires Windows x64 and the MSVC v143 toolset.")
+		endif()
+		if(BAEL_BUILD_D3D12 OR BAEL_BUILD_VULKAN OR BAEL_BUILD_WEBGPU OR BAEL_BUILD_VIDEO OR BAEL_BUILD_FSR OR BAEL_BUILD_DLSS OR BAEL_BUILD_STEAMAUDIO OR BAEL_BUILD_AFTERMATH)
+			message(FATAL_ERROR "The experimental Windows 7 profile supports only platform, OpenGL, D3D11, and audio.")
+		endif()
+	endif()
 	if(BAEL_BUILD_STEAMAUDIO AND NOT BAEL_BUILD_AUDIO)
 		message(FATAL_ERROR "BAEL_BUILD_STEAMAUDIO requires BAEL_BUILD_AUDIO.")
 	endif()

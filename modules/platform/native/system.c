@@ -15,11 +15,20 @@
 #if defined(SDL_PLATFORM_WIN32)
 static const wchar_t windows_version_key[] = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
 
+static LSTATUS read_windows_version_value(const wchar_t* value, DWORD flags, void* data, DWORD* size) {
+	HKEY key;
+	LSTATUS status = RegOpenKeyExW(HKEY_LOCAL_MACHINE, windows_version_key, 0, KEY_QUERY_VALUE | KEY_WOW64_64KEY, &key);
+	if (status != ERROR_SUCCESS)
+		return status;
+	status = RegGetValueW(key, nullptr, value, flags, nullptr, data, size);
+	RegCloseKey(key);
+	return status;
+}
+
 static void read_windows_version_string(const wchar_t* value, char* output, int capacity) {
 	wchar_t buffer[256];
 	DWORD size = sizeof(buffer);
-	if (RegGetValueW(HKEY_LOCAL_MACHINE, windows_version_key, value, RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY,
-		nullptr, buffer, &size) == ERROR_SUCCESS)
+	if (read_windows_version_value(value, RRF_RT_REG_SZ, buffer, &size))
 		WideCharToMultiByte(CP_UTF8, 0, buffer, -1, output, capacity, nullptr, nullptr);
 }
 #elif defined(SDL_PLATFORM_LINUX)
@@ -89,8 +98,7 @@ HL_PRIM vbyte* HL_NAME(get_system_info)(void) {
 	if (build_number[0] != '\0') {
 		DWORD revision;
 		DWORD size = sizeof(revision);
-		if (RegGetValueW(HKEY_LOCAL_MACHINE, windows_version_key, L"UBR", RRF_RT_REG_DWORD | RRF_SUBKEY_WOW6464KEY,
-			nullptr, &revision, &size) == ERROR_SUCCESS)
+		if (read_windows_version_value(L"UBR", RRF_RT_REG_DWORD, &revision, &size))
 			SDL_snprintf(build, sizeof(build), "%s.%lu", build_number, (unsigned long)revision);
 		else
 			SDL_strlcpy(build, build_number, sizeof(build));

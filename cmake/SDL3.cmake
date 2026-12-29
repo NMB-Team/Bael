@@ -7,6 +7,12 @@ function(bael_resolve_sdl3)
 		return()
 	endif()
 
+	if(BAEL_WINDOWS_LEGACY)
+		set(SDL_GPU OFF CACHE BOOL "" FORCE)
+		set(SDL_RENDER_D3D12 OFF CACHE BOOL "" FORCE)
+		set(SDL_VULKAN OFF CACHE BOOL "" FORCE)
+	endif()
+
 	set(SDL_TEST OFF CACHE BOOL "" FORCE)
 	set(SDL_TESTS OFF CACHE BOOL "" FORCE)
 	set(SDL_SHARED OFF CACHE BOOL "" FORCE)
