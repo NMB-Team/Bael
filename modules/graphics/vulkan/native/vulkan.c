@@ -7,6 +7,7 @@
 #elif defined(__linux__)
 #define VK_USE_PLATFORM_XLIB_KHR
 #endif
+#include "allocator.h"
 #include <vulkan/vulkan.h>
 
 #ifdef BAEL_VMA
@@ -242,11 +243,11 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 		return false;
 	}
 
-	VkExtensionProperties* extension_properties = malloc(sizeof(VkExtensionProperties) * extension_count);
+	VkExtensionProperties* extension_properties = bael_malloc(sizeof(VkExtensionProperties) * extension_count);
 	result = vkEnumerateInstanceExtensionProperties(nullptr, &extension_count, extension_properties);
 
 	if (result != VK_SUCCESS) {
-		free(extension_properties);
+		bael_free(extension_properties);
 		vk_set_error("Failed to read Vulkan instance extensions: %s (%d)", vk_result_name(result), result);
 
 		return false;
@@ -260,7 +261,7 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 	for (uint32_t i = 0; i < 2; i++) {
 		if (required_extensions[i] == nullptr || !has_extension(extension_properties, extension_count, required_extensions[i])) {
 			vk_set_error("Required Vulkan instance extension is unavailable: %s", required_extensions[i] ? required_extensions[i] : "platform surface extension");
-			free(extension_properties);
+			bael_free(extension_properties);
 
 			return false;
 		}
@@ -283,7 +284,7 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 
 	if (enable_validation) {
 		if (!has_extension(extension_properties, extension_count, VK_EXT_DEBUG_UTILS_EXTENSION_NAME)) {
-			free(extension_properties);
+			bael_free(extension_properties);
 			vk_set_error("Validation requested, but %s is unavailable", VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 
 			return false;
@@ -293,7 +294,7 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 	}
 #if defined(__APPLE__)
 	if (!has_extension(extension_properties, extension_count, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME)) {
-		free(extension_properties);
+		bael_free(extension_properties);
 		vk_set_error("Required Vulkan instance extension is unavailable: %s", VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
 
 		return false;
@@ -305,7 +306,7 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 		const char* name = hl_aptr(requirements->instanceExtensions, const char*)[i];
 
 		if (!has_extension(extension_properties, extension_count, name)) {
-			free(extension_properties);
+			bael_free(extension_properties);
 			vk_set_error("Required Vulkan instance extension is unavailable: %s", name);
 
 			return false;
@@ -319,7 +320,7 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 			enabled_extensions[enabled_extension_count++] = name;
 	}
 
-	free(extension_properties);
+	bael_free(extension_properties);
 
 	const char* validation_layer = "VK_LAYER_KHRONOS_validation";
 	const char* renderdoc_layer = "VK_LAYER_RENDERDOC_Capture";
@@ -337,11 +338,11 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 			return false;
 		}
 
-		VkLayerProperties* layers = malloc(sizeof(*layers) * layer_count);
+		VkLayerProperties* layers = bael_malloc(sizeof(*layers) * layer_count);
 		result = vkEnumerateInstanceLayerProperties(&layer_count, layers);
 
 		if (result != VK_SUCCESS || (enable_validation && !has_layer(layers, layer_count, validation_layer))) {
-			free(layers);
+			bael_free(layers);
 			vk_set_error("Requested Vulkan validation layer is unavailable or layer enumeration failed (%d)", result);
 
 			return false;
@@ -356,7 +357,7 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 				fprintf(stderr, "[Vulkan] %s not found, capture disabled\n", renderdoc_layer);
 		}
 
-		free(layers);
+		bael_free(layers);
 	}
 
 	VkApplicationInfo appInfo = {
@@ -414,11 +415,11 @@ HL_PRIM bool HL_NAME(vk_init)(bool enable_validation, VulkanRequirements* requir
 	}
 
 	instance_extension_count = enabled_extension_count;
-	instance_extensions = malloc(sizeof(char*) * instance_extension_count);
+	instance_extensions = bael_malloc(sizeof(char*) * instance_extension_count);
 
 	for (uint32_t i = 0; i < instance_extension_count; i++) {
 		const size_t length = strlen(enabled_extensions[i]) + 1;
-		instance_extensions[i] = malloc(length);
+		instance_extensions[i] = bael_malloc(length);
 		memcpy(instance_extensions[i], enabled_extensions[i], length);
 	}
 
@@ -459,9 +460,9 @@ HL_PRIM void HL_NAME(vk_shutdown)() {
 	instance = nullptr;
 
 	for (uint32_t i = 0; i < instance_extension_count; i++)
-		free(instance_extensions[i]);
+		bael_free(instance_extensions[i]);
 
-	free(instance_extensions);
+	bael_free(instance_extensions);
 	instance_extensions = nullptr;
 	instance_extension_count = 0;
 	validation_enabled = false;
@@ -612,7 +613,7 @@ static void pipeline_cache_init(VkContext ctx) {
 	if (file) {
 		if (fread(metadata, sizeof(metadata), 1, file) == 1 && metadata[0] == 0x4c564b31 &&
 		    metadata[1] == ctx->properties.driverVersion && metadata[2] >= 32 && metadata[2] <= PIPELINE_CACHE_MAX_SIZE) {
-			data = malloc(metadata[2]);
+			data = bael_malloc(metadata[2]);
 			if (data && fread(data, 1, metadata[2], file) == metadata[2] && fgetc(file) == EOF && !ferror(file) &&
 			    pipeline_cache_checksum(data, metadata[2]) == metadata[3]) {
 				uint32_t header[4];
@@ -632,7 +633,7 @@ static void pipeline_cache_init(VkContext ctx) {
 		.pInitialData = size ? data : nullptr,
 	};
 	VkResult result = vkCreatePipelineCache(ctx->device, &info, nullptr, &ctx->pipeline_cache);
-	free(data);
+	bael_free(data);
 	if (result != VK_SUCCESS && size) {
 		info.initialDataSize = 0;
 		info.pInitialData = nullptr;
@@ -651,7 +652,7 @@ static void pipeline_cache_save(VkContext ctx) {
 	    size < 32 || size > PIPELINE_CACHE_MAX_SIZE)
 		return;
 
-	unsigned char* data = malloc(size);
+	unsigned char* data = bael_malloc(size);
 	if (!data)
 		return;
 	if (vkGetPipelineCacheData(ctx->device, ctx->pipeline_cache, &size, data) == VK_SUCCESS) {
@@ -682,7 +683,7 @@ static void pipeline_cache_save(VkContext ctx) {
 #endif
 		}
 	}
-	free(data);
+	bael_free(data);
 }
 
 static const char* compat_extensions[] = {
@@ -721,7 +722,7 @@ static void remove_compat_commands(VkContext context, VkCommandPool pool, VkComm
 
 			if (entry->context == context && (!pool || entry->pool == pool) && (!command || entry->command == command)) {
 				*link = entry->next;
-				free(entry);
+				bael_free(entry);
 				compat_command_count--;
 			} else
 				link = &entry->next;
@@ -976,11 +977,11 @@ static bool evaluate_device(VkPhysicalDevice device, VkSurfaceKHR surface, uint3
 		return false;
 	}
 
-	VkExtensionProperties* extensions = malloc(sizeof(VkExtensionProperties) * extension_count);
+	VkExtensionProperties* extensions = bael_malloc(sizeof(VkExtensionProperties) * extension_count);
 	result = vkEnumerateDeviceExtensionProperties(device, nullptr, &extension_count, extensions);
 
 	if (result != VK_SUCCESS) {
-		free(extensions);
+		bael_free(extensions);
 		reject_device(rejection, rejection_capacity, "extension query failed: %s (%d)", vk_result_name(result), result);
 
 		return false;
@@ -1011,7 +1012,7 @@ static bool evaluate_device(VkPhysicalDevice device, VkSurfaceKHR surface, uint3
 				reject_device(rejection, rejection_capacity, "missing %s", compat_extensions[i]);
 	}
 
-	free(extensions);
+	bael_free(extensions);
 
 	VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR maintenance1 = {
 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SWAPCHAIN_MAINTENANCE_1_FEATURES_KHR,
@@ -1161,7 +1162,7 @@ static bool evaluate_device(VkPhysicalDevice device, VkSurfaceKHR surface, uint3
 	uint32_t queue_count = 0;
 	vkGetPhysicalDeviceQueueFamilyProperties2(device, &queue_count, nullptr);
 
-	VkQueueFamilyProperties2* queues = malloc(sizeof(VkQueueFamilyProperties2) * queue_count);
+	VkQueueFamilyProperties2* queues = bael_malloc(sizeof(VkQueueFamilyProperties2) * queue_count);
 
 	for (uint32_t i = 0; i < queue_count; i++)
 		queues[i] = (VkQueueFamilyProperties2){ .sType = VK_STRUCTURE_TYPE_QUEUE_FAMILY_PROPERTIES_2 };
@@ -1181,7 +1182,7 @@ static bool evaluate_device(VkPhysicalDevice device, VkSurfaceKHR surface, uint3
 		result = vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface, &present);
 
 		if (result != VK_SUCCESS) {
-			free(queues);
+			bael_free(queues);
 			reject_device(rejection, rejection_capacity, "surface support query failed: %s (%d)", vk_result_name(result), result);
 
 			return false;
@@ -1220,7 +1221,7 @@ static bool evaluate_device(VkPhysicalDevice device, VkSurfaceKHR surface, uint3
 			reject_device(rejection, rejection_capacity, "no compute queue for postprocessing");
 	}
 
-	free(queues);
+	bael_free(queues);
 
 	if (candidate->graphics_queue_family == UINT32_MAX)
 		reject_device(rejection, rejection_capacity, "no graphics queue");
@@ -1282,11 +1283,11 @@ HL_PRIM VkContext HL_NAME(vk_init_context)(VkSurfaceKHR surface, int* outQueue, 
 		return nullptr;
 	}
 
-	VkPhysicalDevice* devices = malloc(sizeof(VkPhysicalDevice) * device_count);
+	VkPhysicalDevice* devices = bael_malloc(sizeof(VkPhysicalDevice) * device_count);
 	result = vkEnumeratePhysicalDevices(instance, &device_count, devices);
 
 	if (result != VK_SUCCESS) {
-		free(devices);
+		bael_free(devices);
 		vk_set_error("Failed to read Vulkan physical devices: %s (%d)", vk_result_name(result), result);
 
 		return nullptr;
@@ -1305,7 +1306,7 @@ HL_PRIM VkContext HL_NAME(vk_init_context)(VkSurfaceKHR surface, int* outQueue, 
 			selected = candidate;
 	}
 
-	free(devices);
+	bael_free(devices);
 
 	if (!selected.handle) {
 		vk_set_error("No Vulkan device satisfies the renderer contract: %s", selection_report);
@@ -1507,7 +1508,7 @@ HL_PRIM VkContext HL_NAME(vk_init_context)(VkSurfaceKHR surface, int* outQueue, 
 		.ppEnabledExtensionNames = enabled_extensions,
 	};
 
-	VkContext ctx = malloc(sizeof(struct _VkContext));
+	VkContext ctx = bael_malloc(sizeof(struct _VkContext));
 
 	if (!ctx) {
 		vk_set_error("Failed to allocate Vulkan context state");
@@ -1532,7 +1533,7 @@ HL_PRIM VkContext HL_NAME(vk_init_context)(VkSurfaceKHR surface, int* outQueue, 
 	result = vkCreateDevice(ctx->pdevice, &device_info, nullptr, &ctx->device);
 
 	if (result != VK_SUCCESS) {
-		free(ctx);
+		bael_free(ctx);
 		vk_set_error("vkCreateDevice failed for %s: %s (%d)", selected.properties.deviceName, vk_result_name(result), result);
 
 		return nullptr;
@@ -1697,7 +1698,7 @@ HL_PRIM VkContext HL_NAME(vk_init_context)(VkSurfaceKHR surface, int* outQueue, 
 
 missing_compat_command:
 	vkDestroyDevice(ctx->device, nullptr);
-	free(ctx);
+	bael_free(ctx);
 	vk_set_error("Required Vulkan 1.2 extension command is unavailable");
 
 	return nullptr;
@@ -1744,10 +1745,10 @@ HL_PRIM bool HL_NAME(vk_destroy_context)(VkContext ctx) {
 	if (ctx->pipeline_cache)
 		vkDestroyPipelineCache(ctx->device, ctx->pipeline_cache, nullptr);
 
-	free(ctx->retired_swapchains);
+	bael_free(ctx->retired_swapchains);
 	remove_compat_commands(ctx, nullptr, nullptr);
 	vkDestroyDevice(ctx->device, nullptr);
-	free(ctx);
+	bael_free(ctx);
 
 	if (result != VK_SUCCESS) {
 		vk_set_error("vkDeviceWaitIdle during context shutdown failed: %s (%d)", vk_result_name(result), result);
@@ -2050,7 +2051,7 @@ static bool reserve_retired_swapchain(VkContext ctx) {
 		return true;
 
 	uint32_t capacity = ctx->retired_swapchain_capacity == 0 ? 4 : ctx->retired_swapchain_capacity * 2;
-	VkSwapchainKHR* swapchains = realloc(ctx->retired_swapchains, sizeof(VkSwapchainKHR) * capacity);
+	VkSwapchainKHR* swapchains = bael_realloc(ctx->retired_swapchains, sizeof(VkSwapchainKHR) * capacity);
 
 	if (!swapchains) {
 		vk_set_error("Failed to allocate retired swapchain storage");
@@ -2124,11 +2125,11 @@ HL_PRIM int HL_NAME(vk_init_swapchain)(VkContext ctx, VkSwapchainInfo* info, var
 		return result == VK_SUCCESS ? VK_WSI_ERROR : wsi_status(result);
 	}
 
-	VkSurfaceFormatKHR* formats = malloc(sizeof(VkSurfaceFormatKHR) * format_count);
+	VkSurfaceFormatKHR* formats = bael_malloc(sizeof(VkSurfaceFormatKHR) * format_count);
 	result = vkGetPhysicalDeviceSurfaceFormatsKHR(ctx->pdevice, ctx->surface, &format_count, formats);
 
 	if (result != VK_SUCCESS) {
-		free(formats);
+		bael_free(formats);
 		vk_set_error("Surface format read failed: %s (%d)", vk_result_name(result), result);
 
 		return wsi_status(result);
@@ -2146,7 +2147,7 @@ HL_PRIM int HL_NAME(vk_init_swapchain)(VkContext ctx, VkSwapchainInfo* info, var
 			format = formats[i];
 	}
 
-	free(formats);
+	bael_free(formats);
 
 	uint32_t present_mode_count = 0;
 	result = vkGetPhysicalDeviceSurfacePresentModesKHR(ctx->pdevice, ctx->surface, &present_mode_count, nullptr);
@@ -2157,11 +2158,11 @@ HL_PRIM int HL_NAME(vk_init_swapchain)(VkContext ctx, VkSwapchainInfo* info, var
 		return result == VK_SUCCESS ? VK_WSI_ERROR : wsi_status(result);
 	}
 
-	VkPresentModeKHR* present_modes = malloc(sizeof(VkPresentModeKHR) * present_mode_count);
+	VkPresentModeKHR* present_modes = bael_malloc(sizeof(VkPresentModeKHR) * present_mode_count);
 	result = vkGetPhysicalDeviceSurfacePresentModesKHR(ctx->pdevice, ctx->surface, &present_mode_count, present_modes);
 
 	if (result != VK_SUCCESS) {
-		free(present_modes);
+		bael_free(present_modes);
 		vk_set_error("Present mode read failed: %s (%d)", vk_result_name(result), result);
 
 		return wsi_status(result);
@@ -2188,7 +2189,7 @@ HL_PRIM int HL_NAME(vk_init_swapchain)(VkContext ctx, VkSwapchainInfo* info, var
 		}
 	}
 
-	free(present_modes);
+	bael_free(present_modes);
 
 	VkSurfacePresentScalingCapabilitiesEXT scaling = {
 		.sType = VK_STRUCTURE_TYPE_SURFACE_PRESENT_SCALING_CAPABILITIES_EXT,
@@ -2762,7 +2763,7 @@ HL_PRIM int HL_NAME(vk_allocate_command_buffers)(VkContext ctx, VkCommandBufferA
 		for (uint32_t i = 0; i < inf->commandBufferCount; i++) {
 			VkCommandBuffer command = hl_aptr(buffers, VkCommandBuffer)[i];
 			uint32_t bucket = compat_bucket(command);
-			VkCompatCommand* entry = malloc(sizeof(*entry));
+			VkCompatCommand* entry = bael_malloc(sizeof(*entry));
 
 			if (!entry)
 				hl_error("Failed to allocate Vulkan command dispatch state");
@@ -2885,7 +2886,7 @@ HL_PRIM void HL_NAME(vk_update_descriptor_sampler)(VkContext ctx, VkDescriptorSe
 
 HL_PRIM void HL_NAME(vk_update_descriptor_sampled_image_range)(VkContext ctx, VkDescriptorSet set, int binding, int first_element, varray* views, int layout) {
 	VkDescriptorImageInfo image_infos_stack[16];
-	VkDescriptorImageInfo* image_infos = views->size <= 16 ? image_infos_stack : malloc(sizeof(VkDescriptorImageInfo) * views->size);
+	VkDescriptorImageInfo* image_infos = views->size <= 16 ? image_infos_stack : bael_malloc(sizeof(VkDescriptorImageInfo) * views->size);
 	if (image_infos == nullptr)
 		hl_error("Vulkan temporary allocation failed");
 
@@ -2907,12 +2908,12 @@ HL_PRIM void HL_NAME(vk_update_descriptor_sampled_image_range)(VkContext ctx, Vk
 	};
 	vkUpdateDescriptorSets(ctx->device, 1, &write, 0, nullptr);
 	if (image_infos != image_infos_stack)
-		free(image_infos);
+		bael_free(image_infos);
 }
 
 HL_PRIM void HL_NAME(vk_update_descriptor_sampler_range)(VkContext ctx, VkDescriptorSet set, int binding, int first_element, varray* samplers) {
 	VkDescriptorImageInfo image_infos_stack[16];
-	VkDescriptorImageInfo* image_infos = samplers->size <= 16 ? image_infos_stack : malloc(sizeof(VkDescriptorImageInfo) * samplers->size);
+	VkDescriptorImageInfo* image_infos = samplers->size <= 16 ? image_infos_stack : bael_malloc(sizeof(VkDescriptorImageInfo) * samplers->size);
 	if (image_infos == nullptr)
 		hl_error("Vulkan temporary allocation failed");
 
@@ -2930,7 +2931,7 @@ HL_PRIM void HL_NAME(vk_update_descriptor_sampler_range)(VkContext ctx, VkDescri
 	};
 	vkUpdateDescriptorSets(ctx->device, 1, &write, 0, nullptr);
 	if (image_infos != image_infos_stack)
-		free(image_infos);
+		bael_free(image_infos);
 }
 
 HL_PRIM void HL_NAME(vk_update_descriptor_storage_image)(VkContext ctx, VkDescriptorSet set, int binding, int array_element, VkImageView view, VkImageLayout layout) {
@@ -2994,7 +2995,7 @@ HL_PRIM void HL_NAME(vk_update_descriptor_buffer_range)(VkContext ctx, VkDescrip
 		hl_error("Vulkan descriptor buffer/range batch sizes differ");
 
 	VkDescriptorBufferInfo buffer_infos_stack[16];
-	VkDescriptorBufferInfo* buffer_infos = buffers->size <= 16 ? buffer_infos_stack : malloc(sizeof(VkDescriptorBufferInfo) * buffers->size);
+	VkDescriptorBufferInfo* buffer_infos = buffers->size <= 16 ? buffer_infos_stack : bael_malloc(sizeof(VkDescriptorBufferInfo) * buffers->size);
 	if (buffer_infos == nullptr)
 		hl_error("Vulkan temporary allocation failed");
 
@@ -3017,7 +3018,7 @@ HL_PRIM void HL_NAME(vk_update_descriptor_buffer_range)(VkContext ctx, VkDescrip
 	};
 	vkUpdateDescriptorSets(ctx->device, 1, &write, 0, nullptr);
 	if (buffer_infos != buffer_infos_stack)
-		free(buffer_infos);
+		bael_free(buffer_infos);
 }
 
 HL_PRIM VkSampler HL_NAME(vk_create_sampler)(VkContext ctx, VkSamplerCreateInfo* inf) {
@@ -3892,7 +3893,7 @@ HL_PRIM void HL_NAME(vk_blit_image2)(VkCommandBuffer command, VkImage source, in
 		return;
 
 	VkImageBlit2 blits_stack[16];
-	VkImageBlit2* blits = count <= 16 ? blits_stack : malloc(sizeof(VkImageBlit2) * count);
+	VkImageBlit2* blits = count <= 16 ? blits_stack : bael_malloc(sizeof(VkImageBlit2) * count);
 	if (blits == nullptr)
 		hl_error("Vulkan temporary allocation failed");
 
@@ -3935,7 +3936,7 @@ HL_PRIM void HL_NAME(vk_blit_image2)(VkCommandBuffer command, VkImage source, in
 	};
 	compat_vkCmdBlitImage2(command, &info);
 	if (blits != blits_stack)
-		free(blits);
+		bael_free(blits);
 }
 
 HL_PRIM void HL_NAME(vk_copy_buffer2)(VkCommandBuffer command, VkBuffer source, VkBuffer destination, int64_t source_offset, int64_t destination_offset, int64_t size) {

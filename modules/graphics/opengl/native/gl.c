@@ -1,4 +1,5 @@
 #define HL_NAME(n) bael_opengl_##n
+#include "allocator.h"
 #include <hl.h>
 #include "native_window.h"
 
@@ -1055,7 +1056,7 @@ void bael_gl_release_cancelled_readbacks(void* context) {
 		gl_readback* r = released;
 		released = r->next;
 		gl_delete_readback(r);
-		free(r);
+		bael_free(r);
 	}
 }
 
@@ -1085,7 +1086,7 @@ void* bael_gl_new_context(void* window) {
 		return nullptr;
 	}
 
-	gl_context_state* state = calloc(1, sizeof(*state));
+	gl_context_state* state = bael_calloc(1, sizeof(*state));
 	if (!state) {
 		if (!gl_current) gl_unregister_thread_cleanup();
 		bael_gl_context_error("Could not allocate OpenGL context state");
@@ -1094,7 +1095,7 @@ void* bael_gl_new_context(void* window) {
 
 	state->context = bael_gl_create_context(window);
 	if (!state->context) {
-		free(state);
+		bael_free(state);
 		if (gl_current && bael_gl_current_context() != gl_current->context) {
 			gl_lock_contexts();
 			gl_current->owner = nullptr;
@@ -1195,12 +1196,12 @@ bool bael_gl_delete_context(void* context) {
 		state->readbacks = r->next;
 		if (current) gl_delete_readback(r);
 		// otherwise destruction releases the context's GL objects
-		free(r);
+		bael_free(r);
 	}
 
 	bael_gl_destroy_context(context);
 	if (gl_current == state) gl_current = nullptr;
-	free(state);
+	bael_free(state);
 	if (!gl_current) gl_unregister_thread_cleanup();
 
 	return true;
@@ -1226,7 +1227,7 @@ static void gl_thread_exit(void) {
 HL_PRIM void* HL_NAME(gl_start_buffer_readback)(void* context, vdynamic* source, int offset, int size) {
 	if (size <= 0 || offset < 0 || !gl_readback_context_current(context)) return nullptr;
 	if (!gl_current->supports_readback) return nullptr;
-	gl_readback* r = (gl_readback*)calloc(1, sizeof(gl_readback));
+	gl_readback* r = (gl_readback*)bael_calloc(1, sizeof(gl_readback));
 	if (!r) return nullptr;
 	GLint read, pack;
 	glGetIntegerv(GL_COPY_READ_BUFFER, &read);
@@ -1247,7 +1248,7 @@ HL_PRIM void* HL_NAME(gl_start_buffer_readback)(void* context, vdynamic* source,
 	glBindBuffer(GL_PIXEL_PACK_BUFFER, pack);
 	if (!r->fence) {
 		glDeleteBuffers(1, &r->buffer);
-		free(r);
+		bael_free(r);
 		return nullptr;
 	}
 	glFlush();
@@ -1258,7 +1259,7 @@ HL_PRIM void* HL_NAME(gl_start_buffer_readback)(void* context, vdynamic* source,
 	if (readback_id == UINTPTR_MAX) {
 		gl_unlock_contexts();
 		gl_delete_readback(r);
-		free(r);
+		bael_free(r);
 		return nullptr;
 	}
 	r->id = ++readback_id;
@@ -1314,7 +1315,7 @@ HL_PRIM int HL_NAME(gl_poll_buffer_readback)(void* request, vbyte* data, int off
 	bool cancelled = r->id == 0;
 	gl_unlock_contexts();
 	int result = cancelled ? -1 : r->size;
-	free(r);
+	bael_free(r);
 	return result;
 }
 

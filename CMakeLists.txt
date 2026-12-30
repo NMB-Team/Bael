@@ -20,6 +20,8 @@ include(NativeModules)
 find_package(Threads REQUIRED)
 
 bael_validate_options()
+include(Allocator)
+bael_resolve_allocator()
 bael_resolve_minta()
 bael_resolve_sdl3()
 if(BAEL_WINDOWS_LEGACY)

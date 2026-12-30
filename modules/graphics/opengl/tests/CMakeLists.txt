@@ -1,5 +1,6 @@
 if(WIN32 AND NOT MINGW)
 	add_executable(bael_opengl_capabilities_test opengl_capabilities.c)
+	bael_use_allocator(bael_opengl_capabilities_test)
 	bael_enable_c23_nullptr(bael_opengl_capabilities_test)
 	target_include_directories(bael_opengl_capabilities_test PRIVATE
 		"${BAEL_SOURCE_DIR}/modules/platform/native"

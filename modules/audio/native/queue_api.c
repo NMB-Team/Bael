@@ -3,6 +3,7 @@
  * The mixer owns its read cursor; publishing and retiring FIFO entries are
  * lock-free. All mixer-reachable data is native memory, not HashLink objects.
  */
+#include "allocator.h"
 #include "utils.h"
 #include "dsp.h"
 #include "hrtf.h"
@@ -194,7 +195,7 @@ static queue_pcm* pcm_alloc(uint64_t frames, uint32_t rate) {
 		return NULL;
 	}
 
-	queue_pcm* p = (queue_pcm*)malloc(sizeof(queue_pcm) + (size_t)frames * QUEUE_CHANNELS * sizeof(float));
+	queue_pcm* p = (queue_pcm*)bael_malloc(sizeof(queue_pcm) + (size_t)frames * QUEUE_CHANNELS * sizeof(float));
 
 	if (p == NULL) {
 		lastResult = MA_OUT_OF_MEMORY;
@@ -211,7 +212,7 @@ static queue_pcm* pcm_alloc(uint64_t frames, uint32_t rate) {
 
 static void pcm_release(queue_pcm* p) {
 	if (p != NULL && --p->refs == 0)
-		free(p);
+		bael_free(p);
 }
 
 static queue_pcm* pcm_convert(const void* data, uint32_t frames, ma_format format, uint32_t channels, uint32_t in_rate, uint32_t out_rate) {
@@ -523,7 +524,7 @@ static void queue_stop(queue_source* s) {
 
 static void queue_buffer_release(queue_buffer* b) {
 	if (b != NULL && --b->refs == 0)
-		free(b);
+		bael_free(b);
 }
 
 static void queue_entry_release(queue_slot* entry) {
@@ -568,7 +569,7 @@ static void source_finalize(bael_audio_queue_source* handle) {
 	if (handle->source != NULL) {
 		queue_source_detach(handle->source);
 		ma_data_source_uninit(&handle->source->base);
-		free(handle->source);
+		bael_free(handle->source);
 		handle->source = NULL;
 	}
 
@@ -618,7 +619,7 @@ static void driver_finalize(bael_audio_queue_driver* handle) {
 		if (c->leased)
 			queue_engine_release();
 
-		free(c);
+		bael_free(c);
 		handle->context = NULL;
 	}
 
@@ -728,7 +729,7 @@ HL_PRIM bael_audio_queue_driver* HL_NAME(queue_create)(void) {
 	bael_audio_queue_driver* handle = (bael_audio_queue_driver*)hl_gc_alloc_finalizer(sizeof(*handle));
 	memset(handle, 0, sizeof(*handle));
 
-	queue_context* c = (queue_context*)calloc(1, sizeof(*c));
+	queue_context* c = (queue_context*)bael_calloc(1, sizeof(*c));
 
 	if (c == NULL) {
 		lastResult = MA_OUT_OF_MEMORY;
@@ -737,7 +738,7 @@ HL_PRIM bael_audio_queue_driver* HL_NAME(queue_create)(void) {
 	}
 
 	if (!queue_engine_acquire()) {
-		free(c);
+		bael_free(c);
 
 		return NULL;
 	}
@@ -747,7 +748,7 @@ HL_PRIM bael_audio_queue_driver* HL_NAME(queue_create)(void) {
 
 	if (lastResult != MA_SUCCESS) {
 		queue_engine_release();
-		free(c);
+		bael_free(c);
 
 		return NULL;
 	}
@@ -820,7 +821,7 @@ HL_PRIM bael_audio_queue_source* HL_NAME(queue_create_source)(bael_audio_queue_d
 	bael_audio_queue_source* handle = (bael_audio_queue_source*)hl_gc_alloc_finalizer(sizeof(*handle));
 	memset(handle, 0, sizeof(*handle));
 
-	queue_source* s = (queue_source*)calloc(1, sizeof(*s));
+	queue_source* s = (queue_source*)bael_calloc(1, sizeof(*s));
 
 	if (s == NULL) {
 		lastResult = MA_OUT_OF_MEMORY;
@@ -833,7 +834,7 @@ HL_PRIM bael_audio_queue_source* HL_NAME(queue_create_source)(bael_audio_queue_d
 	lastResult = ma_data_source_init(&cfg, &s->base);
 
 	if (lastResult != MA_SUCCESS) {
-		free(s);
+		bael_free(s);
 
 		return NULL;
 	}
@@ -1076,7 +1077,7 @@ HL_PRIM bael_audio_queue_buffer* HL_NAME(queue_create_buffer)(bael_audio_queue_d
 	bael_audio_queue_buffer* handle = (bael_audio_queue_buffer*)hl_gc_alloc_finalizer(sizeof(*handle));
 	memset(handle, 0, sizeof(*handle));
 
-	queue_buffer* b = (queue_buffer*)calloc(1, sizeof(*b));
+	queue_buffer* b = (queue_buffer*)bael_calloc(1, sizeof(*b));
 
 	if (b == NULL) {
 		lastResult = MA_OUT_OF_MEMORY;

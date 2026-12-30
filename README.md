@@ -281,6 +281,17 @@ Pass additional CMake options after `--`, for example `-- -DBAEL_BUILD_DLSS=OFF`
 Use `--no-open` for a terminal or CI run. On headless Linux the output path is printed.
 Binaries are collected in `build/bin/<platform>-<configuration>`.
 
+### Native allocator
+
+The `BAEL_ALLOCATOR` CMake option selects the allocator for Bael-owned native
+audio buffers, OpenGL context/readbacks, and Vulkan CPU-side data. It defaults
+to `auto` (mimalloc 3.7.3 on 64-bit x86/ARM desktop targets, system allocator
+on Windows legacy and other targets). Use `-DBAEL_ALLOCATOR=system` to compare
+the system allocator or `-DBAEL_ALLOCATOR=mimalloc` to explicitly select
+mimalloc on a supported platform. Explicit Windows 7 mimalloc is experimental.
+No global malloc or C++ new/delete override is used. GPU, SDL, and third-party
+allocation ownership is unchanged.
+
 ### Windows 7 SP1 x64 (legacy)
 
 The separate Windows 7 profile supports platform, OpenGL, Direct3D 11 and miniaudio. Successful legacy CI builds publish `bael-windows-legacy-x64.zip` in the [latest release](https://github.com/NMB-Team/Bael/releases/tag/latest). Use a matching MintaVM legacy installation and check the recorded source revisions in `BUILD-INFO.txt`. Windowing and input, native sound, and Nipa's 2D and 3D samples have been tested on a physical Windows 7 SP1 x64 machine. Graphics features still depend on the installed GPU driver.

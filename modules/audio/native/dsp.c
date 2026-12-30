@@ -1,3 +1,4 @@
+#include "allocator.h"
 #include "dsp.h"
 #include <math.h>
 #include <stdlib.h>
@@ -265,7 +266,7 @@ static bool ring_allocate(dsp_ring* ring, uint32_t frames, uint32_t channels, si
 	if (bytes > *budget)
 		return false;
 
-	float* samples = (float*)calloc((size_t)frames * channels, sizeof(float));
+	float* samples = (float*)bael_calloc((size_t)frames * channels, sizeof(float));
 
 	if (samples == NULL)
 		return false;
@@ -278,7 +279,7 @@ static bool ring_allocate(dsp_ring* ring, uint32_t frames, uint32_t channels, si
 }
 
 static void ring_free(dsp_ring* ring) {
-	free(ring->samples);
+	bael_free(ring->samples);
 	memset(ring, 0, sizeof(*ring));
 }
 
@@ -367,7 +368,7 @@ bael_audio_dsp* bael_dsp_create(uint32_t rate, uint32_t channels) {
 	if (rate < 40 || rate > 384000 || channels == 0 || channels > DSP_MAX_CHANNELS)
 		return NULL;
 
-	bael_audio_dsp* dsp = (bael_audio_dsp*)calloc(1, sizeof(*dsp));
+	bael_audio_dsp* dsp = (bael_audio_dsp*)bael_calloc(1, sizeof(*dsp));
 
 	if (dsp != NULL) {
 		touch_pages(dsp, sizeof(*dsp));
@@ -384,7 +385,7 @@ void bael_dsp_destroy(bael_audio_dsp* dsp) {
 
 	ring_free(&dsp->delay.line);
 	reverb_free(&dsp->reverb);
-	free(dsp);
+	bael_free(dsp);
 }
 
 void bael_dsp_reset(bael_audio_dsp* dsp) {

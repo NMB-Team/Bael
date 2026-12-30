@@ -8,6 +8,7 @@ if(NOT BAEL_BUILD_OPENGL)
 endif()
 
 bael_add_module(opengl ${_sources})
+bael_use_allocator(bael_opengl)
 bael_enable_c23_nullptr(bael_opengl)
 target_include_directories(bael_opengl PRIVATE
 	"${BAEL_SOURCE_DIR}/modules/platform/native"

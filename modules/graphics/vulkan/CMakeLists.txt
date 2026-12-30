@@ -13,6 +13,7 @@ if(NOT BAEL_BUILD_VULKAN)
 endif()
 
 bael_add_module(vulkan ${_sources})
+bael_use_allocator(bael_vulkan)
 if(BAEL_BUILD_VMA)
 	bael_resolve_vma()
 	target_compile_definitions(bael_vulkan PRIVATE BAEL_VMA)

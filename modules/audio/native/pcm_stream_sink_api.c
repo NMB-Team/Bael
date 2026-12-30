@@ -1,3 +1,4 @@
+#include "allocator.h"
 #include "utils.h"
 #include <stdlib.h>
 #include <stdint.h>
@@ -119,12 +120,12 @@ static void stream_release(pcm_stream* stream) {
 	if (stream->converter_ready)
 		ma_channel_converter_uninit(&stream->converter, NULL);
 
-	free(stream->samples);
+	bael_free(stream->samples);
 
 	if (stream->leased)
 		queue_engine_release();
 
-	free(stream);
+	bael_free(stream);
 }
 
 static void stream_finalize(bael_pcm_stream_sink* handle) {
@@ -148,7 +149,7 @@ HL_PRIM bael_pcm_stream_sink* HL_NAME(pcm_stream_start)(int rate, int channels, 
 	bael_pcm_stream_sink* handle = (bael_pcm_stream_sink*)hl_gc_alloc_finalizer(sizeof(*handle));
 	memset(handle, 0, sizeof(*handle));
 
-	pcm_stream* stream = (pcm_stream*)calloc(1, sizeof(*stream));
+	pcm_stream* stream = (pcm_stream*)bael_calloc(1, sizeof(*stream));
 
 	if (stream == NULL) {
 		lastResult = MA_OUT_OF_MEMORY;
@@ -156,7 +157,7 @@ HL_PRIM bael_pcm_stream_sink* HL_NAME(pcm_stream_start)(int rate, int channels, 
 	}
 
 	if (!queue_engine_acquire()) {
-		free(stream);
+		bael_free(stream);
 		return NULL;
 	}
 
@@ -172,7 +173,7 @@ HL_PRIM bael_pcm_stream_sink* HL_NAME(pcm_stream_start)(int rate, int channels, 
 		goto fail;
 	}
 
-	stream->samples = (float*)calloc((size_t)stream->capacity * stream->output_channels, sizeof(float));
+	stream->samples = (float*)bael_calloc((size_t)stream->capacity * stream->output_channels, sizeof(float));
 
 	if (stream->samples == NULL) {
 		lastResult = MA_OUT_OF_MEMORY;

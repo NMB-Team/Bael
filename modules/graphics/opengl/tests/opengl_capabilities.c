@@ -145,7 +145,7 @@ static GLboolean APIENTRY test_unmap(GLenum target) { return !unmap_fails; }
 
 static void* add_readback(void* context) {
 	gl_context_state* state = gl_find_context(context);
-	gl_readback* r = calloc(1, sizeof(gl_readback));
+	gl_readback* r = bael_calloc(1, sizeof(gl_readback));
 	r->id = ++readback_id;
 	r->buffer = 7;
 	r->fence = (GLsync)1;

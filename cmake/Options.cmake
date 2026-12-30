@@ -7,6 +7,9 @@ if(WIN32
 	set(BAEL_WINDOWS_X64 ON)
 endif()
 
+set(BAEL_ALLOCATOR "auto" CACHE STRING "Native allocator: auto, mimalloc, or system.")
+set_property(CACHE BAEL_ALLOCATOR PROPERTY STRINGS auto mimalloc system)
+
 option(BAEL_WINDOWS_LEGACY "Build the experimental Windows 7 SP1 x64 profile." OFF)
 
 option(BAEL_BUILD_STEAMAUDIO "Enable optional Steam Audio HRTF in audio.bael." OFF)
