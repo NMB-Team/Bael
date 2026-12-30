@@ -47,7 +47,6 @@ add_subdirectory(modules/graphics/vulkan)
 add_subdirectory(modules/graphics/d3d11)
 add_subdirectory(modules/graphics/d3d12)
 add_subdirectory(modules/graphics/metal)
-add_subdirectory(modules/graphics/webgpu)
 add_subdirectory(modules/postprocess/dlss)
 add_subdirectory(modules/postprocess/fsr)
 

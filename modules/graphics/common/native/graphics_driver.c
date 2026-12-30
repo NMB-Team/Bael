@@ -4,7 +4,7 @@
 #include <SDL3/SDL.h>
 
 static const char* bael_graphics_modules[BAEL_GRAPHICS_DRIVER_COUNT] = {
-	nullptr, "opengl.bael", "vulkan.bael", "d3d11.bael", "d3d12.bael", "metal.bael", "webgpu.bael",
+	nullptr, "opengl.bael", "vulkan.bael", "d3d11.bael", "d3d12.bael", "metal.bael",
 };
 
 static bael_graphics_driver bael_selected_graphics_driver;
@@ -32,7 +32,6 @@ HL_PRIM int HL_NAME(select_graphics_driver)(int preferred, int supported) {
 		BAEL_GRAPHICS_D3D11,
 		BAEL_GRAPHICS_D3D12,
 		BAEL_GRAPHICS_METAL,
-		BAEL_GRAPHICS_WEBGPU,
 	};
 
 	if (preferred > BAEL_GRAPHICS_NONE && preferred < BAEL_GRAPHICS_DRIVER_COUNT

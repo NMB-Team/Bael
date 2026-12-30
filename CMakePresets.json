@@ -38,7 +38,6 @@
 				"BAEL_BUILD_VULKAN": false,
 				"BAEL_BUILD_VMA": false,
 				"BAEL_BUILD_SHADERC": false,
-				"BAEL_BUILD_WEBGPU": false,
 				"BAEL_BUILD_VIDEO": false
 			}
 		},

@@ -9,7 +9,6 @@ package bael.webgpu;
 #if js
 import js.lib.Promise;
 import js.lib.BufferSource;
-#end
 
 import haxe.ds.ReadOnlyArray;
 
@@ -126,7 +125,6 @@ typedef GPURequestAdapterOptions = {
 	var ?forceFallbackAdapter:Bool;
 }
 
-#if js
 extern class GPU {
 	function requestAdapter(?options:GPURequestAdapterOptions):Promise<Null<GPUAdapter>>;
 
@@ -147,11 +145,7 @@ extern class GPU {
 		return untyped navigator.gpu;
 	}
 }
-#elseif hl
-typedef GPU = Dynamic;
-#end
 
-#if js
 extern class GPUSupportedLimits {
 	var maxTextureDimension1D(default, null):Float;
 	var maxTextureDimension2D(default, null):Float;
@@ -185,11 +179,7 @@ extern class GPUSupportedLimits {
 	var maxComputeWorkgroupSizeZ(default, null):Float;
 	var maxComputeWorkgroupsPerDimension(default, null):Float;
 }
-#elseif hl
-typedef GPUSupportedLimits = Dynamic;
-#end
 
-#if js
 extern class GPUAdapterInfo {
 	/**
 	 * The name of the vendor of the adapter, if available. Empty string otherwise.
@@ -220,9 +210,6 @@ extern class GPUAdapterInfo {
 	 */
 	var description(default, null):String;
 }
-#elseif hl
-typedef GPUAdapterInfo = Dynamic;
-#end
 
 enum abstract GPUFeatureName(String) {
 	var Depth_clip_control = "depth-clip-control";
@@ -272,7 +259,6 @@ typedef GPUDeviceDescriptor = {
 
 typedef GPUSupportedFeatures = ReadOnlyArray<String>;
 
-#if js
 extern class GPUAdapter {
 	public var features(default, null):GPUSupportedFeatures;
 	public var limits(default, null):GPUSupportedLimits;
@@ -295,14 +281,7 @@ extern class GPUAdapter {
 	 */
 	public function requestAdapterInfo(?unmaskHints:Array<String>):Promise<GPUAdapterInfo>;
 }
-#elseif hl
-typedef GPUAdapter = Dynamic;
-#end
-#if js
 extern class GPUCommandBuffer {}
-#elseif hl
-typedef GPUCommandBuffer = NativeGpuApi.Handle;
-#end
 
 enum abstract GPUBufferMapState(String) {
 	var Unmapped = "unmapped";
@@ -317,7 +296,6 @@ enum GPUMapMode {
 
 typedef GPUMapModeFlags = haxe.EnumFlags<GPUMapMode>;
 
-#if js
 extern class GPU_Buffer {
 	var size(default, null):GPUSize64;
 	var usage(default, null):GPUBufferUsageFlags;
@@ -362,9 +340,6 @@ extern class GPU_Buffer {
 	 */
 	function destroy():Void;
 }
-#elseif hl
-typedef GPU_Buffer = NativeGpuApi.Buffer;
-#end
 
 enum abstract GPUTextureDimension(String) {
 	var D1 = "1d";
@@ -433,13 +408,8 @@ typedef GPUTextureViewDescriptor = {
 	var ?arrayLayerCount:GPUIntegerCoordinate;
 }
 
-#if js
 extern class GPUTextureView {}
-#elseif hl
-typedef GPUTextureView = NativeGpuApi.Handle;
-#end
 
-#if js
 extern class GPUTexture {
 	/**
 	 * Creates a {@link GPUTextureView}.
@@ -458,9 +428,6 @@ extern class GPUTexture {
 	var format(default, null):GPUTextureFormat;
 	var usage(default, null):GPUTextureUsageFlags;
 }
-#elseif hl
-typedef GPUTexture = NativeGpuApi.Texture;
-#end
 
 typedef GPUOrigin2D = {
 	var ?x:Int;
@@ -516,7 +483,6 @@ typedef GPUImageCopyTextureTagged = {
 	var ?premultipliedAlpha:Bool;
 }
 
-#if js
 extern class GPUQueue {
 	/**
 	 * Schedules the execution of the command buffers by the GPU on this queue.
@@ -564,9 +530,6 @@ extern class GPUQueue {
 	 */
 	function copyExternalImageToTexture(source:GPUImageCopyExternalImage, destination:GPUImageCopyTextureTagged, copySize:GPUExtent3D):Void;
 }
-#elseif hl
-typedef GPUQueue = NativeGpuApi.Queue;
-#end
 
 enum abstract GPUDeviceLostReason(String) {
 	var destroyed;
@@ -703,7 +666,6 @@ typedef GPUBufferDescriptor = {
 	var ?mappedAtCreation:Bool;
 }
 
-#if js
 extern class GPUShaderModule {
 	/**
 	 * Returns any messages generated during the {@link GPUShaderModule}'s compilation.
@@ -712,9 +674,6 @@ extern class GPUShaderModule {
 	 */
 	function compilationInfo():Promise<GPUCompilationInfo>;
 }
-#elseif hl
-typedef GPUShaderModule = NativeGpuApi.Handle;
-#end
 
 typedef GPUCompilationInfo = {
 	var messages(default, null):ReadOnlyArray<GPUCompilationMessage>;
@@ -830,11 +789,7 @@ typedef GPUShaderModuleDescriptor = {
 	var ?hints:Dynamic<GPUShaderModuleCompilationHint>;
 }
 
-#if js
 extern class GPUBindGroupLayout {}
-#elseif hl
-typedef GPUBindGroupLayout = NativeGpuApi.Handle;
-#end
 
 typedef GPUPipelineLayoutDescriptor = {
 	> GPUObjectDescriptorBase,
@@ -1228,32 +1183,15 @@ typedef GPURenderPipelineDescriptor = {
 	var ?fragment:GPUFragmentState;
 }
 
-#if js
 extern class GPUPipelineLayout {}
-#elseif hl
-typedef GPUPipelineLayout = NativeGpuApi.Handle;
-#end
 
-#if js
 extern class GPUPipelineBase {
 	function getBindGroupLayout(index:Int):GPUBindGroupLayout;
 }
-#elseif hl
-typedef GPUPipelineBase = Dynamic;
-#end
-#if js
 extern class GPUComputePipeline extends GPUPipelineBase {}
-#elseif hl
-typedef GPUComputePipeline = NativeGpuApi.Handle;
-#end
-#if js
 extern class GPURenderPipeline extends GPUPipelineBase {}
-#elseif hl
-typedef GPURenderPipeline = NativeGpuApi.Handle;
-#end
 typedef GPUCommandEncoderDescriptor = {> GPUObjectDescriptorBase,}
 
-#if js
 extern class GPUDebugCommands {
 	/**
 	 * Begins a labeled debug group containing subsequent commands.
@@ -1272,25 +1210,13 @@ extern class GPUDebugCommands {
 	 */
 	function insertDebugMarker(markerLabel:String):Void;
 }
-#elseif hl
-typedef GPUDebugCommands = Dynamic;
-#end
-#if js
 extern class GPUBindGroup {}
-#elseif hl
-typedef GPUBindGroup = NativeGpuApi.Handle;
-#end
 typedef GPUBufferDynamicOffset = Int;
 
-#if js
 extern class GPUBindingCommands extends GPUDebugCommands {
 	function setBindGroup(index:GPUIndex32, bindGroup:GPUBindGroup, ?dynamicOffsets:Dynamic, ?dynamicOffsetsDataStart:GPUSize64, ?dynamicOffsetsDataLength:GPUSize32):Void;
 }
-#elseif hl
-typedef GPUBindingCommands = Dynamic;
-#end
 
-#if js
 extern class GPURenderCommands extends GPUBindingCommands {
 	/**
 	 * Sets the current {@link GPURenderPipeline}.
@@ -1334,9 +1260,6 @@ extern class GPURenderCommands extends GPUBindingCommands {
 
 	function drawIndexedIndirect(indirectBuffer:GPU_Buffer, indirectOffset:GPUSize64):Void;
 }
-#elseif hl
-typedef GPURenderCommands = Dynamic;
-#end
 
 typedef GPUColor = {
 	var r:Float;
@@ -1506,7 +1429,6 @@ typedef GPURenderPassDescriptor = {
 	var ?maxDrawCount:GPUSize64;
 }
 
-#if js
 extern class GPURenderPassEncoder extends GPURenderCommands {
 	/**
 	 * Sets the viewport used during the rasterization stage to linearly map from normalized device
@@ -1572,14 +1494,7 @@ extern class GPURenderPassEncoder extends GPURenderCommands {
 	 */
 	function end():Void;
 }
-#elseif hl
-typedef GPURenderPassEncoder = NativeGpuApi.RenderPass;
-#end
-#if js
 extern class GPURenderBundle {}
-#elseif hl
-typedef GPURenderBundle = Dynamic;
-#end
 
 typedef GPUImageCopyBuffer = {
 	> GPUImageDataLayout,
@@ -1613,7 +1528,6 @@ typedef GPUComputePassDescriptor = {
 	var ?timestampWrites:GPUComputePassTimestampWrites;
 }
 
-#if js
 extern class GPUComputePassEncoder extends GPUBindingCommands {
 	/**
 	 * Sets the current {@link GPUComputePipeline}.
@@ -1647,11 +1561,7 @@ extern class GPUComputePassEncoder extends GPUBindingCommands {
 	 */
 	function end():Void;
 }
-#elseif hl
-typedef GPUComputePassEncoder = NativeGpuApi.ComputePass;
-#end
 
-#if js
 extern class GPUCommandEncoder extends GPUDebugCommands {
 	/**
 	 * Begins encoding a render pass described by `descriptor`.
@@ -1736,16 +1646,12 @@ extern class GPUCommandEncoder extends GPUDebugCommands {
 	 */
 	function finish(?descriptor:GPUCommandBufferDescriptor):GPUCommandBuffer;
 }
-#elseif hl
-typedef GPUCommandEncoder = NativeGpuApi.Encoder;
-#end
 
 enum abstract GPUQueryType(String) {
 	var Occlusion = "occlusion";
 	var Timestamp = "timestamp";
 }
 
-#if js
 extern class GPUQuerySet {
 	/**
 	 * Destroys the {@link GPUQuerySet}.
@@ -1762,9 +1668,6 @@ extern class GPUQuerySet {
 	 */
 	var count(default, null):GPUSize32;
 }
-#elseif hl
-typedef GPUQuerySet = Dynamic;
-#end
 
 enum abstract GPUAddressMode(String) {
 	var Clamp_to_edge = "clamp-to-edge";
@@ -1843,11 +1746,7 @@ typedef GPUSamplerDescriptor = {
 	var ?maxAnisotropy:Int;
 }
 
-#if js
 extern class GPUSampler {}
-#elseif hl
-typedef GPUSampler = NativeGpuApi.Handle;
-#end
 
 typedef GPUBufferBinding = {
 	/**
@@ -1868,11 +1767,7 @@ typedef GPUBufferBinding = {
 	var ?size:GPUSize64;
 }
 
-#if js
 extern class GPUExternalTexture {}
-#elseif hl
-typedef GPUExternalTexture = Dynamic;
-#end
 abstract GPUBindingResource(Dynamic) from GPUSampler from GPUTextureView from GPUBufferBinding from GPUExternalTexture {}
 
 typedef GPUBindGroupEntry = {
@@ -2079,7 +1974,6 @@ typedef GPUQuerySetDescriptor = {
 	var count:GPUSize32;
 }
 
-#if js
 extern class GPUDevice {
 	/**
 	 * A set containing the {@link GPUFeatureName} values of the features
@@ -2138,9 +2032,6 @@ extern class GPUDevice {
 	function popErrorScope():Promise<Null<GPUError>>;
 	// onuncapturederror : EventHandler;
 }
-#elseif hl
-typedef GPUDevice = NativeGpuApi.Device;
-#end
 
 enum abstract GPUCanvasAlphaMode(String) {
 	var Opaque = "opaque";
@@ -2188,7 +2079,6 @@ typedef GPUCanvasConfiguration = {
 	var ?alphaMode:GPUCanvasAlphaMode;
 }
 
-#if js
 extern class GPUCanvasContext {
 	var canvas(default, null):js.html.CanvasElement;
 
@@ -2207,6 +2097,4 @@ extern class GPUCanvasContext {
 	 */
 	function getCurrentTexture():GPUTexture;
 }
-#elseif hl
-typedef GPUCanvasContext = Dynamic;
 #end

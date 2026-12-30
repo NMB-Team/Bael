@@ -1,7 +1,8 @@
-# Native Modules
+# Modules
 
 CMake builds these modules into `bael.hdll` and the optional `.bael` binaries.
-Modules with Haxe bindings own their own `src/` classpath. The checkout and
+Modules with Haxe bindings own their own `src/` classpath. Browser-only modules
+provide Haxe externs instead of native binaries. The checkout and
 local Haxelib development use the list in [`workspace.hxml`](../workspace.hxml).
 See the [Haxe API guide](../docs/HAXE_API.md) for public package names.
 
@@ -25,6 +26,7 @@ graphics/opengl/
 | `graphics/d3d11` | Direct3D 11 rendering | `d3d11.bael` |
 | `graphics/d3d12` | Direct3D 12 rendering, diagnostics, and optional D3D12MA | `d3d12.bael` |
 | `graphics/metal` | Reserved for Metal | |
+| `graphics/webgpu` | Browser WebGPU API (JavaScript only) | |
 | `postprocess/common` | Shared post-processing types | |
 | `postprocess/fsr` | AMD FidelityFX Super Resolution | `fsr.bael` |
 | `postprocess/dlss` | NVIDIA Streamline DLSS | `dlss.bael` |

@@ -63,6 +63,7 @@ enum abstract GraphicsDriver(Int) from Int to Int {
 	**/
 	final Metal = 5;
 
+	#if js
 	/**
 		WebGPU graphics backend.
 
@@ -70,10 +71,10 @@ enum abstract GraphicsDriver(Int) from Int to Int {
 		providing explicit resource management, pipeline configuration,
 		and command submission.
 
-		Available in supported web browsers and native environments through
-		compatible WebGPU implementations.
+		Available in supported web browsers.
 	**/
 	final WebGPU = 6;
+	#end
 
 	/**
 		Returns a human-readable name for this graphics driver.
@@ -94,8 +95,10 @@ enum abstract GraphicsDriver(Int) from Int to Int {
 			// apple
 			case Metal: "Metal";
 
+			#if js
 			// web
 			case WebGPU: "WebGPU";
+			#end
 
 			default: 'Unknown($this)';
 		}

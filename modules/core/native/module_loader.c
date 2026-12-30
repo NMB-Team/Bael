@@ -71,7 +71,7 @@ static void* bael_module_load_entry(bael_module* module) {
 }
 
 void* bael_module_load(const char* name) {
-	if (SDL_strcmp(name, "audio.bael") != 0 && SDL_strcmp(name, "video.bael") != 0 && SDL_strcmp(name, "webgpu.bael") != 0)
+	if (SDL_strcmp(name, "audio.bael") != 0 && SDL_strcmp(name, "video.bael") != 0)
 		return bael_module_load_entry(bael_module_get(&bael_modules, name));
 	SDL_Mutex* mutex = bael_persistent_lock();
 	if (mutex == nullptr)
@@ -122,7 +122,7 @@ static void* bael_module_resolve_entry(bael_module* module, bael_primitive** pri
 }
 
 void* bael_module_resolve(const char* module_name, const char* primitive_name, const char** signature) {
-	if (SDL_strcmp(module_name, "audio.bael") != 0 && SDL_strcmp(module_name, "video.bael") != 0 && SDL_strcmp(module_name, "webgpu.bael") != 0)
+	if (SDL_strcmp(module_name, "audio.bael") != 0 && SDL_strcmp(module_name, "video.bael") != 0)
 		return bael_module_resolve_entry(bael_module_get(&bael_modules, module_name), &bael_primitives, primitive_name, signature);
 
 	SDL_Mutex* mutex = bael_persistent_lock();
@@ -136,7 +136,7 @@ void* bael_module_resolve(const char* module_name, const char* primitive_name, c
 }
 
 void bael_modules_unload(void) {
-	// media and WebGPU handles may outlive Platform.quit()
+	// media handles may outlive Platform.quit()
 	// keep their dedicated cache and mutex for process lifetime
 	while (bael_primitives != nullptr) {
 		bael_primitive* primitive = bael_primitives;

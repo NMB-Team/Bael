@@ -24,6 +24,8 @@ and compile with `-lib bael`. This loads the module classpaths listed in
 - `bael.vulkan` provides Vulkan runtime and surface setup, a public
   `bael.vulkan.Context`, and types grouped by Vulkan subsystem.
 - `bael.d3d11` and `bael.d3d12` provide the Windows Direct3D APIs.
+- `bael.webgpu` provides typed WebGPU externs and device setup for JavaScript
+  targets in supported browsers.
 - `bael.fsr` and `bael.dlss` expose the optional
   upscalers and share descriptors under `bael.postprocess`.
 - `internal` packages contain low-level native declarations.

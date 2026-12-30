@@ -10,7 +10,7 @@ drag-and-drop and native event delivery through `SDL3`.
 
 Independent [audio playback](modules/audio/README.md) uses miniaudio on MintaVM and WebAudio in browsers. [Video playback](modules/video/README.md) uses the same audio mixer and provides decoded frames without requiring a graphics backend.
 
-GPU rendering is provided separately by the `OpenGL`, `Vulkan`, `Direct3D 11` and `Direct3D 12` backends.
+GPU rendering is provided separately by the `OpenGL`, `Vulkan`, `Direct3D 11` and `Direct3D 12` native backends. The [WebGPU API](modules/graphics/webgpu/README.md) is available in supported web browsers.
 
 </div>
 
@@ -19,8 +19,8 @@ GPU rendering is provided separately by the `OpenGL`, `Vulkan`, `Direct3D 11` an
 
 ## Haxe API
 
-Each module keeps its Haxe bindings in `src/bael/` beside its native code,
-tests, and CMake configuration. See the [module layout](modules/README.md).
+Each module keeps its Haxe bindings in `src/bael/` beside its platform-specific code,
+tests, and CMake configuration when applicable. See the [module layout](modules/README.md).
 
 A window does not require a graphics backend. Use `GraphicsDriver.None` when
 BAEL is only needed for platform, window and input functionality:
@@ -293,7 +293,7 @@ python tools/build.py --preset windows-legacy-x64-release --minta-root C:/path/t
 
 Run the command from a normal Command Prompt. The launcher discovers Visual Studio with `vswhere`, activates its MSVC 14.44 x64 environment, resolves CMake and Ninja, and refreshes an incompatible legacy configure cache automatically. The result is installed in `build/bin/windows-legacy-x64-release`. Copy the contents to the separate MintaVM legacy installation, preserving the native modules and license files. Install the matching v143 x64 runtime redistributable, Windows 7 Platform Update and graphics/audio drivers on the target machine. Direct3D 11 also requires `D3DCompiler_47.dll`.
 
-The profile excludes Vulkan, Direct3D 12, WebGPU, video, Steam Audio and optional upscaling/crash diagnostic modules. SDL3 is unchanged. The ordinary Windows presets and release channel are unaffected. Do not use the standard Bael updater for this installation.
+The profile excludes Vulkan, Direct3D 12, video, Steam Audio and optional upscaling/crash diagnostic modules. SDL3 is unchanged. The ordinary Windows presets and release channel are unaffected. Do not use the standard Bael updater for this installation.
 
 ### Build and test selected modules
 
