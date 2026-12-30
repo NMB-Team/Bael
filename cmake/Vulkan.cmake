@@ -6,8 +6,8 @@ function(bael_resolve_vulkan)
 	set(VULKAN_HEADERS_ENABLE_MODULE OFF CACHE BOOL "" FORCE)
 	FetchContent_Declare(
 		VulkanHeaders
-		URL https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.367.tar.gz
-		URL_HASH SHA256=0df7d58b5df617e0a6a17dec521af459206719f9c7cb12d05d09275597c16f70
+		URL https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.370.tar.gz
+		URL_HASH SHA256=7d26bdd22ada1173c8c537d6bea68e31a2bad9a019419d4572f24a1614d98e87
 		EXCLUDE_FROM_ALL
 	)
 	FetchContent_MakeAvailable(VulkanHeaders)
@@ -21,7 +21,7 @@ function(bael_resolve_vulkan)
 		set(_loader_dir "${CMAKE_CURRENT_BINARY_DIR}/vulkan-loader-import")
 		file(MAKE_DIRECTORY "${_loader_dir}")
 		file(DOWNLOAD
-			https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/v1.4.367/loader/vulkan-1.def
+			https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/v1.4.370/loader/vulkan-1.def
 			"${_loader_dir}/vulkan-1.def"
 			EXPECTED_HASH SHA256=9ba339b7f5ee2df28487698a6840ecf095fac58b415c2c89ad9f161e9d316378
 			TLS_VERIFY ON
@@ -76,19 +76,20 @@ function(bael_resolve_vulkan)
 	set(GLSLANG_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
 	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+	# keep these revisions in sync with shaderc DEPS
 	FetchContent_Declare(bael_glslang
-		URL https://github.com/KhronosGroup/glslang/archive/refs/tags/16.6.0.tar.gz
-		URL_HASH SHA256=9c09b901149c729df745057dafa815278aaa101b84d2b6e14f16a42de52f97f2
+		URL https://github.com/KhronosGroup/glslang/archive/d1af4663be4afac702c852479b233a93272165b9.tar.gz
+		URL_HASH SHA256=74806a9792383a064bff66be49fa205aaef241a13b4fb517ccb3a41b0a089413
 		SOURCE_SUBDIR _bael_populate_only
 	)
 	FetchContent_Declare(bael_spirv_headers
-		URL https://github.com/KhronosGroup/SPIRV-Headers/archive/refs/tags/v1.202609.0.tar.gz
-		URL_HASH SHA256=0bac674ba1fd0a0d969b9c539a58322d37cb890a8af13b71177a64534c03b473
+		URL https://github.com/KhronosGroup/SPIRV-Headers/archive/fb1379425b16e58dcbdda7be0f8604a7f5cdce78.tar.gz
+		URL_HASH SHA256=392a1bdee677e72186fa1bebca50231bc66a3c266ea3288a8aec5f2ff61e0074
 		SOURCE_SUBDIR _bael_populate_only
 	)
 	FetchContent_Declare(bael_spirv_tools
-		URL https://github.com/KhronosGroup/SPIRV-Tools/archive/refs/tags/v2026.4.tar.gz
-		URL_HASH SHA256=92df4c377603f086c3d2a1eb2bd9b8f883a73ca890fb939d78a0cecdcc01686c
+		URL https://github.com/KhronosGroup/SPIRV-Tools/archive/bae21b0eccf2959ae63addd37723403a30eb1070.tar.gz
+		URL_HASH SHA256=a8dc95612d2d8f75b3b5a71030043f3bfb72e5038c446d6ca49a997b50482521
 		SOURCE_SUBDIR _bael_populate_only
 	)
 	FetchContent_MakeAvailable(bael_glslang bael_spirv_headers bael_spirv_tools)
@@ -103,8 +104,8 @@ function(bael_resolve_vulkan)
 	set(SHADERC_SPIRV_HEADERS_DIR "${bael_spirv_headers_SOURCE_DIR}" CACHE PATH "" FORCE)
 	set(SHADERC_SPIRV_TOOLS_DIR "${bael_spirv_tools_SOURCE_DIR}" CACHE PATH "" FORCE)
 	FetchContent_Declare(bael_shaderc
-		URL https://github.com/google/shaderc/archive/refs/tags/v2026.4.tar.gz
-		URL_HASH SHA256=f06ce5bcca94e5df7f34e115743597d0ad2e13c5fe9213c67dc8c76031241947
+		URL https://github.com/google/shaderc/archive/refs/tags/v2026.5.tar.gz
+		URL_HASH SHA256=3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b
 		EXCLUDE_FROM_ALL
 	)
 	FetchContent_MakeAvailable(bael_shaderc)
@@ -112,8 +113,8 @@ function(bael_resolve_vulkan)
 	set_target_properties(shaderc_shared shaderc_combined PROPERTIES EXCLUDE_FROM_ALL TRUE)
 
 	FetchContent_Declare(bael_spirv_reflect_source
-		URL https://github.com/KhronosGroup/SPIRV-Reflect/archive/f3e261fda74ca81b44d1941931c6b7b5fe236d0e.tar.gz
-		URL_HASH SHA256=86162ff30baa482389f601e1c378fbc085b2a890e6f64f2ff58dc028b4250fca
+		URL https://github.com/KhronosGroup/SPIRV-Reflect/archive/add6af02277f4dbe88319e90612cdc1721bf9815.tar.gz
+		URL_HASH SHA256=4312fd8fcc876b8c1acf8952c5df6999b33d57602b172e8336d54243f6f2380e
 		SOURCE_SUBDIR _bael_populate_only
 	)
 	FetchContent_MakeAvailable(bael_spirv_reflect_source)

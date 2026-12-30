@@ -2,8 +2,8 @@ include(FetchContent)
 
 function(bael_resolve_d3d12ma)
 	FetchContent_Declare(d3d12ma
-		URL https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator/archive/refs/tags/v3.2.1.tar.gz
-		URL_HASH SHA256=2f259ebef317ca3c9ec9cce4c0c9e138dd2ca287087332259c79ddec0fdd1483
+		URL https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator/archive/refs/tags/v3.3.1.tar.gz
+		URL_HASH SHA256=64cdadb72f45b2ab61423d86d1617beb9285f9225e907bed8e4dca460d751a6c
 		SOURCE_SUBDIR bael-unused
 	)
 	FetchContent_MakeAvailable(d3d12ma)

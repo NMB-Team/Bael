@@ -30,6 +30,20 @@ else()
 	list(APPEND _BAEL_DXC_RUNTIME_HINTS "$ENV{VULKAN_SDK}/Bin")
 	list(APPEND _BAEL_DXC_LIBRARY_HINTS "$ENV{VULKAN_SDK}/Lib")
 endif()
+set(_BAEL_DXC_VERSION "1.10.2611")
+if(BAEL_DXC_PACKAGE_DIR AND NOT BAEL_DXC_PACKAGE_VERSION STREQUAL _BAEL_DXC_VERSION)
+	# refresh automatically fetched paths without changing explicit SDK selections
+	foreach(_path BAEL_DXCOMPILER_LIBRARY BAEL_DXCOMPILER_RUNTIME_DLL BAEL_DXIL_RUNTIME_DLL)
+		if(${_path})
+			cmake_path(IS_PREFIX BAEL_DXC_PACKAGE_DIR "${${_path}}" NORMALIZE _fetched)
+			if(_fetched)
+				unset(${_path} CACHE)
+			endif()
+		endif()
+	endforeach()
+	unset(BAEL_DXC_PACKAGE_DIR CACHE)
+	unset(BAEL_DXC_PACKAGE_VERSION CACHE)
+endif()
 if(NOT BAEL_DXCOMPILER_LIBRARY)
 	unset(BAEL_DXCOMPILER_LIBRARY CACHE)
 	find_library(BAEL_DXCOMPILER_LIBRARY
@@ -54,12 +68,13 @@ endif()
 
 if(NOT BAEL_DXCOMPILER_LIBRARY OR NOT BAEL_DXCOMPILER_RUNTIME_DLL OR NOT BAEL_DXIL_RUNTIME_DLL)
 	FetchContent_Declare(bael_dxc
-		URL https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2505.1/dxc_2025_07_14.zip
-		URL_HASH SHA256=9ad895a6b039e3a8f8c22a1009f866800b840a74b50db9218d13319e215ea8a4
+		URL https://github.com/microsoft/DirectXShaderCompiler/releases/download/v${_BAEL_DXC_VERSION}/dxc_2026_11_26.zip
+		URL_HASH SHA256=c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113
 		SOURCE_SUBDIR bael-unused
 	)
 	FetchContent_MakeAvailable(bael_dxc)
 	set(BAEL_DXC_PACKAGE_DIR "${bael_dxc_SOURCE_DIR}" CACHE INTERNAL "Fetched DXC package directory")
+	set(BAEL_DXC_PACKAGE_VERSION "${_BAEL_DXC_VERSION}" CACHE INTERNAL "Fetched DXC package version")
 
 	if(NOT BAEL_DXCOMPILER_LIBRARY)
 		set(BAEL_DXCOMPILER_LIBRARY "${bael_dxc_SOURCE_DIR}/lib/${_BAEL_DXC_ARCH}/dxcompiler.lib" CACHE FILEPATH "DXC import library" FORCE)
@@ -134,10 +149,12 @@ target_include_directories(bael_d3d12 PRIVATE
 )
 if(BAEL_DXC_PACKAGE_DIR)
 	target_include_directories(bael_d3d12 PRIVATE "${BAEL_DXC_PACKAGE_DIR}/inc")
-	foreach(_license LLVM MIT MS)
+	foreach(_license LLVM MS)
 		install(FILES "${BAEL_DXC_PACKAGE_DIR}/LICENSE-${_license}.txt"
 			DESTINATION "${BAEL_HDLL_DESTINATION}" RENAME "LICENSE_DXC_${_license}.txt")
 	endforeach()
+	install(FILES "${BAEL_DXC_PACKAGE_DIR}/LICENCE-MIT.txt"
+		DESTINATION "${BAEL_HDLL_DESTINATION}" RENAME "LICENSE_DXC_MIT.txt")
 endif()
 
 target_link_libraries(bael_d3d12 PRIVATE libminta bael d3d12 dxgi "${BAEL_DXCOMPILER_LIBRARY}")

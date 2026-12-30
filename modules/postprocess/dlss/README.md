@@ -3,7 +3,7 @@
 `bael.dlss.DLSS` integrates NVIDIA Streamline with Bael's
 shared postprocess device, texture, and command types on D3D11, D3D12, and Vulkan.
 See [GPU postprocessing](../common/README.md) for the common contract and Vulkan setup.
-The bundled Streamline headers are version 2.14.1.
+The bundled Streamline headers are version 2.14.16.
 
 Feature and result types live in the DLSS package. Upscaling settings are in
 `dlss.upscaling`; frame tokens, matrices, vectors, and constants are in
@@ -13,7 +13,8 @@ Reflex, and latency markers have their own `framegen`, `reflex`, and `pcl` packa
 ## Build
 
 Enable `BAEL_BUILD_DLSS=ON` in a Windows x64 build with D3D11, D3D12, or Vulkan enabled.
-Set `BAEL_STREAMLINE_SDK_ROOT` to a compatible NVIDIA Streamline SDK directory.
+Set `BAEL_STREAMLINE_SDK_ROOT` to the matching NVIDIA Streamline SDK 2.14.16 directory. Do not mix runtime DLLs
+from different SDK versions.
 CMake builds `dlss.bael` and copies these runtime files from the SDK's `bin/x64`
 or `x64` directory beside the module:
 
@@ -83,7 +84,7 @@ separate operations.
 ## License
 
 [LICENSE_STREAMLINE](LICENSE_STREAMLINE) reproduces the upstream
-[Streamline 2.14.1 license](https://github.com/NVIDIAGameWorks/Streamline/blob/v2.14.1/license.txt)
+[Streamline 2.14.16 license](https://github.com/NVIDIA-RTX/Streamline/blob/v2.14.16/license.txt)
 and is installed beside `dlss.bael`. The bundled source headers retain their
 original NVIDIA copyright notices.
 
