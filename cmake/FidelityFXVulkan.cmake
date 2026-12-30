@@ -6,6 +6,7 @@ function(bael_resolve_fidelityfx_vulkan sdk)
 	else()
 		FetchContent_Declare(bael_fidelityfx_vulkan
 			URL https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/archive/c6efa6bf7f2027b3ec94f28578bb5965eabb9e55.tar.gz
+			URL_HASH SHA256=eff7e8e371b2d461b980f8c75583133f771e940ed7aa00779dbbaf6dd2f88746
 			SOURCE_SUBDIR _bael_populate_only
 		)
 		FetchContent_MakeAvailable(bael_fidelityfx_vulkan)
