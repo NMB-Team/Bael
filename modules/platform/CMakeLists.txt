@@ -21,7 +21,7 @@ target_sources(bael PRIVATE
 	native/native_window.c
 )
 target_include_directories(bael PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/native")
-target_link_libraries(bael PRIVATE SDL3::SDL3-static)
+target_link_libraries(bael PRIVATE ${BAEL_SDL3_TARGET})
 
 target_compile_definitions(bael PRIVATE BAEL_PLATFORM_BUILD)
 if(BAEL_BUILD_METAL)

@@ -52,6 +52,10 @@ function(bael_add_module module)
 	set(_target "bael_${module}")
 	add_library(${_target} SHARED ${ARGN})
 	bael_set_native_library(${_target} "${module}" .bael)
+	# HLC proxies and module primitives have matching names; bind module-local symbols
+	if(UNIX AND NOT APPLE)
+		target_link_options(${_target} PRIVATE "-Wl,-Bsymbolic-functions")
+	endif()
 endfunction()
 
 function(bael_finalize_native_modules)

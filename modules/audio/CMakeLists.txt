@@ -224,7 +224,7 @@ if(BAEL_BUILD_TESTS)
     add_executable(bael_audio_loader_test tests/module_loader.c
         "${BAEL_SOURCE_DIR}/modules/core/native/module_loader.c")
     target_include_directories(bael_audio_loader_test PRIVATE "${BAEL_SOURCE_DIR}/modules/core/native")
-    target_link_libraries(bael_audio_loader_test PRIVATE libminta SDL3::SDL3-static)
+    target_link_libraries(bael_audio_loader_test PRIVATE libminta ${BAEL_SDL3_TARGET})
     bael_enable_c23_nullptr(bael_audio_loader_test)
     set_target_properties(bael_audio_loader_test PROPERTIES C_STANDARD 23 C_STANDARD_REQUIRED ON)
     add_dependencies(bael_audio_loader_test bael_audio)

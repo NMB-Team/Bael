@@ -6,7 +6,7 @@ add_library(bael_jobs OBJECT
 	native/frustum_jobs.cpp
 )
 set_target_properties(bael_jobs PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_link_libraries(bael_jobs PRIVATE libminta SDL3::SDL3-static Threads::Threads)
+target_link_libraries(bael_jobs PRIVATE libminta ${BAEL_SDL3_TARGET} Threads::Threads)
 target_compile_options(bael_jobs PRIVATE
 	$<$<CXX_COMPILER_ID:MSVC>:/fp:precise>
 	$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-ffp-contract=off>
@@ -54,6 +54,19 @@ endif()
 
 add_library(bael SHARED native/module_loader.c)
 bael_set_native_library(bael bael .hdll)
+if(BAEL_SDL3_SHARED)
+	# stage the shared dependency with the loader-visible filename
+	if(UNIX AND NOT APPLE)
+		set(_sdl_runtime "$<TARGET_SONAME_FILE_NAME:${BAEL_SDL3_TARGET}>")
+	else()
+		set(_sdl_runtime "$<TARGET_FILE_NAME:${BAEL_SDL3_TARGET}>")
+	endif()
+	set_property(DIRECTORY "${BAEL_SOURCE_DIR}" APPEND PROPERTY BAEL_RUNTIME_FILES "${_sdl_runtime}")
+	add_custom_command(TARGET bael POST_BUILD
+		COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${BAEL_SDL3_TARGET}>" "$<TARGET_FILE_DIR:bael>/${_sdl_runtime}"
+		VERBATIM)
+	install(FILES "$<TARGET_FILE:${BAEL_SDL3_TARGET}>" DESTINATION "${BAEL_HDLL_DESTINATION}" RENAME "${_sdl_runtime}")
+endif()
 if(MSVC)
 	set_target_properties(bael PROPERTIES ARCHIVE_OUTPUT_NAME bael_core)
 endif()

@@ -10,6 +10,14 @@ endif()
 set(BAEL_ALLOCATOR "auto" CACHE STRING "Native allocator: auto, mimalloc, or system.")
 set_property(CACHE BAEL_ALLOCATOR PROPERTY STRINGS auto mimalloc system)
 
+# optional shared SDL for in-process hosts that also use SDL
+option(BAEL_SDL3_SHARED "Link against shared SDL3 for host integration." OFF)
+if(BAEL_SDL3_SHARED)
+	set(BAEL_SDL3_TARGET SDL3::SDL3-shared)
+else()
+	set(BAEL_SDL3_TARGET SDL3::SDL3-static)
+endif()
+
 option(BAEL_WINDOWS_LEGACY "Build the experimental Windows 7 SP1 x64 profile." OFF)
 
 option(BAEL_BUILD_STEAMAUDIO "Enable optional Steam Audio HRTF in audio.bael." OFF)
